@@ -5,7 +5,7 @@ import {
   BarChart3, Building2, MapPin, Users, Calendar, 
   DollarSign, TrendingUp, Clock, AlertCircle, 
   CheckCircle, ArrowRight, Phone, RefreshCw, Sparkles, Activity,
-  Package, AlertTriangle
+  Package, AlertTriangle, Globe
 } from 'lucide-react';
 
 interface DashboardModuleProps {
@@ -27,6 +27,7 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
 }) => {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     loadDashboard();
@@ -35,10 +36,12 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
   const loadDashboard = async () => {
     try {
       setLoading(true);
+      setError(null);
       const dashData = await api.getDashboard(activeLocationId);
       setData(dashData);
     } catch (err) {
       console.error('Error al cargar dashboard:', err);
+      setError(err instanceof Error ? err.message : 'No se pudieron cargar las métricas del dashboard.');
     } finally {
       setLoading(false);
     }
@@ -47,11 +50,64 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
   const isGlobal = activeLocationId === 'all';
   const activeLocation = locations.find(l => l.id === Number(activeLocationId));
 
-  if (loading || !data) {
+  if (loading) {
     return (
-      <div className="flex items-center justify-center p-16 text-slate-400 space-x-3">
-        <RefreshCw size={24} className="animate-spin text-cyan-600" />
-        <span className="text-sm font-semibold">Cargando métricas del dashboard...</span>
+      <div className="space-y-6 animate-pulse" aria-busy="true" aria-label="Cargando dashboard">
+        <div className="bg-white/80 rounded-3xl p-5 border border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center space-x-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-slate-200" />
+            <div className="space-y-2">
+              <div className="h-5 w-56 bg-slate-200 rounded-lg" />
+              <div className="h-3 w-72 bg-slate-100 rounded-lg" />
+            </div>
+          </div>
+          <div className="h-9 w-52 bg-slate-200 rounded-2xl" />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="bg-white rounded-3xl p-5 border border-slate-200 space-y-3">
+              <div className="h-3 w-28 bg-slate-200 rounded" />
+              <div className="h-8 w-20 bg-slate-200 rounded-lg" />
+              <div className="h-3 w-36 bg-slate-100 rounded" />
+            </div>
+          ))}
+        </div>
+
+        <div className="h-24 bg-slate-200/70 rounded-3xl border border-slate-200" />
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="bg-white rounded-3xl p-5 border border-slate-200 space-y-3">
+              <div className="h-4 w-32 bg-slate-200 rounded" />
+              <div className="h-3 w-full bg-slate-100 rounded" />
+              <div className="h-2 w-full bg-slate-200 rounded-full" />
+              <div className="h-8 w-full bg-slate-100 rounded-xl" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div className="max-w-lg mx-auto my-12 bg-white rounded-3xl border border-rose-200 shadow-sm p-8 text-center">
+        <div className="w-12 h-12 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3">
+          <AlertCircle size={24} />
+        </div>
+        <h3 className="text-base font-black text-slate-900">Error al cargar el dashboard</h3>
+        <p className="text-xs text-slate-600 mt-1.5">
+          {error || 'La respuesta del servidor no incluyó datos del dashboard.'}
+        </p>
+        <button
+          type="button"
+          onClick={loadDashboard}
+          className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold shadow-xs transition-colors"
+        >
+          <RefreshCw size={14} />
+          <span>Reintentar</span>
+        </button>
       </div>
     );
   }
@@ -71,7 +127,7 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
               <h2 className="text-xl font-black text-slate-800">
                 {isGlobal ? 'Dashboard General (Red KoneneKoh)' : `Dashboard: ${activeLocation?.nombre}`}
               </h2>
-              <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
+              <span className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
                 isGlobal 
                   ? 'bg-cyan-50 text-cyan-800 border-cyan-200' 
                   : 'bg-emerald-50 text-emerald-800 border-emerald-200'
@@ -98,7 +154,8 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
                 : 'text-slate-600 hover:text-cyan-800'
             }`}
           >
-            <span>🌐 Red Global</span>
+            <Globe size={13} className="text-cyan-600" />
+            <span>Red Global</span>
           </button>
 
           {locations.map((loc) => (
@@ -199,15 +256,16 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
               <h4 className="font-black text-sm text-white">
                 {isGlobal ? 'Inventario de Insumos & Materiales (Toda la Red)' : `Inventario Sede: ${activeLocation?.nombre}`}
               </h4>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/30 text-cyan-200 border border-cyan-400/30">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/30 text-cyan-200 border border-cyan-400/30">
                 {kpis.total_skus || 13} SKUs
               </span>
             </div>
             <p className="text-xs text-slate-300">
               Valor de existencias almacenadas: <span className="font-mono font-bold text-emerald-400">${(kpis.valor_inventario || 0).toLocaleString('es-MX', { minimumFractionDigits: 2 })}</span>
               {(kpis.productos_bajo_stock || 0) > 0 && (
-                <span className="ml-2 font-bold text-rose-400">
-                  • ⚠️ {kpis.productos_bajo_stock} insumos en nivel bajo / reorden
+                <span className="ml-2 inline-flex items-center gap-1 font-bold text-rose-400">
+                  <AlertTriangle size={12} />
+                  <span>{kpis.productos_bajo_stock} insumos en nivel bajo / reorden</span>
                 </span>
               )}
             </p>
@@ -263,8 +321,9 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
                     <h4 className="font-black text-sm text-slate-900 leading-tight">
                       {sede.nombre}
                     </h4>
-                    <p className="text-[11px] text-slate-500 truncate">
-                      📍 {sede.direccion}
+                    <p className="text-[11px] text-slate-500 truncate flex items-center gap-1">
+                      <MapPin size={11} className="text-slate-400 shrink-0" />
+                      <span className="truncate">{sede.direccion}</span>
                     </p>
                   </div>
 
@@ -296,7 +355,7 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
                       <span className="font-mono font-bold text-slate-800">
                         ${(sede.valor_inventario || 0).toLocaleString('es-MX', { minimumFractionDigits: 2 })}
                         {(sede.articulos_bajo_stock || 0) > 0 && (
-                          <span className="ml-1 text-[10px] text-rose-600 font-black">
+                          <span className="ml-1 text-[11px] text-rose-600 font-black">
                             ({sede.articulos_bajo_stock} bajo stock)
                           </span>
                         )}
@@ -364,7 +423,7 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
 
                   {cita.location_codigo && (
                     <span
-                      className="text-[10px] font-black text-white px-2 py-0.5 rounded-md"
+                      className="text-[11px] font-black text-white px-2 py-0.5 rounded-md"
                       style={{ backgroundColor: cita.location_color || '#06b6d4' }}
                     >
                       {cita.location_codigo}
@@ -392,7 +451,7 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
                 </div>
 
                 <div className="bg-white p-2 rounded-xl border border-slate-200 text-xs text-slate-700">
-                  <span className="font-bold text-slate-900 block text-[10px] uppercase tracking-wide text-cyan-900">
+                  <span className="font-bold block text-[11px] uppercase tracking-wide text-cyan-900">
                     Motivo:
                   </span>
                   <p className="text-xs font-semibold text-slate-700 truncate">{cita.motivo}</p>
@@ -400,7 +459,7 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
 
                 <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
                   <span className="font-bold text-slate-700">{cita.sillon}</span>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                     cita.estado === 'En atención'
                       ? 'bg-emerald-100 text-emerald-800'
                       : cita.estado === 'En espera'

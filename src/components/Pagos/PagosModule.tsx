@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Patient, PagosSummary, Pago } from '../../types';
+import { Patient, PagosSummary, Pago, ClinicaConfig } from '../../types';
 import { api } from '../../services/api';
+import { toast, confirmAction, promptAction } from '../UI/FeedbackProvider';
 import { 
   Plus, CreditCard, Banknote, DollarSign, Calendar, Trash2, 
-  ArrowDownCircle, CheckCircle2, AlertCircle, FileText, Wallet
+  ArrowDownCircle, CheckCircle2, AlertCircle, FileText, Wallet, Printer, X, Building2, User, Mail
 } from 'lucide-react';
 
 interface PagosModuleProps {
@@ -14,6 +15,29 @@ export const PagosModule: React.FC<PagosModuleProps> = ({ patient }) => {
   const [summary, setSummary] = useState<PagosSummary>({ total: 0, total_pagado: 0, saldo: 0, pagos: [] });
   const [loading, setLoading] = useState<boolean>(true);
   const [showAddModal, setShowAddModal] = useState<boolean>(false);
+  const [showEstadoCuentaModal, setShowEstadoCuentaModal] = useState<boolean>(false);
+  const [clinicaConfig, setClinicaConfig] = useState<ClinicaConfig | null>(null);
+  const [sendingStatement, setSendingStatement] = useState<boolean>(false);
+
+  const handleSendStatementEmail = async () => {
+    const emailTo = patient.email || await promptAction({
+      title: 'Enviar Estado de Cuenta',
+      message: 'Ingresa el correo electrónico del paciente o tutor:',
+      placeholder: 'correo@ejemplo.com',
+      inputType: 'email',
+      confirmLabel: 'Enviar correo',
+    });
+    if (!emailTo || !emailTo.trim()) return;
+    try {
+      setSendingStatement(true);
+      const res = await api.sendPatientDocument(patient.id, 'estado_cuenta', undefined, emailTo.trim());
+      toast.success(res.message);
+    } catch (err: any) {
+      toast.error(err.message || 'No se pudo enviar el estado de cuenta.');
+    } finally {
+      setSendingStatement(false);
+    }
+  };
 
   // Form
   const [monto, setMonto] = useState<number | ''>('');
@@ -23,7 +47,17 @@ export const PagosModule: React.FC<PagosModuleProps> = ({ patient }) => {
 
   useEffect(() => {
     loadPagos();
+    loadConfig();
   }, [patient.id]);
+
+  const loadConfig = async () => {
+    try {
+      const cfg = await api.getClinicaConfig();
+      setClinicaConfig(cfg);
+    } catch (e) {
+      console.error('Error cargando config en PagosModule:', e);
+    }
+  };
 
   const loadPagos = async () => {
     try {
@@ -39,7 +73,7 @@ export const PagosModule: React.FC<PagosModuleProps> = ({ patient }) => {
 
   const handleAddPago = async () => {
     if (!monto || Number(monto) <= 0) {
-      alert('Ingresa un monto válido');
+      toast.warning('Ingresa un monto válido');
       return;
     }
     try {
@@ -59,7 +93,13 @@ export const PagosModule: React.FC<PagosModuleProps> = ({ patient }) => {
   };
 
   const handleDeletePago = async (id: number) => {
-    if (!confirm('¿Deseas eliminar este registro de pago?')) return;
+    const ok = await confirmAction({
+      title: 'Eliminar pago',
+      message: '¿Deseas eliminar este registro de pago?',
+      confirmLabel: 'Eliminar',
+      tone: 'danger',
+    });
+    if (!ok) return;
     try {
       await api.deletePago(id);
       loadPagos();
@@ -148,22 +188,31 @@ export const PagosModule: React.FC<PagosModuleProps> = ({ patient }) => {
           </div>
         </div>
 
-        {/* Action Button: Añadir Pago */}
-        <div className="sm:col-span-3 lg:col-span-1 flex items-center">
+        {/* Action Buttons: Añadir Pago & Entregar Estado de Cuenta */}
+        <div className="sm:col-span-3 lg:col-span-1 flex flex-col justify-between gap-2.5">
           <button
             type="button"
             onClick={() => setShowAddModal(true)}
-            className="w-full h-full min-h-[96px] bg-[#10b981] hover:bg-[#059669] text-white font-black text-xs sm:text-sm rounded-3xl shadow-xs hover:shadow-md transition-all active:scale-95 flex flex-col items-center justify-center space-y-1.5 p-4"
+            className="w-full flex-1 min-h-[46px] bg-[#10b981] hover:bg-[#059669] text-white font-black text-xs rounded-2xl shadow-xs hover:shadow-md transition-all active:scale-95 flex items-center justify-center space-x-2 p-3"
           >
-            <Banknote size={24} />
+            <Banknote size={18} />
             <span>+ Registrar Abono</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowEstadoCuentaModal(true)}
+            className="w-full flex-1 min-h-[46px] bg-white hover:bg-slate-50 text-slate-700 hover:text-cyan-800 font-black text-xs rounded-2xl border border-slate-200 shadow-xs transition-all active:scale-95 flex items-center justify-center space-x-2 p-3"
+          >
+            <Printer size={16} className="text-[#00b4d8]" />
+            <span>Entregar Estado de Cuenta</span>
           </button>
         </div>
       </div>
 
       {/* 2. LEDGER TABLE (Modern Financial Table) */}
       <div className="bg-white rounded-3xl shadow-xs border border-slate-200 overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div className="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="font-black text-sm uppercase tracking-wide text-slate-800">
               Historial de Pagos & Recibos de Abono
@@ -172,9 +221,19 @@ export const PagosModule: React.FC<PagosModuleProps> = ({ patient }) => {
               Registro contable de anticipos, liquidaciones y formas de pago
             </p>
           </div>
-          <span className="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
-            {summary.pagos.length} movimientos
-          </span>
+          <div className="flex items-center space-x-2">
+            <button
+              type="button"
+              onClick={() => setShowEstadoCuentaModal(true)}
+              className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all flex items-center space-x-1.5"
+            >
+              <Printer size={13} className="text-slate-600" />
+              <span>Imprimir Estado de Cuenta</span>
+            </button>
+            <span className="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+              {summary.pagos.length} movimientos
+            </span>
+          </div>
         </div>
 
         <div className="overflow-x-auto">
@@ -330,6 +389,193 @@ export const PagosModule: React.FC<PagosModuleProps> = ({ patient }) => {
               >
                 Registrar Abono
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 4. MODAL IMPRIMIBLE: ESTADO DE CUENTA DEL PACIENTE */}
+      {showEstadoCuentaModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in zoom-in-95 duration-150">
+          <div className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+            {/* Header with Print CTA */}
+            <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between print:hidden">
+              <div className="flex items-center space-x-2.5">
+                <Printer size={18} className="text-cyan-400" />
+                <h3 className="font-black text-sm">Estado de Cuenta Oficial del Paciente</h3>
+              </div>
+              <div className="flex items-center space-x-2">
+                <button
+                  type="button"
+                  onClick={handleSendStatementEmail}
+                  disabled={sendingStatement}
+                  className="px-3.5 py-1.5 bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center space-x-1.5"
+                >
+                  <Mail size={14} />
+                  <span>{sendingStatement ? 'Enviando...' : 'Enviar Correo'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="px-4 py-1.5 bg-[#00b4d8] hover:bg-[#0096c7] text-white text-xs font-black rounded-xl shadow-xs transition-all flex items-center space-x-1.5 active:scale-95"
+                >
+                  <Printer size={14} />
+                  <span>Imprimir / Guardar PDF</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowEstadoCuentaModal(false)}
+                  className="text-slate-400 hover:text-white p-1 rounded-lg"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            </div>
+
+            {/* Document Body (Printable Area) */}
+            <div className="p-8 overflow-y-auto space-y-6 text-slate-800 bg-white">
+              {/* Letterhead */}
+              <div className="flex items-start justify-between border-b-2 border-cyan-500 pb-4">
+                <div className="flex items-center space-x-3.5">
+                  {clinicaConfig?.logotipo_url ? (
+                    <img
+                      src={clinicaConfig.logotipo_url}
+                      alt="Logo"
+                      className="h-14 w-14 object-contain rounded-lg"
+                    />
+                  ) : (
+                    <div className="h-14 w-14 bg-cyan-100 text-cyan-800 rounded-lg flex items-center justify-center font-black text-xl">
+                      KK
+                    </div>
+                  )}
+                  <div>
+                    <h1 className="text-base font-black tracking-tight text-cyan-900">
+                      {clinicaConfig?.nombre_comercial || 'KoneneKoh Smile Maker'}
+                    </h1>
+                    <p className="text-xs font-semibold text-slate-500">
+                      {clinicaConfig?.eslogan || 'Odontopediatría & Ortodoncia Especializada'}
+                    </p>
+                    <p className="text-[10px] text-slate-400 mt-0.5">
+                      {clinicaConfig?.responsable_sanitario} • {clinicaConfig?.cedula_profesional}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="text-right text-[10px] text-slate-500 space-y-0.5">
+                  <span className="inline-block px-2 py-0.5 rounded-md bg-slate-100 font-mono font-bold text-slate-700">
+                    EDC-{patient.expediente}-{new Date().getFullYear()}
+                  </span>
+                  <p className="font-semibold text-slate-700">{clinicaConfig?.telefono || '55 6969 3576'}</p>
+                  <p>{clinicaConfig?.email || 'coldway@hotmail.com'}</p>
+                  <p className="text-[9px] text-slate-400">Fecha de emisión: {new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                </div>
+              </div>
+
+              {/* Title */}
+              <div className="text-center py-1">
+                <h2 className="text-sm font-black uppercase tracking-widest text-slate-900">
+                  Estado de Cuenta & Registro de Pagos
+                </h2>
+              </div>
+
+              {/* Patient Info Box */}
+              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Paciente:</span>
+                  <span className="font-black text-slate-900 text-sm">{patient.nombre}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Expediente:</span>
+                  <span className="font-mono font-bold text-cyan-800">{patient.expediente}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Tutor / Responsable:</span>
+                  <span className="font-medium text-slate-700">{patient.padre_tutor || 'No registrado'}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Contacto:</span>
+                  <span className="font-medium text-slate-700">{patient.celular || patient.telefono || 'N/A'}</span>
+                </div>
+              </div>
+
+              {/* Summary KPIs */}
+              <div className="grid grid-cols-3 gap-3 text-center">
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                  <span className="text-[10px] uppercase font-bold text-slate-500 block">Presupuestado</span>
+                  <span className="text-lg font-black font-mono text-slate-900">
+                    ${summary.total.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
+                <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
+                  <span className="text-[10px] uppercase font-bold text-emerald-700 block">Abonado / Pagado</span>
+                  <span className="text-lg font-black font-mono text-emerald-700">
+                    ${summary.total_pagado.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
+                <div className={`p-3 rounded-xl border ${summary.saldo <= 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-300'}`}>
+                  <span className="text-[10px] uppercase font-bold block text-slate-700">Saldo Pendiente</span>
+                  <span className={`text-lg font-black font-mono ${summary.saldo <= 0 ? 'text-emerald-800' : 'text-amber-900'}`}>
+                    ${summary.saldo.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
+              </div>
+
+              {/* Payments Table */}
+              <div>
+                <h4 className="text-xs font-black uppercase text-slate-700 tracking-wider mb-2">
+                  Desglose de Abonos Registrados ({summary.pagos.length})
+                </h4>
+                <table className="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+                  <thead className="bg-slate-100 text-slate-600 font-black text-[10px] uppercase">
+                    <tr>
+                      <th className="py-2 px-3">Fecha</th>
+                      <th className="py-2 px-3">Folio</th>
+                      <th className="py-2 px-3">Método</th>
+                      <th className="py-2 px-3">Concepto / Notas</th>
+                      <th className="py-2 px-3 text-right">Monto</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {summary.pagos.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="py-4 text-center text-slate-400 italic">
+                          Sin abonos registrados aún en la cuenta
+                        </td>
+                      </tr>
+                    ) : (
+                      summary.pagos.map((p) => (
+                        <tr key={p.id} className="text-slate-700">
+                          <td className="py-2 px-3 font-semibold">{p.fecha}</td>
+                          <td className="py-2 px-3 font-mono text-[11px] text-cyan-800">{(p as any).folio || `#PAG-${p.id}`}</td>
+                          <td className="py-2 px-3">{p.tipo_pago}</td>
+                          <td className="py-2 px-3 text-slate-500 italic max-w-xs truncate">{p.notas || 'Abono a tratamiento'}</td>
+                          <td className="py-2 px-3 font-mono font-bold text-right text-emerald-700">
+                            +${p.monto.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Terms & Signatures */}
+              <div className="pt-6 border-t border-slate-200 space-y-6">
+                <p className="text-[10px] text-slate-400 text-center italic">
+                  {clinicaConfig?.nota_pie_presupuesto || 'Conserve este comprobante para cualquier aclaración o seguimiento del plan de tratamiento.'}
+                </p>
+
+                <div className="grid grid-cols-2 gap-12 pt-6 text-center text-xs">
+                  <div className="border-t border-slate-400 pt-2">
+                    <p className="font-bold text-slate-800">Recepción / Caja Administrativa</p>
+                    <p className="text-[10px] text-slate-400">Firma y Sello de la Clínica</p>
+                  </div>
+                  <div className="border-t border-slate-400 pt-2">
+                    <p className="font-bold text-slate-800">{patient.nombre}</p>
+                    <p className="text-[10px] text-slate-400">Firma de Conformidad del Paciente o Tutor</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>

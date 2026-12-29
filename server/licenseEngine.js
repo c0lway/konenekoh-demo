@@ -1,52 +1,135 @@
+import './loadEnv.js';
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { db } from './db.js';
+import { getInstalledVersion } from './version.js';
 
-// Secret key used to sign and verify licenses.
-// In a distributed production architecture, the private signing key stays on your licensing server,
-// while the verification key (or HMAC secret) verifies validity offline in the client installation.
-const MASTER_LICENSE_SECRET = process.env.KONENEKOH_LICENSE_SECRET || 'kk-secret-license-signature-master-key-2026-smile-maker';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Legacy HMAC secret (used only for legacy KK.* tokens or dev/test fallback)
+const DEV_FALLBACK_LICENSE_SECRET = 'kk-secret-license-signature-master-key-2026-smile-maker';
+const DEFAULT_PUBLIC_KEY_PATH = path.join(__dirname, 'license-public.pem');
+const DEFAULT_PRIVATE_KEY_PATH = path.resolve(__dirname, '../keys/konenekoh-license-private.pem');
+
+function getLicenseSecret() {
+  if (process.env.KONENEKOH_LICENSE_SECRET) {
+    return process.env.KONENEKOH_LICENSE_SECRET;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('KONENEKOH_LICENSE_SECRET es obligatorio para verificar licencias legacy en producción.');
+  }
+  return DEV_FALLBACK_LICENSE_SECRET;
+}
+
+export function getLicensePublicKeyPem() {
+  if (process.env.KONENEKOH_LICENSE_PUBLIC_KEY) {
+    return process.env.KONENEKOH_LICENSE_PUBLIC_KEY.replace(/\\n/g, '\n');
+  }
+  if (fs.existsSync(DEFAULT_PUBLIC_KEY_PATH)) {
+    return fs.readFileSync(DEFAULT_PUBLIC_KEY_PATH, 'utf8');
+  }
+  return null;
+}
+
+export function getLicensePrivateKeyPem() {
+  if (process.env.KONENEKOH_LICENSE_PRIVATE_KEY) {
+    return process.env.KONENEKOH_LICENSE_PRIVATE_KEY.replace(/\\n/g, '\n');
+  }
+  if (fs.existsSync(DEFAULT_PRIVATE_KEY_PATH)) {
+    return fs.readFileSync(DEFAULT_PRIVATE_KEY_PATH, 'utf8');
+  }
+  return null;
+}
 
 /**
- * Creates a cryptographically signed license token
- * Format: KK.<base64url(payload)>.<hmacSha256(payload, secret)>
+ * Creates a cryptographically signed license token.
+ * Prefers asymmetric Ed25519 (KK2.<payload>.<sig>) when the vendor private key is present;
+ * falls back to HMAC-SHA256 (KK.<payload>.<hmac>) when only KONENEKOH_LICENSE_SECRET is configured.
  */
-export function generateLicenseToken(data) {
+export function generateLicenseToken(data, options = {}) {
+  const isMulti = data.addon_multi_medicos !== undefined 
+    ? Boolean(data.addon_multi_medicos)
+    : (data.tipo === 'SEMESTRAL' || data.tipo === 'ANUAL' || data.tipo === 'VITALICIA');
+
+  const maxMedicos = data.max_medicos !== undefined 
+    ? Number(data.max_medicos) 
+    : (isMulti ? 10 : 1);
+
+  const defaultDays = data.tipo === 'MENSUAL' ? 30 : data.tipo === 'SEMESTRAL' ? 180 : data.tipo === 'DEMO' ? 14 : 365;
+
   const payload = {
     titular: data.titular || 'KoneneKoh Dental Clinic',
-    email: data.email || 'doctor@konenekoh.com',
-    tipo: data.tipo || 'ANUAL', // 'DEMO' | 'MENSUAL' | 'ANUAL' | 'VITALICIA'
+    email: data.email || 'coldway@hotmail.com',
+    tipo: data.tipo || 'ANUAL', // 'DEMO' | 'MENSUAL' | 'SEMESTRAL' | 'ANUAL' | 'VITALICIA'
     fecha_emision: data.fecha_emision || new Date().toISOString().split('T')[0],
-    fecha_expiracion: data.fecha_expiracion || calculateFutureDate(data.tipo === 'MENSUAL' ? 30 : data.tipo === 'DEMO' ? 14 : 365),
+    fecha_expiracion: data.fecha_expiracion || calculateFutureDate(defaultDays),
     codigo: data.codigo || `KK-${new Date().getFullYear()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`,
     sucursales_max: data.sucursales_max || 5,
-    actualizaciones_hasta: data.actualizaciones_hasta || data.fecha_expiracion || calculateFutureDate(data.tipo === 'MENSUAL' ? 30 : 365),
+    max_medicos: maxMedicos,
+    addon_multi_medicos: isMulti,
+    actualizaciones_hasta: data.actualizaciones_hasta || data.fecha_expiracion || calculateFutureDate(defaultDays),
     createdAt: Date.now()
   };
 
   const payloadB64 = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  const signature = crypto.createHmac('sha256', MASTER_LICENSE_SECRET).update(payloadB64).digest('hex');
+  const privateKeyPem = options.privateKeyPem || getLicensePrivateKeyPem();
+
+  if (privateKeyPem) {
+    const signatureB64 = crypto
+      .sign(null, Buffer.from(payloadB64, 'utf8'), privateKeyPem)
+      .toString('base64url');
+    return `KK2.${payloadB64}.${signatureB64}`;
+  }
+
+  const signature = crypto.createHmac('sha256', getLicenseSecret()).update(payloadB64).digest('hex');
   return `KK.${payloadB64}.${signature}`;
 }
 
 /**
- * Verifies a license token cryptographically and checks expiration
+ * Verifies a license token cryptographically (Ed25519 KK2.* or legacy HMAC KK.*) and checks expiration.
  */
-export function verifyLicenseToken(token) {
+export function verifyLicenseToken(token, options = {}) {
   if (!token || typeof token !== 'string') {
     return { valid: false, expired: true, isReadOnly: true, reason: 'Token de licencia no proporcionado.' };
   }
 
   const parts = token.trim().split('.');
-  if (parts.length !== 3 || parts[0] !== 'KK') {
+  if (parts.length !== 3 || (parts[0] !== 'KK' && parts[0] !== 'KK2')) {
     return { valid: false, expired: true, isReadOnly: true, reason: 'Formato de clave de licencia inválido.' };
   }
 
-  const [, payloadB64, providedSig] = parts;
+  const [prefix, payloadB64, providedSig] = parts;
 
-  // Verify HMAC signature
-  const expectedSig = crypto.createHmac('sha256', MASTER_LICENSE_SECRET).update(payloadB64).digest('hex');
-  if (expectedSig !== providedSig) {
-    return { valid: false, expired: true, isReadOnly: true, reason: 'La firma criptográfica de la licencia es inválida o ha sido manipulada.' };
+  if (prefix === 'KK2') {
+    const publicKeyPem = options.publicKeyPem || getLicensePublicKeyPem();
+    if (!publicKeyPem) {
+      return { valid: false, expired: true, isReadOnly: true, reason: 'Llave pública Ed25519 no encontrada para verificar licencia.' };
+    }
+    try {
+      const sigBuf = Buffer.from(String(providedSig || ''), 'base64url');
+      const isOk = crypto.verify(null, Buffer.from(payloadB64, 'utf8'), publicKeyPem, sigBuf);
+      if (!isOk) {
+        return { valid: false, expired: true, isReadOnly: true, reason: 'La firma Ed25519 de la licencia es inválida o ha sido manipulada.' };
+      }
+    } catch {
+      return { valid: false, expired: true, isReadOnly: true, reason: 'Error verificando firma Ed25519 de la licencia.' };
+    }
+  } else {
+    // Verify legacy HMAC-SHA256 signature in constant time
+    let expectedSig;
+    try {
+      expectedSig = crypto.createHmac('sha256', getLicenseSecret()).update(payloadB64).digest('hex');
+    } catch (err) {
+      return { valid: false, expired: true, isReadOnly: true, reason: err.message };
+    }
+    const expBuf = Buffer.from(expectedSig, 'utf8');
+    const provBuf = Buffer.from(String(providedSig || ''), 'utf8');
+    if (expBuf.length !== provBuf.length || !crypto.timingSafeEqual(expBuf, provBuf)) {
+      return { valid: false, expired: true, isReadOnly: true, reason: 'La firma criptográfica de la licencia es inválida o ha sido manipulada.' };
+    }
   }
 
   // Parse payload
@@ -137,6 +220,13 @@ export function getCurrentLicenseStatus(callback) {
     const updatesUntil = new Date((payload.actualizaciones_hasta || payload.fecha_expiracion) + 'T23:59:59');
     const updatesEligible = !isExpired && (new Date() <= updatesUntil);
 
+    const maxMedicos = payload.max_medicos !== undefined 
+      ? payload.max_medicos 
+      : ((payload.tipo === 'ANUAL' || payload.tipo === 'VITALICIA') ? 10 : 1);
+    const addonMultiMedicos = payload.addon_multi_medicos !== undefined 
+      ? payload.addon_multi_medicos 
+      : (maxMedicos > 1);
+
     callback(null, {
       hasLicense: true,
       valid: true,
@@ -150,11 +240,13 @@ export function getCurrentLicenseStatus(callback) {
       fecha_expiracion: payload.fecha_expiracion,
       codigo: payload.codigo,
       sucursales_max: payload.sucursales_max,
+      max_medicos: maxMedicos,
+      addon_multi_medicos: addonMultiMedicos,
       auto_renovacion: row.auto_renovacion || 0,
       pasarela: row.pasarela_pago || 'Stripe / Mercado Pago',
       subscription_id: row.subscription_id,
       actualizaciones_habilitadas: updatesEligible,
-      version_instalada: '2.5.0',
+      version_instalada: getInstalledVersion(),
       ultima_verificacion: row.updated_at
     });
   });
@@ -214,7 +306,7 @@ export function activateLicenseToken(token, pasarela = null, autoRenovacion = 0,
  * Renews the license programmatically (e.g. after successful payment through Stripe/MercadoPago)
  */
 export function processLicenseRenewal(planType, pasarela, paymentIntentId, customerEmail, titular, callback) {
-  const days = planType === 'ANUAL' ? 365 : (planType === 'PRUEBA_REAL' ? 7 : 30);
+  const days = planType === 'ANUAL' ? 365 : planType === 'SEMESTRAL' ? 180 : (planType === 'PRUEBA_REAL' ? 7 : 30);
   
   // Fetch current license to extend from current expiration or from today if already expired
   getCurrentLicenseStatus((err, current) => {
@@ -231,7 +323,7 @@ export function processLicenseRenewal(planType, pasarela, paymentIntentId, custo
 
     const newToken = generateLicenseToken({
       titular: titular || current?.titular || 'KoneneKoh Smile Maker',
-      email: customerEmail || current?.email || 'contacto@konenekoh.com',
+      email: customerEmail || current?.email || 'coldway@hotmail.com',
       tipo: planType,
       fecha_emision: new Date().toISOString().split('T')[0],
       fecha_expiracion: newExpDate,

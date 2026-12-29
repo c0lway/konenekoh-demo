@@ -48,6 +48,10 @@ export const ToothItem: React.FC<ToothItemProps> = ({
         return '#06b6d4'; // Cyan
       case 'fractura':
         return '#f97316'; // Orange
+      case 'incluido':
+        return '#f59e0b'; // Amber
+      case 'impactado':
+        return '#7c3aed'; // Violet
       default:
         return '#ffffff';
     }

@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Consulta, Patient, Location } from '../../types';
+import { Consulta, Patient, Location, Doctor } from '../../types';
 import { api } from '../../services/api';
+import { toast, confirmAction } from '../UI/FeedbackProvider';
 import { 
   Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock, 
-  User, Plus, CheckCircle, AlertCircle, Phone, 
+  User, Users, Plus, CheckCircle, AlertCircle, Phone, 
   MapPin, Stethoscope, Filter, Search, X, Check, MessageSquare, Building2,
-  Star, Share2, MoreVertical, Award, Sparkles, ExternalLink, ShieldCheck, ArrowRight
+  Star, Share2, MoreVertical, Award, Sparkles, ExternalLink, ShieldCheck, ArrowRight,
+  CalendarSync, Download, Copy, CheckCheck
 } from 'lucide-react';
 
 interface ConsultasModuleProps {
@@ -47,8 +49,8 @@ export const DOCTORES_CATALOGO: DoctorSpecialist[] = [
     rating: 5.0,
     reviewsCount: 35,
     disponibilidad: 'Lunes a Sábado · 09:00 - 18:00',
-    telefono: '55 5286 1020',
-    whatsapp: '5215552861020',
+    telefono: '55 6969 3576',
+    whatsapp: '5215569693576',
     foto: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=300',
     bio: 'Especialista en odontología infantil, técnicas mínimamente invasivas y manejo conductual pediátrico con enfoque lúdico y sin dolor.',
     cedula: 'CED. PROF. 8745192 · ESP. 491028',
@@ -65,8 +67,8 @@ export const DOCTORES_CATALOGO: DoctorSpecialist[] = [
     rating: 4.9,
     reviewsCount: 28,
     disponibilidad: 'Lunes a Viernes · 10:00 - 19:00',
-    telefono: '55 5683 4050',
-    whatsapp: '5215556834050',
+    telefono: '55 6969 3576',
+    whatsapp: '5215569693576',
     foto: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=300',
     bio: 'Especialista certificado en alineadores transparentes de última generación, brackets de autoligado pasivo y biomecánica digital.',
     cedula: 'CED. PROF. 9382014 · ESP. 582103',
@@ -83,8 +85,8 @@ export const DOCTORES_CATALOGO: DoctorSpecialist[] = [
     rating: 5.0,
     reviewsCount: 22,
     disponibilidad: 'Martes a Sábado · 09:00 - 17:00',
-    telefono: '55 5292 7800',
-    whatsapp: '5215552927800',
+    telefono: '55 6969 3576',
+    whatsapp: '5215569693576',
     foto: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=300',
     bio: 'Cirujano maxilofacial con alta especialidad en implantes oseointegrados, rescate dental y microcirugía endodóntica.',
     cedula: 'CED. PROF. 7642190 · ESP. 631024',
@@ -101,8 +103,8 @@ export const DOCTORES_CATALOGO: DoctorSpecialist[] = [
     rating: 4.8,
     reviewsCount: 31,
     disponibilidad: 'Lunes a Viernes · 11:00 - 20:00',
-    telefono: '55 5280 9100',
-    whatsapp: '5215552809100',
+    telefono: '55 6969 3576',
+    whatsapp: '5215569693576',
     foto: 'https://images.unsplash.com/photo-1594824813589-399db27c73ff?auto=format&fit=crop&q=80&w=300',
     bio: 'Rehabilitación oral estética, carillas dentales estratificadas, resinas biomiméticas y aclaramiento dental guiado por colorimetría.',
     cedula: 'CED. PROF. 8193021 · ESP. 410294',
@@ -155,10 +157,12 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
   // Default to the modern weekly time-slot scheduler requested by the user
   const [viewMode, setViewMode] = useState<'horarios' | 'calendar' | 'agenda'>('horarios');
   const [locationFilter, setLocationFilter] = useState<number | 'all'>(currentLocationId);
+  const [doctorFilterAgenda, setDoctorFilterAgenda] = useState<string>('all');
+  const [doctorCardSubTab, setDoctorCardSubTab] = useState<'agenda' | 'pacientes'>('agenda');
 
   // Active Doctor for the modern slot view
-  const [selectedDoctorId, setSelectedDoctorId] = useState<string>('dra-rebeca');
-  const [doctorProfileModal, setDoctorProfileModal] = useState<DoctorSpecialist | null>(null);
+  const [selectedDoctorId, setSelectedDoctorId] = useState<string>('doc-1');
+  const [doctorProfileModal, setDoctorProfileModal] = useState<(DoctorSpecialist & { dbId?: number }) | null>(null);
 
   // Weekly Date Navigation State
   const [weekStartDate, setWeekStartDate] = useState<Date>(getStartOfWeek(new Date()));
@@ -189,6 +193,64 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
   const [modalSillon, setModalSillon] = useState<string>('Sillón 1 (Pediatría)');
   const [modalNotas, setModalNotas] = useState<string>('');
 
+  // Modal: Sincronización Google Calendar
+  const [showSyncModal, setShowSyncModal] = useState<boolean>(false);
+  const [syncCopied, setSyncCopied] = useState<boolean>(false);
+  const [syncDoctorFilter, setSyncDoctorFilter] = useState<string>('all');
+
+  // Catálogo dinámico de Médicos & Disponibilidad de Consultorio
+  const [catalogoDoctores, setCatalogoDoctores] = useState<Doctor[]>([]);
+  const [disponibilidadInfo, setDisponibilidadInfo] = useState<{
+    disponible: boolean;
+    motivo?: 'SILLON_OCUPADO' | 'DOCTOR_OCUPADO';
+    mensaje?: string;
+  } | null>(null);
+  const [verificandoDisponibilidad, setVerificandoDisponibilidad] = useState<boolean>(false);
+
+  useEffect(() => {
+    loadDoctores();
+  }, []);
+
+  const loadDoctores = async () => {
+    try {
+      const docs = await api.getDoctors();
+      if (docs && docs.length > 0) {
+        setCatalogoDoctores(docs);
+        const firstActive = docs.find(d => d.activo === 1) || docs[0];
+        if (firstActive) {
+          setSelectedDoctorId(prev => prev.startsWith('doc-') ? prev : `doc-${firstActive.id}`);
+        }
+      }
+    } catch (e) {
+      console.error('Error al cargar médicos dinámicos:', e);
+    }
+  };
+
+  useEffect(() => {
+    if (showNewModal && modalFecha && modalHoraInicio && modalHoraFin) {
+      checkDisponibilidad();
+    }
+  }, [modalFecha, modalHoraInicio, modalHoraFin, modalDoctor, modalSillon, modalLocationId, showNewModal]);
+
+  const checkDisponibilidad = async () => {
+    try {
+      setVerificandoDisponibilidad(true);
+      const res = await api.checkDisponibilidadConsultorio({
+        fecha: modalFecha,
+        hora_inicio: modalHoraInicio,
+        hora_fin: modalHoraFin,
+        doctor: modalDoctor,
+        sillon: modalSillon,
+        location_id: modalLocationId,
+      });
+      setDisponibilidadInfo(res);
+    } catch {
+      setDisponibilidadInfo({ disponible: true });
+    } finally {
+      setVerificandoDisponibilidad(false);
+    }
+  };
+
   useEffect(() => {
     setLocationFilter(currentLocationId);
   }, [currentLocationId]);
@@ -206,7 +268,39 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
     }
   }, [selectedPatient]);
 
-  const activeDoctor = DOCTORES_CATALOGO.find(d => d.id === selectedDoctorId) || DOCTORES_CATALOGO[0];
+  // Unified dynamic doctors list (Active doctors from DB, falling back to preset catalog)
+  const dynamicDoctorsList: (DoctorSpecialist & { dbId?: number })[] = catalogoDoctores.length > 0
+    ? catalogoDoctores.filter(d => d.activo === 1).map(d => ({
+        id: `doc-${d.id}`,
+        dbId: d.id,
+        nombre: d.nombre,
+        especialidad: d.especialidad,
+        ubicacion: `${d.location_nombre?.replace('KoneneKoh ', '') || 'Sede Principal'} · ${d.sillon || 'Sillón 1'}`,
+        locationId: d.location_id,
+        sillon: d.sillon || 'Sillón 1',
+        tarifa: d.tarifa || '$600 - $1,200',
+        rating: 5.0,
+        reviewsCount: d.total_citas || 12,
+        disponibilidad: d.horario || 'Lunes a Sábado · 09:00 - 18:00',
+        telefono: d.telefono || '55 6969 3576',
+        whatsapp: d.whatsapp || '5215569693576',
+        foto: d.foto || 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=300',
+        bio: `Especialista en ${d.especialidad}. Consultorio ${d.sillon || 'Sillón 1'}.`,
+        cedula: d.cedula || 'Céd. Prof.',
+        universidad: d.registro_ssa || 'KoneneKoh Dental Network',
+      }))
+    : DOCTORES_CATALOGO.map((d, idx) => ({ ...d, dbId: idx + 1 }));
+
+  const activeDoctor = dynamicDoctorsList.find(d => d.id === selectedDoctorId) || dynamicDoctorsList[0];
+
+  // Filtered appointments for calendar/agenda views
+  const filteredConsultas = doctorFilterAgenda === 'all'
+    ? consultas
+    : consultas.filter(c => {
+        const docName = (c.doctor || '').toLowerCase();
+        const filterLower = doctorFilterAgenda.toLowerCase();
+        return docName.includes(filterLower) || filterLower.includes(docName);
+      });
 
   const loadConsultas = async (locId: number | 'all' = locationFilter) => {
     try {
@@ -265,8 +359,20 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
 
   const handleCreateConsulta = async () => {
     if (!modalPatientId || !modalMotivo) {
-      alert('Por favor selecciona un paciente e ingresa el motivo de la cita.');
+      toast.warning('Por favor selecciona un paciente e ingresa el motivo de la cita.');
       return;
+    }
+
+    if (disponibilidadInfo && !disponibilidadInfo.disponible) {
+      const proceed = await confirmAction({
+        title: 'Conflicto de disponibilidad',
+        message: `${disponibilidadInfo.mensaje}\n\n¿Deseas confirmar la cita a pesar del conflicto de horario/consultorio?`,
+        confirmLabel: 'Confirmar cita',
+        tone: 'warning',
+      });
+      if (!proceed) {
+        return;
+      }
     }
 
     try {
@@ -290,7 +396,7 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
       await loadConsultas(locationFilter);
     } catch (err: any) {
       console.error('Error al agendar cita:', err);
-      alert(err.message || 'Error al agendar la cita. Verifica el estado de tu licencia.');
+      toast.error(err.message || 'Error al agendar la cita. Verifica el estado de tu licencia.');
     }
   };
 
@@ -342,10 +448,11 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
     daysArray.push({ dayNumber: d, dateStr: dStr });
   }
 
-  const activeDayConsultas = consultas.filter(c => c.fecha === selectedDateStr);
+  const activeDayConsultas = filteredConsultas.filter(c => c.fecha === selectedDateStr);
 
   // Quick Open Modal from Selected Weekly Slot
-  const openConfirmSlotModal = () => {
+  const openConfirmSlotModal = (overrideDoc?: (DoctorSpecialist & { dbId?: number })) => {
+    const targetDoc = overrideDoc || activeDoctor;
     setModalFecha(selectedWeeklySlot.dateStr);
     const time24 = formatTimeTo24h(selectedWeeklySlot.time12);
     setModalHoraInicio(time24);
@@ -357,10 +464,12 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
     const endM = endMinutesTotal % 60;
     setModalHoraFin(`${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`);
     
-    setModalDoctor(activeDoctor.nombre);
-    setModalSillon(activeDoctor.sillon);
-    if (activeDoctor.locationId) {
-      setModalLocationId(activeDoctor.locationId);
+    if (targetDoc) {
+      setModalDoctor(targetDoc.nombre);
+      setModalSillon(targetDoc.sillon);
+      if (targetDoc.locationId) {
+        setModalLocationId(targetDoc.locationId);
+      }
     }
     setShowNewModal(true);
   };
@@ -383,7 +492,7 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
               </span>
             </div>
             <p className="text-xs text-slate-500 font-medium truncate">
-              Visualización semanal por doctor, horarios de atención y confirmación en 1-clic
+              Visualización por médico, pacientes asignados, horarios de atención y disponibilidad
             </p>
           </div>
         </div>
@@ -400,12 +509,31 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                   const val = e.target.value === 'all' ? 'all' : Number(e.target.value);
                   setLocationFilter(val);
                 }}
-                className="text-xs font-bold bg-transparent text-slate-700 pr-2 py-0.5 focus:outline-none cursor-pointer max-w-[150px] truncate"
+                className="text-xs font-bold bg-transparent text-slate-700 pr-2 py-0.5 focus:outline-none cursor-pointer max-w-[140px] truncate"
               >
                 <option value="all">Todas las Sedes ({locations.length})</option>
                 {locations.map((loc) => (
                   <option key={loc.id} value={loc.id}>
                     📍 {loc.nombre.replace('KoneneKoh ', '')}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {/* Doctor Filter (For Calendar / Daily List) */}
+          {viewMode !== 'horarios' && (
+            <div className="flex items-center space-x-1.5 bg-cyan-50 p-1 rounded-xl border border-cyan-200 text-xs">
+              <Stethoscope size={14} className="text-cyan-700 ml-1.5 shrink-0" />
+              <select
+                value={doctorFilterAgenda}
+                onChange={(e) => setDoctorFilterAgenda(e.target.value)}
+                className="text-xs font-bold bg-transparent text-cyan-900 pr-2 py-0.5 focus:outline-none cursor-pointer max-w-[160px] truncate"
+              >
+                <option value="all">Todos los Médicos</option>
+                {dynamicDoctorsList.map((d) => (
+                  <option key={d.id} value={d.nombre}>
+                    {d.nombre}
                   </option>
                 ))}
               </select>
@@ -450,6 +578,18 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
             </button>
           </div>
 
+          {/* Google Calendar Sync CTA */}
+          <button
+            type="button"
+            onClick={() => setShowSyncModal(true)}
+            className="px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 hover:text-cyan-800 text-xs font-bold rounded-xl border border-slate-200 shadow-xs transition-all flex items-center space-x-1.5 shrink-0"
+            title="Sincronizar agenda con Google Calendar / iCal"
+          >
+            <CalendarSync size={15} className="text-[#00b4d8]" />
+            <span className="hidden sm:inline">Sincronizar</span>
+            <span>Google Calendar</span>
+          </button>
+
           {/* New Appointment Quick CTA */}
           <button
             type="button"
@@ -483,8 +623,9 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
 
             {/* Doctors Rows */}
             <div className="divide-y divide-slate-100">
-              {DOCTORES_CATALOGO.map((doc) => {
+              {dynamicDoctorsList.map((doc) => {
                 const isSelected = doc.id === selectedDoctorId;
+                const assignedPatients = patients.filter(p => p.doctor_id === doc.dbId);
                 
                 return (
                   <div key={doc.id} className="transition-all">
@@ -502,9 +643,14 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                             className="w-10 h-10 rounded-full object-cover ring-2 ring-slate-200 shadow-2xs shrink-0"
                           />
                           <div className="min-w-0">
-                            <h4 className="text-xs sm:text-sm font-black text-slate-800 truncate">
-                              {doc.nombre}
-                            </h4>
+                            <div className="flex items-center space-x-2">
+                              <h4 className="text-xs sm:text-sm font-black text-slate-800 truncate">
+                                {doc.nombre}
+                              </h4>
+                              <span className="text-[10px] font-bold bg-purple-50 text-purple-800 border border-purple-200 px-1.5 py-0.2 rounded-md shrink-0">
+                                👥 {assignedPatients.length}
+                              </span>
+                            </div>
                             <p className="text-[11px] text-slate-500 font-medium truncate">
                               {doc.especialidad}
                             </p>
@@ -529,34 +675,34 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                         </div>
 
                         {/* Rating & Action */}
-                        <div className="col-span-2 flex items-center justify-between sm:justify-end space-x-3 w-full sm:w-auto">
-                          <div className="flex items-center space-x-1 text-amber-500 text-xs font-bold">
-                            <Star size={13} className="fill-amber-400 text-amber-400" />
-                            <span>{doc.rating}</span>
-                          </div>
-
+                        <div className="col-span-2 flex items-center justify-between sm:justify-end space-x-2 w-full sm:w-auto">
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              setDoctorProfileModal(doc);
+                              setSelectedDoctorId(doc.id);
+                              setDoctorCardSubTab('pacientes');
                             }}
-                            className="px-2.5 py-1 text-xs font-bold text-slate-600 hover:text-cyan-700 border border-slate-200 rounded-lg hover:bg-white"
+                            className="px-2 py-1 text-[11px] font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-lg transition-colors"
+                            title="Ver pacientes asignados a este médico"
                           >
-                            Ver Perfil
+                            Pacientes ({assignedPatients.length})
                           </button>
 
                           <button
                             type="button"
-                            onClick={() => setSelectedDoctorId(doc.id)}
+                            onClick={() => {
+                              setSelectedDoctorId(doc.id);
+                              setDoctorCardSubTab('agenda');
+                            }}
                             className="px-3 py-1 bg-cyan-50 hover:bg-[#00b4d8] text-cyan-700 hover:text-white border border-cyan-200 text-xs font-bold rounded-lg transition-colors"
                           >
-                            Agendar
+                            Agenda
                           </button>
                         </div>
                       </div>
                     ) : (
-                      /* Expanded Doctor Card (Active, exactly like the image) */
+                      /* Expanded Doctor Card (Active) */
                       <div className="p-4 sm:p-6 bg-gradient-to-b from-white via-cyan-50/20 to-white">
                         {/* Upper card info */}
                         <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-100">
@@ -572,9 +718,14 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                             </div>
 
                             <div className="min-w-0">
-                              <h3 className="text-base sm:text-xl font-black text-slate-900 leading-tight">
-                                {doc.nombre}
-                              </h3>
+                              <div className="flex items-center space-x-2 flex-wrap">
+                                <h3 className="text-base sm:text-xl font-black text-slate-900 leading-tight">
+                                  {doc.nombre}
+                                </h3>
+                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-purple-100 text-purple-900">
+                                  👥 {assignedPatients.length} pacientes asignados
+                                </span>
+                              </div>
                               <p className="text-xs sm:text-sm font-bold text-cyan-800 mt-0.5">
                                 {doc.especialidad}
                               </p>
@@ -588,7 +739,7 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                                     ))}
                                   </div>
                                   <span className="text-slate-700 ml-1 font-bold">
-                                    {doc.reviewsCount} opiniones
+                                    {doc.reviewsCount} consultas
                                   </span>
                                 </div>
 
@@ -600,7 +751,6 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
 
                               {/* 3 Circular Action Buttons (Call, WhatsApp, Map) */}
                               <div className="flex items-center space-x-2 mt-3">
-                                {/* Green Phone Circle */}
                                 <a
                                   href={`tel:${doc.telefono.replace(/\s+/g, '')}`}
                                   className="w-8 h-8 rounded-full bg-[#10b981] hover:bg-emerald-600 text-white flex items-center justify-center shadow-xs transition-transform hover:scale-110"
@@ -609,7 +759,6 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                                   <Phone size={14} />
                                 </a>
 
-                                {/* Sky Blue WhatsApp Circle */}
                                 <button
                                   type="button"
                                   onClick={() => {
@@ -622,10 +771,9 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                                   <MessageSquare size={14} />
                                 </button>
 
-                                {/* Slate Location Pin Circle */}
                                 <button
                                   type="button"
-                                  onClick={() => alert(`Ubicación clínica: ${doc.ubicacion}\nHorario de atención: ${doc.disponibilidad}`)}
+                                  onClick={() => toast.info(`Ubicación clínica: ${doc.ubicacion} · Horario de atención: ${doc.disponibilidad}`)}
                                   className="w-8 h-8 rounded-full bg-slate-700 hover:bg-slate-800 text-white flex items-center justify-center shadow-xs transition-transform hover:scale-110"
                                   title="Ver detalles de sillón y ubicación"
                                 >
@@ -647,7 +795,7 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
 
                             <button
                               type="button"
-                              onClick={openConfirmSlotModal}
+                              onClick={() => openConfirmSlotModal(doc)}
                               className="px-5 py-2.5 bg-[#00b4d8] hover:bg-[#0096c7] text-white font-black text-xs rounded-xl shadow-xs transition-all active:scale-95 flex items-center space-x-1.5"
                             >
                               <CalendarIcon size={14} />
@@ -656,10 +804,101 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                           </div>
                         </div>
 
-                        {/* ============================================================ */}
-                        {/* B. WEEKLY TIME-SLOT MATRIX (Matching User Reference Image) */}
-                        {/* ============================================================ */}
-                        <div className="mt-5 space-y-4">
+                        {/* Sub-Tabs Inside Doctor Card: Agenda de Citas vs Pacientes Asignados */}
+                        <div className="flex items-center justify-between flex-wrap gap-2 mt-4 mb-2">
+                          <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-bold">
+                            <button
+                              type="button"
+                              onClick={() => setDoctorCardSubTab('agenda')}
+                              className={`px-3.5 py-1.5 rounded-lg transition-all flex items-center space-x-1.5 ${
+                                doctorCardSubTab === 'agenda'
+                                  ? 'bg-white text-cyan-800 shadow-xs font-black'
+                                  : 'text-slate-600 hover:text-slate-900'
+                              }`}
+                            >
+                              <CalendarIcon size={14} />
+                              <span>Agenda Semanal de Citas</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => setDoctorCardSubTab('pacientes')}
+                              className={`px-3.5 py-1.5 rounded-lg transition-all flex items-center space-x-1.5 ${
+                                doctorCardSubTab === 'pacientes'
+                                  ? 'bg-white text-purple-800 shadow-xs font-black'
+                                  : 'text-slate-600 hover:text-slate-900'
+                              }`}
+                            >
+                              <Users size={14} />
+                              <span>Pacientes Asignados ({assignedPatients.length})</span>
+                            </button>
+                          </div>
+                        </div>
+
+                        {doctorCardSubTab === 'pacientes' ? (
+                          /* PACIENTES ASIGNADOS AL MÉDICO */
+                          <div className="mt-4 space-y-3">
+                            {assignedPatients.length === 0 ? (
+                              <div className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-xs text-slate-400">
+                                No hay pacientes asignados todavía a {doc.nombre}. Puedes asignar pacientes desde su ficha en Datos Generales o al registrar un nuevo paciente.
+                              </div>
+                            ) : (
+                              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                {assignedPatients.map((pat) => (
+                                  <div
+                                    key={pat.id}
+                                    className="bg-white rounded-2xl p-3.5 border border-slate-200 hover:border-cyan-400 shadow-2xs transition-all flex flex-col justify-between space-y-3"
+                                  >
+                                    <div className="flex items-center space-x-3">
+                                      <img
+                                        src={pat.foto || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200'}
+                                        alt={pat.nombre}
+                                        className="w-11 h-11 rounded-full object-cover ring-2 ring-cyan-100 shrink-0"
+                                      />
+                                      <div className="min-w-0 flex-1">
+                                        <h5 className="font-black text-xs text-slate-900 truncate">{pat.nombre}</h5>
+                                        <p className="text-[10px] font-mono text-cyan-800 font-bold">Exp: #{pat.expediente}</p>
+                                        {pat.celular || pat.telefono ? (
+                                          <p className="text-[10px] text-slate-500 flex items-center space-x-1 mt-0.5">
+                                            <Phone size={10} />
+                                            <span>{pat.celular || pat.telefono}</span>
+                                          </p>
+                                        ) : null}
+                                      </div>
+                                    </div>
+
+                                    <div className="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
+                                      {onSelectPatient && (
+                                        <button
+                                          type="button"
+                                          onClick={() => onSelectPatient(pat.id)}
+                                          className="flex-1 py-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[11px] rounded-xl transition-colors"
+                                        >
+                                          Ver Expediente
+                                        </button>
+                                      )}
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setModalPatientId(pat.id);
+                                          if (pat.location_id) setModalLocationId(pat.location_id);
+                                          openConfirmSlotModal(doc);
+                                        }}
+                                        className="flex-1 py-1.5 px-2 bg-cyan-50 hover:bg-cyan-600 text-cyan-800 hover:text-white font-bold text-[11px] rounded-xl transition-colors border border-cyan-200"
+                                      >
+                                        + Agendar Cita
+                                      </button>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          /* ============================================================ */
+                          /* B. WEEKLY TIME-SLOT MATRIX FOR THIS DOCTOR                   */
+                          /* ============================================================ */
+                          <div className="mt-4 space-y-4">
                           {/* Schedule Section Title & Date Picker Icon */}
                           <div className="flex items-center justify-between">
                             <div>
@@ -720,7 +959,7 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                               <ChevronLeft size={18} />
                             </button>
 
-                            {/* 7 Columns Container (Responsive horizontal scroll on small devices) */}
+                            {/* 7 Columns Container */}
                             <div className="flex-1 overflow-x-auto scrollbar-none">
                               <div className="grid grid-cols-7 gap-2 min-w-[580px]">
                                 {weekDays.map((day) => {
@@ -768,7 +1007,7 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                             </button>
                           </div>
 
-                          {/* Time Slots Grid (7 columns corresponding to the 7 days) */}
+                          {/* Time Slots Grid (Filtered specifically for THIS Doctor) */}
                           <div className="overflow-x-auto scrollbar-none pb-2">
                             <div className="grid grid-cols-7 gap-2 min-w-[580px] pl-8 pr-8">
                               {weekDays.map((day) => {
@@ -780,10 +1019,13 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                                         selectedWeeklySlot.dateStr === day.dateStr && 
                                         selectedWeeklySlot.time12 === time12;
 
-                                      // Check if there is an existing appointment in this slot
-                                      const existingCita = consultas.find(
-                                        c => c.fecha === day.dateStr && c.hora_inicio === time24
-                                      );
+                                      const docLower = doc.nombre.toLowerCase();
+                                      const existingCita = consultas.find((c) => {
+                                        if (c.estado === 'Cancelada') return false;
+                                        if (c.fecha !== day.dateStr || c.hora_inicio !== time24) return false;
+                                        const cDocLower = (c.doctor || '').toLowerCase();
+                                        return cDocLower.includes(docLower) || docLower.includes(cDocLower);
+                                      });
 
                                       if (existingCita) {
                                         return (
@@ -791,10 +1033,11 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                                             key={time12}
                                             onClick={() => {
                                               setSelectedDateStr(day.dateStr);
+                                              setDoctorFilterAgenda(doc.nombre);
                                               setViewMode('agenda');
                                             }}
                                             className="w-full py-2 px-1 rounded-xl text-center text-[10px] font-black bg-amber-100/80 hover:bg-amber-200 border border-amber-300 text-amber-900 cursor-pointer shadow-2xs transition-transform hover:scale-[1.02]"
-                                            title={`Ocupado: ${existingCita.paciente_nombre} (${existingCita.motivo})`}
+                                            title={`Cita con ${existingCita.paciente_nombre} (${existingCita.motivo})`}
                                           >
                                             <div className="truncate">{time12}</div>
                                             <div className="text-[9px] font-semibold truncate opacity-80">
@@ -831,7 +1074,7 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                             </div>
                           </div>
 
-                          {/* Bottom Action CTA Bar (With Mint Green Proceed Button) */}
+                          {/* Bottom Action CTA Bar */}
                           <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4 bg-slate-50/70 p-4 rounded-2xl">
                             <div className="flex items-center space-x-3">
                               <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 shadow-2xs flex items-center justify-center text-[#00b4d8]">
@@ -854,10 +1097,9 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                               </div>
                             </div>
 
-                            {/* Mint Green Proceed CTA Button */}
                             <button
                               type="button"
-                              onClick={openConfirmSlotModal}
+                              onClick={() => openConfirmSlotModal(doc)}
                               className="px-6 sm:px-8 py-3 bg-[#10b981] hover:bg-[#059669] text-white font-black text-xs sm:text-sm rounded-2xl shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center space-x-2 shrink-0"
                             >
                               <span>Confirmar y Agendar Cita</span>
@@ -865,6 +1107,7 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                             </button>
                           </div>
                         </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -938,7 +1181,7 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                 const { dayNumber, dateStr } = cell;
                 const isToday = dateStr === todayStr;
                 const isSelected = dateStr === selectedDateStr;
-                const dayCitas = consultas.filter(c => c.fecha === dateStr);
+                const dayCitas = filteredConsultas.filter(c => c.fecha === dateStr);
 
                 return (
                   <div
@@ -1126,19 +1369,30 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                         </div>
                       </div>
 
-                      {c.paciente_celular && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const msg = `Hola ${c.paciente_nombre}, le recordamos su cita hoy en KoneneKoh Dental a las ${c.hora_inicio} hrs.`;
-                            window.open(`https://wa.me/52${c.paciente_celular}?text=${encodeURIComponent(msg)}`, '_blank');
-                          }}
-                          className="p-2 text-emerald-600 hover:bg-emerald-100 rounded-xl transition-colors"
-                          title="Enviar recordatorio por WhatsApp"
+                      <div className="flex items-center space-x-1 shrink-0">
+                        <a
+                          href={api.getGoogleCalendarUrl(c)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-2 text-cyan-600 hover:bg-cyan-50 rounded-xl transition-colors inline-flex items-center"
+                          title="Añadir a Google Calendar (1 Clic)"
                         >
-                          <Phone size={15} />
-                        </button>
-                      )}
+                          <CalendarSync size={15} />
+                        </a>
+                        {c.paciente_celular && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const msg = `Hola ${c.paciente_nombre}, le recordamos su cita hoy en KoneneKoh Dental a las ${c.hora_inicio} hrs.`;
+                              window.open(`https://wa.me/52${c.paciente_celular}?text=${encodeURIComponent(msg)}`, '_blank');
+                            }}
+                            className="p-2 text-emerald-600 hover:bg-emerald-100 rounded-xl transition-colors"
+                            title="Enviar recordatorio por WhatsApp"
+                          >
+                            <Phone size={15} />
+                          </button>
+                        )}
+                      </div>
                     </div>
 
                     <div className="bg-white p-2 rounded-xl border border-slate-200 text-xs text-slate-700">
@@ -1174,10 +1428,10 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-cyan-700">
-                Lista de Citas
+                Lista de Citas {doctorFilterAgenda !== 'all' ? `• ${doctorFilterAgenda}` : ''}
               </span>
               <h3 className="text-lg font-black text-slate-900">
-                Todas las Citas ({consultas.length} en total)
+                Citas Registradas ({filteredConsultas.length})
               </h3>
             </div>
 
@@ -1208,7 +1462,7 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {consultas.map((c) => (
+                {filteredConsultas.map((c) => (
                   <tr key={c.id} className="hover:bg-cyan-50/30 transition-colors">
                     <td className="py-3 px-4 whitespace-nowrap font-mono font-bold text-slate-800">
                       <div>{c.fecha}</div>
@@ -1259,19 +1513,30 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                       </select>
                     </td>
                     <td className="py-3 px-4 text-right">
-                      {c.paciente_celular && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const msg = `Hola ${c.paciente_nombre}, le confirmamos su cita en KoneneKoh Dental el ${c.fecha} a las ${c.hora_inicio}.`;
-                            window.open(`https://wa.me/52${c.paciente_celular}?text=${encodeURIComponent(msg)}`, '_blank');
-                          }}
-                          className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg"
-                          title="Enviar WhatsApp"
+                      <div className="flex items-center justify-end space-x-1">
+                        <a
+                          href={api.getGoogleCalendarUrl(c)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-1.5 text-cyan-600 hover:bg-cyan-50 rounded-lg inline-flex items-center"
+                          title="Añadir a Google Calendar (1 Clic)"
                         >
-                          <MessageSquare size={15} />
-                        </button>
-                      )}
+                          <CalendarSync size={15} />
+                        </a>
+                        {c.paciente_celular && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const msg = `Hola ${c.paciente_nombre}, le confirmamos su cita en KoneneKoh Dental el ${c.fecha} a las ${c.hora_inicio}.`;
+                              window.open(`https://wa.me/52${c.paciente_celular}?text=${encodeURIComponent(msg)}`, '_blank');
+                            }}
+                            className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg"
+                            title="Enviar WhatsApp"
+                          >
+                            <MessageSquare size={15} />
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -1354,7 +1619,7 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                 onClick={() => {
                   setSelectedDoctorId(doctorProfileModal.id);
                   setDoctorProfileModal(null);
-                  openConfirmSlotModal();
+                  openConfirmSlotModal(doctorProfileModal);
                 }}
                 className="px-5 py-2 text-xs font-bold bg-[#00b4d8] hover:bg-[#0096c7] text-white rounded-xl shadow-xs"
               >
@@ -1512,16 +1777,22 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
-                    Doctor(a)
+                    Doctor(a) *
                   </label>
                   <select
                     value={modalDoctor}
-                    onChange={(e) => setModalDoctor(e.target.value)}
-                    className="w-full text-xs border border-slate-300 rounded-xl p-2 bg-white"
+                    onChange={(e) => {
+                      const docName = e.target.value;
+                      setModalDoctor(docName);
+                      const found = dynamicDoctorsList.find(d => d.nombre === docName);
+                      if (found?.sillon) setModalSillon(found.sillon);
+                      if (found?.locationId) setModalLocationId(Number(found.locationId));
+                    }}
+                    className="w-full text-xs font-semibold border border-slate-300 rounded-xl p-2 bg-white"
                   >
-                    {DOCTORES_CATALOGO.map(d => (
+                    {dynamicDoctorsList.map((d) => (
                       <option key={d.id} value={d.nombre}>
-                        {d.nombre} ({d.especialidad.split('&')[0].trim()})
+                        {d.nombre} ({d.especialidad?.split('&')[0]?.trim() || d.especialidad})
                       </option>
                     ))}
                   </select>
@@ -1529,12 +1800,12 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
-                    Sillón Clínico
+                    Consultorio / Sillón Clínico *
                   </label>
                   <select
                     value={modalSillon}
                     onChange={(e) => setModalSillon(e.target.value)}
-                    className="w-full text-xs border border-slate-300 rounded-xl p-2 bg-white"
+                    className="w-full text-xs font-semibold border border-slate-300 rounded-xl p-2 bg-white"
                   >
                     <option value="Sillón 1 (Pediatría)">Sillón 1 (Pediatría)</option>
                     <option value="Sillón 2 (Ortodoncia)">Sillón 2 (Ortodoncia)</option>
@@ -1543,6 +1814,31 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                   </select>
                 </div>
               </div>
+
+              {/* Indicador en Tiempo Real de Disponibilidad del Consultorio / Sillón */}
+              {verificandoDisponibilidad ? (
+                <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-500 flex items-center space-x-2">
+                  <Clock size={14} className="animate-spin text-cyan-600" />
+                  <span>Verificando disponibilidad de consultorio y doctor...</span>
+                </div>
+              ) : disponibilidadInfo && !disponibilidadInfo.disponible ? (
+                <div className="p-3 bg-rose-50 border border-rose-300 rounded-xl text-xs text-rose-900 space-y-1">
+                  <div className="flex items-center space-x-1.5 font-black text-rose-700">
+                    <AlertCircle size={15} />
+                    <span>⚠️ Conflicto de Disponibilidad detectado</span>
+                  </div>
+                  <p className="text-[11px] text-rose-800 leading-snug">
+                    {disponibilidadInfo.mensaje || 'El consultorio o el doctor ya tienen otra consulta asignada en este mismo horario.'}
+                  </p>
+                </div>
+              ) : (
+                <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 flex items-center space-x-2">
+                  <CheckCircle size={15} className="text-emerald-600 flex-shrink-0" />
+                  <span className="font-semibold truncate">
+                    ✓ {modalSillon} y {modalDoctor} disponibles sin empalmes
+                  </span>
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
@@ -1572,6 +1868,155 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                 className="px-6 py-2.5 text-xs font-black bg-[#10b981] hover:bg-[#059669] text-white rounded-xl shadow-md transition-all active:scale-95"
               >
                 Confirmar y Agendar Cita
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* MODAL: SINCRONIZACIÓN CON GOOGLE CALENDAR & iCAL                          */}
+      {/* ========================================================================= */}
+      {showSyncModal && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-xl w-full p-6 space-y-5 animate-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center space-x-2.5">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#00b4d8] to-[#0077b6] text-white flex items-center justify-center shadow-xs">
+                  <CalendarSync size={20} />
+                </div>
+                <div>
+                  <h3 className="font-black text-base text-slate-900">Sincronizar con Google Calendar</h3>
+                  <p className="text-xs text-slate-500 font-medium">Conecta tu agenda dental con tu teléfono y calendario personal</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowSyncModal(false)}
+                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Option 1: Live Feed Subscription (The best and most automated way) */}
+            <div className="bg-gradient-to-br from-cyan-50/70 to-teal-50/70 rounded-2xl p-4 border border-cyan-100/80 space-y-3">
+              <div className="flex items-start justify-between">
+                <div>
+                  <div className="flex items-center space-x-2">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-cyan-200 text-cyan-900 uppercase">
+                      Método 1 (Recomendado)
+                    </span>
+                    <h4 className="font-bold text-sm text-slate-800">Suscripción en Vivo (Auto-Sync)</h4>
+                  </div>
+                  <p className="text-xs text-slate-600 mt-1">
+                    Copia esta URL y agrégala a Google Calendar. Cualquier cita agendada o modificada se reflejará automáticamente en tiempo real en tu teléfono y computadora.
+                  </p>
+                </div>
+              </div>
+
+              {/* Feed Doctor Filter */}
+              <div className="flex items-center space-x-2 text-xs">
+                <span className="font-bold text-slate-600">Filtrar por Especialista:</span>
+                <select
+                  value={syncDoctorFilter}
+                  onChange={(e) => setSyncDoctorFilter(e.target.value)}
+                  className="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-semibold text-slate-700"
+                >
+                  <option value="all">Todos los Especialistas</option>
+                  {DOCTORES_CATALOGO.map((d) => (
+                    <option key={d.id} value={d.nombre}>{d.nombre}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Copy URL Box */}
+              <div className="flex items-center space-x-2 bg-white rounded-xl p-2 border border-slate-200">
+                <input
+                  type="text"
+                  readOnly
+                  value={api.getCalendarFeedUrl({
+                    doctor: syncDoctorFilter === 'all' ? undefined : syncDoctorFilter,
+                    location_id: locationFilter === 'all' ? undefined : locationFilter,
+                  })}
+                  className="w-full text-xs font-mono text-slate-600 bg-transparent outline-none truncate"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const url = api.getCalendarFeedUrl({
+                      doctor: syncDoctorFilter === 'all' ? undefined : syncDoctorFilter,
+                      location_id: locationFilter === 'all' ? undefined : locationFilter,
+                    });
+                    navigator.clipboard.writeText(url);
+                    setSyncCopied(true);
+                    setTimeout(() => setSyncCopied(false), 2500);
+                  }}
+                  className="px-3 py-1.5 bg-[#00b4d8] hover:bg-[#0096c7] text-white text-xs font-black rounded-lg transition-all flex items-center space-x-1 shrink-0 active:scale-95"
+                >
+                  {syncCopied ? <CheckCheck size={14} /> : <Copy size={14} />}
+                  <span>{syncCopied ? '¡Copiado!' : 'Copiar URL'}</span>
+                </button>
+              </div>
+
+              {/* Step-by-step instructions */}
+              <div className="bg-white/80 rounded-xl p-3 border border-slate-200 text-xs text-slate-600 space-y-1.5">
+                <p className="font-bold text-slate-800">¿Cómo agregarlo en Google Calendar paso a paso?</p>
+                <ol className="list-decimal list-inside space-y-1 text-[11px] text-slate-600">
+                  <li>Abre <a href="https://calendar.google.com" target="_blank" rel="noreferrer" className="text-cyan-600 font-bold underline inline-flex items-center">Google Calendar <ExternalLink size={10} className="ml-0.5 inline" /></a> en tu navegador web.</li>
+                  <li>En el panel lateral izquierdo, busca la sección <strong>"Otros calendarios"</strong> y haz clic en el ícono <strong>+</strong>.</li>
+                  <li>Selecciona la opción <strong>"Desde una URL"</strong>.</li>
+                  <li>Pega el enlace copiado arriba y haz clic en <strong>"Añadir calendario"</strong>.</li>
+                  <li>¡Listo! El calendario aparecerá en tu Google Calendar y se sincronizará con la app en tu celular.</li>
+                </ol>
+              </div>
+            </div>
+
+            {/* Option 2: Export .ICS file */}
+            <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="flex items-center space-x-2">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-200 text-slate-800 uppercase">
+                      Método 2
+                    </span>
+                    <h4 className="font-bold text-sm text-slate-800">Descargar Archivo iCal (.ics)</h4>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Descarga tus citas para importarlas manualmente en Apple Calendar, Microsoft Outlook o Google Calendar sin conexión.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => api.downloadConsultasICS(consultas, `agenda-konenekoh-${new Date().toISOString().split('T')[0]}.ics`)}
+                  className="px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-xl border border-slate-200 shadow-xs transition-all flex items-center space-x-1.5 shrink-0"
+                >
+                  <Download size={14} className="text-slate-600" />
+                  <span>Descargar .ics ({consultas.length})</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Option 3: 1-Click single appointment */}
+            <div className="p-3 bg-blue-50/60 rounded-xl border border-blue-100 text-xs text-blue-900 flex items-start space-x-2.5">
+              <Sparkles size={16} className="text-blue-500 shrink-0 mt-0.5" />
+              <div>
+                <span className="font-bold">Agendado rápido por cita:</span>
+                <p className="text-[11px] text-blue-800 mt-0.5">
+                  En la lista de citas diaria también encontrarás un botón de Google Calendar junto a cada paciente para guardar esa cita específica con un solo clic.
+                </p>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="flex justify-end pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setShowSyncModal(false)}
+                className="px-5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
+              >
+                Cerrar
               </button>
             </div>
           </div>

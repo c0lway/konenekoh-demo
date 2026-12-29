@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Presupuesto, PresupuestoItem, Patient, ClinicaConfig } from '../../types';
-import { X, Printer, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { api } from '../../services/api';
+import { toast, promptAction } from '../UI/FeedbackProvider';
+import { X, Printer, ShieldCheck, CheckCircle2, MessageSquare, Mail, Download } from 'lucide-react';
 
 interface PresupuestoPrintModalProps {
   isOpen: boolean;
@@ -19,6 +21,7 @@ export const PresupuestoPrintModal: React.FC<PresupuestoPrintModalProps> = ({
   patient,
   clinicaConfig,
 }) => {
+  const [sendingEmail, setSendingEmail] = useState<boolean>(false);
   if (!isOpen) return null;
 
   const calculateSubtotal = () => {
@@ -47,6 +50,54 @@ export const PresupuestoPrintModal: React.FC<PresupuestoPrintModalProps> = ({
     window.print();
   };
 
+  const buildShareText = () => {
+    const lines = [
+      `*${clinicaConfig.nombre_comercial}*`,
+      `Presupuesto Odontológico: *${presupuesto.folio}*`,
+      `Paciente: ${patient.nombre} (Exp. ${patient.expediente})`,
+      `Fecha: ${presupuesto.fecha}`,
+      ``,
+      `*Tratamientos planificados:*`,
+      ...items.map((it, i) => `${i + 1}. ${it.diente ? `[Pieza #${it.diente}] ` : ''}${it.descripcion} - $${it.total.toFixed(2)}`),
+      ``,
+      `*Total Presupuestado: $${calculateTotal().toFixed(2)} MXN*`,
+      ``,
+      `Para dudas o agendar cita, contáctenos al ${clinicaConfig.telefono}.`
+    ];
+    return lines.join('\n');
+  };
+
+  const handleSendWhatsApp = () => {
+    const phoneNum = (patient.celular || patient.telefono || '').replace(/\D/g, '');
+    if (!phoneNum) {
+      toast.warning('El paciente no tiene número de celular o teléfono registrado.');
+      return;
+    }
+    const text = buildShareText();
+    const formattedPhone = phoneNum.length === 10 ? `52${phoneNum}` : phoneNum;
+    window.open(`https://wa.me/${formattedPhone}?text=${encodeURIComponent(text)}`, '_blank');
+  };
+
+  const handleSendEmail = async () => {
+    const emailTo = patient.email || await promptAction({
+      title: 'Enviar Presupuesto por Correo',
+      message: 'Ingresa el correo electrónico del paciente o tutor:',
+      placeholder: 'correo@ejemplo.com',
+      inputType: 'email',
+      confirmLabel: 'Enviar correo',
+    });
+    if (!emailTo || !emailTo.trim()) return;
+    try {
+      setSendingEmail(true);
+      const res = await api.sendPatientDocument(patient.id, 'presupuesto', presupuesto.id, emailTo.trim());
+      toast.success(res.message);
+    } catch (err: any) {
+      toast.error(err.message || 'No se pudo enviar por correo.');
+    } finally {
+      setSendingEmail(false);
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm animate-in fade-in print:p-0 print:bg-white print:static print:z-0">
       
@@ -65,15 +116,37 @@ export const PresupuestoPrintModal: React.FC<PresupuestoPrintModalProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleSendWhatsApp}
+              className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow flex items-center space-x-1.5 transition-all"
+              title="Enviar presupuesto desglosado por WhatsApp"
+            >
+              <MessageSquare size={14} />
+              <span className="hidden sm:inline">Enviar WhatsApp</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSendEmail}
+              disabled={sendingEmail}
+              className="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs rounded-xl shadow flex items-center space-x-1.5 transition-all"
+              title="Enviar presupuesto por correo electrónico"
+            >
+              <Mail size={14} />
+              <span className="hidden sm:inline">{sendingEmail ? 'Enviando...' : 'Enviar Correo'}</span>
+            </button>
+
             <button
               type="button"
               onClick={handleTriggerPrint}
               className="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs rounded-xl shadow flex items-center space-x-1.5 transition-all"
             >
               <Printer size={15} />
-              <span>Imprimir / Guardar PDF</span>
+              <span>Imprimir / Bajar PDF</span>
             </button>
+
             <button
               onClick={onClose}
               className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg"

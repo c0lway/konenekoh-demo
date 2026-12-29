@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Producto, MovimientoInventario, Location, StockPorSede } from '../../types';
 import { api } from '../../services/api';
+import { toast, confirmAction } from '../UI/FeedbackProvider';
 import { 
   Package, Plus, Search, AlertTriangle, CheckCircle, 
   ArrowDownRight, ArrowUpRight, History, Filter, 
@@ -152,7 +153,7 @@ export const InventarioModule: React.FC<InventarioModuleProps> = ({
 
   const handleSaveProduct = async () => {
     if (!nombre) {
-      alert('Ingresa el nombre del producto');
+      toast.warning('Ingresa el nombre del producto');
       return;
     }
 
@@ -271,7 +272,13 @@ export const InventarioModule: React.FC<InventarioModuleProps> = ({
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('¿Eliminar este producto y sus existencias del catálogo?')) return;
+    const ok = await confirmAction({
+      title: 'Eliminar producto',
+      message: '¿Eliminar este producto y sus existencias del catálogo?',
+      confirmLabel: 'Eliminar',
+      tone: 'danger',
+    });
+    if (!ok) return;
     try {
       await api.deleteProducto(id);
       showToast('Insumo eliminado del catálogo.');

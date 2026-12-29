@@ -3,7 +3,7 @@ import {
   PagosSummary, Pago, Producto, MovimientoInventario, 
   Tratamiento, Consentimiento, OdontogramState, Consulta,
   Location, DashboardData, ClinicaConfig, RecetaMedica,
-  LicenciaStatus, SoftwareUpdateInfo
+  NotaEvolucion, Doctor, UserAccount, LicenciaStatus
 } from '../types';
 
 const STORAGE_KEYS = {
@@ -14,6 +14,14 @@ const STORAGE_KEYS = {
   PRODUCTOS: 'konenekoh_demo_productos',
   TRATAMIENTOS: 'konenekoh_demo_tratamientos',
   LICENCIA: 'konenekoh_demo_licencia',
+  ANTECEDENTES: 'konenekoh_demo_antecedentes',
+  PRESUPUESTOS: 'konenekoh_demo_presupuestos',
+  PAGOS: 'konenekoh_demo_pagos',
+  MOVIMIENTOS: 'konenekoh_demo_movimientos',
+  CONSENTIMIENTOS: 'konenekoh_demo_consentimientos',
+  RECETAS: 'konenekoh_demo_recetas',
+  DOCTORS: 'konenekoh_demo_doctors',
+  USUARIOS: 'konenekoh_demo_usuarios',
 };
 
 // INITIAL SEED DATA FOR DEMO MODE
@@ -22,9 +30,9 @@ const DEFAULT_CONFIG: ClinicaConfig = {
   eslogan: 'Odontopediatría & Ortodoncia Especializada',
   logotipo_url: 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&q=80&w=250',
   direccion: 'Campos Elíseos 204, Piso 5, Consultorio 502, Polanco, CDMX',
-  telefono: '55 5280 4321',
-  whatsapp: '55 4912 3456',
-  email: 'citas@konenekoh.com',
+  telefono: '55 6969 3576',
+  whatsapp: '55 6969 3576',
+  email: 'coldway@hotmail.com',
   sitio_web: 'https://konenekoh.com',
   rfc: 'KSM210815AB3',
   responsable_sanitario: 'Dra. Sofía Alarcón Valdés',
@@ -37,10 +45,10 @@ const DEFAULT_CONFIG: ClinicaConfig = {
 };
 
 const DEFAULT_LOCATIONS: Location[] = [
-  { id: 1, nombre: 'KoneneKoh Matriz Polanco', codigo: 'POL', direccion: 'Campos Elíseos 204, Polanco, CDMX', telefono: '55 5280 4321', color: '#0077b6', activo: 1, total_pacientes: 3, citas_hoy: 2 },
-  { id: 2, nombre: 'KoneneKoh Sede Satélite', codigo: 'SAT', direccion: 'Circuito Novelistas 48, Cd. Satélite', telefono: '55 5393 8812', color: '#2ec4b6', activo: 1, total_pacientes: 1, citas_hoy: 1 },
-  { id: 3, nombre: 'KoneneKoh Sede Pedregal', codigo: 'PED', direccion: 'Periférico Sur 4120, Jardines del Pedregal', telefono: '55 5652 9000', color: '#7209b7', activo: 1, total_pacientes: 1, citas_hoy: 1 },
-  { id: 4, nombre: 'KoneneKoh Sede Santa Fe', codigo: 'SFE', direccion: 'Vasco de Quiroga 3800, Santa Fe', telefono: '55 5081 2200', color: '#f77f00', activo: 1, total_pacientes: 0, citas_hoy: 0 },
+  { id: 1, nombre: 'KoneneKoh Matriz Polanco', codigo: 'POL', direccion: 'Campos Elíseos 204, Polanco, CDMX', telefono: '55 6969 3576', color: '#0077b6', activo: 1, total_pacientes: 3, citas_hoy: 2 },
+  { id: 2, nombre: 'KoneneKoh Sede Satélite', codigo: 'SAT', direccion: 'Circuito Novelistas 48, Cd. Satélite', telefono: '55 6969 3576', color: '#2ec4b6', activo: 1, total_pacientes: 1, citas_hoy: 1 },
+  { id: 3, nombre: 'KoneneKoh Sede Pedregal', codigo: 'PED', direccion: 'Periférico Sur 4120, Jardines del Pedregal', telefono: '55 6969 3576', color: '#7209b7', activo: 1, total_pacientes: 1, citas_hoy: 1 },
+  { id: 4, nombre: 'KoneneKoh Sede Santa Fe', codigo: 'SFE', direccion: 'Vasco de Quiroga 3800, Santa Fe', telefono: '55 6969 3576', color: '#f77f00', activo: 1, total_pacientes: 0, citas_hoy: 0 },
 ];
 
 const DEFAULT_PATIENTS: Patient[] = [
@@ -136,6 +144,30 @@ const DEFAULT_PATIENTS: Patient[] = [
     location_codigo: 'PED',
     location_color: '#7209b7',
     created_at: '2026-04-12 16:45:00'
+  },
+  {
+    id: 99,
+    expediente: 'EXP-GUIA-001',
+    nombre: 'Paciente de Prueba (Guía Médica)',
+    foto: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=200',
+    fecha_nacimiento: '1992-06-15',
+    lugar_nacimiento: 'Querétaro, Qro.',
+    calle: 'Av. Constituyentes (Ejemplo)',
+    num_exterior: '100',
+    colonia: 'Centro',
+    municipio: 'Querétaro',
+    estado: 'Querétaro',
+    cp: '76000',
+    telefono: '442 000 0001',
+    celular: '442 000 0001',
+    email: 'guia.medica@konenekoh.com',
+    activo: 1,
+    padre_tutor: '',
+    location_id: 1,
+    location_nombre: 'KoneneKoh Matriz Polanco',
+    location_codigo: 'POL',
+    location_color: '#00b4d8',
+    created_at: '2026-11-25 00:00:00'
   }
 ];
 
@@ -286,13 +318,181 @@ const DEFAULT_LICENCIA: LicenciaStatus = {
   daysRemaining: 365,
   tipo: 'ANUAL',
   titular: 'KoneneKoh Demo Interactivo',
+  email: 'coldway@hotmail.com',
   codigo: 'KK-2026-DEMO-OFFLINE',
   fecha_expiracion: '2027-11-06',
   auto_renovacion: 1,
   sucursales_max: 5,
-  version_instalada: '2.5.0',
+  version_instalada: '2.5.5',
   actualizaciones_habilitadas: true
 };
+
+const DEFAULT_DOCTORS: Doctor[] = [
+  {
+    id: 1,
+    nombre: 'Dra. Rebeca Aguilar',
+    especialidad: 'Odontopediatría Integral & Ortodoncia Temprana',
+    sillon: 'Sillón 1 (Pediatría)',
+    cedula: 'CED. PROF. 8745192 · ESP. 491028',
+    telefono: '55 6969 3576',
+    whatsapp: '5215569693576',
+    email: 'coldway@hotmail.com',
+    location_id: 1,
+    tarifa: '$600 - $1,200',
+    horario: 'Lunes a Sábado · 09:00 - 18:00',
+    foto: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=300',
+    activo: 1
+  },
+  {
+    id: 2,
+    nombre: 'Dr. Carlos Ramos',
+    especialidad: 'Ortodoncia Avanzada & Alineadores Invisibles',
+    sillon: 'Sillón 2 (Ortodoncia)',
+    cedula: 'CED. PROF. 9382014 · ESP. 582103',
+    telefono: '55 6969 3576',
+    whatsapp: '5215569693576',
+    email: 'coldway@hotmail.com',
+    location_id: 2,
+    tarifa: '$700 - $1,500',
+    horario: 'Lunes a Viernes · 10:00 - 19:00',
+    foto: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=300',
+    activo: 1
+  }
+];
+
+const DEFAULT_USUARIOS: UserAccount[] = [
+  { id: 1, username: 'raguilar', nombre: 'Dr. Roberto Aguilar', email: 'raguilar@konenekoh.com', rol: 'admin', doctor_id: 1, location_id: 1, activo: 1 },
+  { id: 2, username: 'recepcion', nombre: 'Mariana Solís', email: 'recepcion@konenekoh.com', rol: 'recepcion', location_id: 1, activo: 1 },
+  { id: 3, username: 'dra.rebeca', nombre: 'Dra. Rebeca Aguilar', email: 'rebeca.aguilar@konenekoh.com', rol: 'medico', doctor_id: 1, location_id: 1, activo: 1 },
+  { id: 4, username: 'dr.carlos', nombre: 'Dr. Carlos Ramos', email: 'carlos.ramos@konenekoh.com', rol: 'medico', doctor_id: 2, location_id: 2, activo: 1 }
+];
+
+const DEFAULT_PRESUPUESTOS: Presupuesto[] = [
+  {
+    id: 101,
+    patient_id: 1,
+    folio: 'PRES-2026-0101',
+    fecha: todayStr,
+    titulo: 'Plan Integral Odontopediatría (Fase I)',
+    observaciones: 'Selladores preventivos y rehabilitación molar infantil.',
+    total: 3150,
+    descuento: 0,
+    estado: 'En proceso',
+    tipo_denticion: 'mixto',
+    total_items: 3,
+    items: [
+      { id: 1001, presupuesto_id: 101, diente: 55, superficie: 'o', tratamiento_id: 3, descripcion: 'Sellador de Fosetas y Fisuras (P55)', precio_unitario: 450, cantidad: 1, descuento: 0, total: 450, estado: 'Realizado', color: '#7209b7' },
+      { id: 1002, presupuesto_id: 101, diente: 65, superficie: 'o', tratamiento_id: 1, descripcion: 'Resina Estética Fotocurable (P65)', precio_unitario: 900, cantidad: 1, descuento: 0, total: 900, estado: 'Realizado', color: '#00b4d8' },
+      { id: 1003, presupuesto_id: 101, diente: 75, superficie: 'o', tratamiento_id: 5, descripcion: 'Corona de Acero Cromo Infantil (P75)', precio_unitario: 1800, cantidad: 1, descuento: 0, total: 1800, estado: 'Pendiente', color: '#f77f00' }
+    ],
+    odontograma: {
+      tipo_denticion: 'mixto',
+      dientes: {
+        55: { surfaces: { o: { condition: 'sellador', treatment: 'Sellador de Fosetas y Fisuras', price: 450, color: '#7209b7' } } },
+        65: { surfaces: { o: { condition: 'obturado', treatment: 'Resina Estética Fotocurable', price: 900, color: '#00b4d8' } } },
+        75: { state: 'corona', surfaces: { o: { condition: 'caries', treatment: 'Corona de Acero Cromo Infantil', price: 1800, color: '#f77f00' } } }
+      }
+    }
+  },
+  {
+    id: 102,
+    patient_id: 2,
+    folio: 'PRES-2026-0102',
+    fecha: todayStr,
+    titulo: 'Ortodoncia Interceptiva + Profilaxis',
+    observaciones: 'Control mensual de arco superior.',
+    total: 7100,
+    descuento: 0,
+    estado: 'Aprobado',
+    tipo_denticion: 'adulto',
+    total_items: 2,
+    items: [
+      { id: 1004, presupuesto_id: 102, diente: 16, superficie: 'v', tratamiento_id: 8, descripcion: 'Ortodoncia Inicial Interceptiva', precio_unitario: 6500, cantidad: 1, descuento: 0, total: 6500, estado: 'En proceso', color: '#0f4c5c' },
+      { id: 1005, presupuesto_id: 102, diente: 26, superficie: 'o', tratamiento_id: 2, descripcion: 'Limpieza y Profilaxis Ultrasónica', precio_unitario: 600, cantidad: 1, descuento: 0, total: 600, estado: 'Realizado', color: '#2ec4b6' }
+    ],
+    odontograma: {
+      tipo_denticion: 'adulto',
+      dientes: {
+        16: { surfaces: { v: { condition: 'obturado', treatment: 'Ortodoncia Inicial Interceptiva', price: 6500, color: '#0f4c5c' } } }
+      }
+    }
+  }
+];
+
+const DEFAULT_PAGOS: Pago[] = [
+  {
+    id: 201,
+    patient_id: 1,
+    presupuesto_id: 101,
+    folio_pago: 'PAG-2026-0201',
+    fecha: todayStr,
+    monto: 1350,
+    tipo_pago: 'Tarjeta de Crédito / Débito',
+    notas: 'Anticipo inicial (Sellador + Resina)',
+    created_at: new Date().toISOString()
+  },
+  {
+    id: 202,
+    patient_id: 2,
+    presupuesto_id: 102,
+    folio_pago: 'PAG-2026-0202',
+    fecha: todayStr,
+    monto: 3500,
+    tipo_pago: 'Transferencia SPEI',
+    notas: 'Primer abono de ortodoncia',
+    created_at: new Date().toISOString()
+  }
+];
+
+const DEFAULT_RECETAS: RecetaMedica[] = [
+  {
+    id: 301,
+    patient_id: 1,
+    folio: 'REC-2026-0301',
+    fecha: todayStr,
+    doctor: 'Dra. Rebeca Aguilar',
+    cedula: 'CED. PROF. 8745192 · ESP. 491028',
+    diagnostico: 'Control post-operatorio selladores y profilaxis pediátrica',
+    peso: '24 kg',
+    talla: '122 cm',
+    temperatura: '36.5 °C',
+    alergias: 'Ninguna conocida',
+    medicamentos: [
+      { nombre: 'Ibuprofeno Suspensión Pediátrica 100mg/5mL', dosis: '5 mL cada 8 horas', duracion: '3 días', indicacion: 'Solo si presenta molestia al masticar' },
+      { nombre: 'Enjuague Dental Fluoruro Infantil 0.05%', dosis: '10 mL después del cepillado nocturno', duracion: '30 días', indicacion: 'No ingerir ni enjuagar con agua después' }
+    ],
+    indicaciones_generales: 'Cepillado dental suave 3 veces al día con supervisión de padres.',
+    location_id: 1,
+    estatus: 'ACTIVA',
+    paciente_nombre: 'Mateo García Torres',
+    paciente_expediente: 'EXP-001-POL',
+    sucursal_nombre: 'KoneneKoh Matriz Polanco'
+  }
+];
+
+const DEFAULT_SEED_NOTAS_P1: NotaEvolucion[] = [
+  {
+    id: 401,
+    patient_id: 1,
+    doctor_id: 1,
+    doctor_nombre: 'Dra. Rebeca Aguilar',
+    doctor_cedula: 'CED. PROF. 8745192',
+    location_id: 1,
+    sucursal_nombre: 'KoneneKoh Matriz Polanco',
+    fecha: todayStr,
+    motivo_atencion: 'Revisión semestral pediátrica y aplicación de sellador preventivo',
+    exploracion_clinica: 'Mucosas hidratadas, sin inflamación gingival. Órganos 55 y 65 con surcos profundos.',
+    diagnostico: 'Surcos profundos susceptibles a caries en molar 55; caries incipiente controlada en 65.',
+    nota: 'Se realiza profilaxis previa, aislamiento relativo y colocación de sellador fotopolimerizable en pieza 55 y resina preventiva en 65. Paciente cooperador.',
+    plan_tratamiento: 'Cita de control para colocación de corona acero cromo en pieza 75 en 15 días.',
+    signos_vitales: 'Peso: 24 kg | Temp: 36.5°C',
+    estatus: 'ACTIVA',
+    sellada: 1,
+    sellada_en: new Date().toISOString(),
+    hash_integridad: 'DEMO-SHA256-OK',
+    created_at: new Date().toISOString()
+  }
+];
 
 class LocalStorageMockDB {
   private getItem<T>(key: string, defaultVal: T): T {
@@ -322,7 +522,7 @@ class LocalStorageMockDB {
   }
   updateConfig(data: Partial<ClinicaConfig>): ClinicaConfig {
     const curr = this.getConfig();
-    const updated = { ...curr, ...data };
+    const updated = { ...curr, ...data, updated_at: new Date().toISOString() };
     this.setItem(STORAGE_KEYS.CONFIG, updated);
     return updated;
   }
@@ -340,6 +540,7 @@ class LocalStorageMockDB {
       direccion: loc.direccion || '',
       telefono: loc.telefono || '',
       color: loc.color || '#00b4d8',
+      horarios: loc.horarios || '',
       activo: 1,
       total_pacientes: 0,
       citas_hoy: 0
@@ -371,7 +572,7 @@ class LocalStorageMockDB {
       const q = search.toLowerCase();
       list = list.filter(p =>
         p.nombre.toLowerCase().includes(q) ||
-        p.expediente.toLowerCase().includes(q) ||
+        (p.expediente && p.expediente.toLowerCase().includes(q)) ||
         (p.telefono && p.telefono.includes(q)) ||
         (p.celular && p.celular.includes(q))
       );
@@ -386,11 +587,14 @@ class LocalStorageMockDB {
     const id = Date.now();
     const locId = data.location_id || 1;
     const loc = this.getLocations().find(l => l.id === locId);
+    const doc = data.doctor_id ? this.getDoctors().find(d => d.id === data.doctor_id) : undefined;
     const newP: Patient = {
+      ...data,
       id,
-      expediente: `EXP-${String(id).slice(-4)}-${loc?.codigo || 'POL'}`,
+      expediente: data.expediente || `EXP-${String(id).slice(-4)}-${loc?.codigo || 'POL'}`,
       nombre: data.nombre || 'Nuevo Paciente',
       fecha_nacimiento: data.fecha_nacimiento || '2015-01-01',
+      genero: data.genero || '',
       calle: data.calle || '',
       num_exterior: data.num_exterior || '',
       colonia: data.colonia || '',
@@ -401,12 +605,16 @@ class LocalStorageMockDB {
       celular: data.celular || '',
       email: data.email || '',
       rfc: data.rfc || '',
-      activo: 1,
+      activo: data.activo ?? 1,
       padre_tutor: data.padre_tutor || '',
       location_id: locId,
       location_nombre: loc?.nombre,
       location_codigo: loc?.codigo,
       location_color: loc?.color,
+      doctor_id: data.doctor_id,
+      doctor_nombre: doc?.nombre,
+      doctor_especialidad: doc?.especialidad,
+      doctor_foto: doc?.foto,
       created_at: new Date().toISOString()
     };
     list.unshift(newP);
@@ -417,7 +625,20 @@ class LocalStorageMockDB {
     const list = this.getItem<Patient[]>(STORAGE_KEYS.PATIENTS, DEFAULT_PATIENTS);
     const idx = list.findIndex(p => p.id === id);
     if (idx !== -1) {
-      list[idx] = { ...list[idx], ...data };
+      const nextLocId = data.location_id ?? list[idx].location_id;
+      const loc = nextLocId ? this.getLocations().find(l => l.id === nextLocId) : undefined;
+      const nextDocId = data.doctor_id ?? list[idx].doctor_id;
+      const doc = nextDocId ? this.getDoctors().find(d => d.id === nextDocId) : undefined;
+      list[idx] = {
+        ...list[idx],
+        ...data,
+        location_nombre: loc?.nombre || list[idx].location_nombre,
+        location_codigo: loc?.codigo || list[idx].location_codigo,
+        location_color: loc?.color || list[idx].location_color,
+        doctor_nombre: doc?.nombre || list[idx].doctor_nombre,
+        doctor_especialidad: doc?.especialidad || list[idx].doctor_especialidad,
+        doctor_foto: doc?.foto || list[idx].doctor_foto,
+      };
       this.setItem(STORAGE_KEYS.PATIENTS, list);
       return list[idx];
     }
@@ -428,12 +649,186 @@ class LocalStorageMockDB {
     this.setItem(STORAGE_KEYS.PATIENTS, list);
   }
 
+  // Antecedentes
+  getAntecedentes(patientId: number): Antecedentes {
+    const map = this.getItem<Record<number, Antecedentes>>(STORAGE_KEYS.ANTECEDENTES, {
+      1: {
+        patient_id: 1,
+        generales: 'Alergias: Ninguna conocida. Grupo sanguíneo: O+. Cooperador en consulta.',
+        patologicos: 'Sin antecedentes quirúrgicos ni hospitalizaciones.',
+        heredo_familiares: 'Padre con ortodoncia previa. Sin enfermedades crónicas.',
+        no_patologicos: 'Cepillado 2 veces al día con pasta fluorada infantil.',
+        perinatales: 'Embarazo a término, parto eutócico sin complicaciones.',
+        signos_vitales: 'TA: 95/60 mmHg | FC: 86 lpm | Temp: 36.5°C'
+      }
+    });
+    return map[patientId] || { patient_id: patientId };
+  }
+  updateAntecedentes(patientId: number, data: Partial<Antecedentes>): void {
+    const map = this.getItem<Record<number, Antecedentes>>(STORAGE_KEYS.ANTECEDENTES, {});
+    map[patientId] = { ...(map[patientId] || { patient_id: patientId }), ...data, patient_id: patientId };
+    this.setItem(STORAGE_KEYS.ANTECEDENTES, map);
+  }
+
+  // Presupuestos & Odontograma
+  getPresupuestos(patientId: number): Presupuesto[] {
+    return this.getItem<Presupuesto[]>(STORAGE_KEYS.PRESUPUESTOS, DEFAULT_PRESUPUESTOS)
+      .filter(p => p.patient_id === patientId);
+  }
+  getPresupuesto(id: number): Presupuesto {
+    const found = this.getItem<Presupuesto[]>(STORAGE_KEYS.PRESUPUESTOS, DEFAULT_PRESUPUESTOS).find(p => p.id === id);
+    if (!found) throw new Error('Presupuesto no encontrado');
+    return found;
+  }
+  createPresupuesto(patientId: number, data: {
+    folio?: string;
+    fecha?: string;
+    titulo?: string;
+    observaciones?: string;
+    total: number;
+    descuento?: number;
+    estado?: string;
+    tipo_denticion: 'adulto' | 'pediatrico' | 'mixto';
+    items: PresupuestoItem[];
+    odontograma_data: OdontogramState;
+  }): { id: number; folio: string; success: boolean } {
+    const list = this.getItem<Presupuesto[]>(STORAGE_KEYS.PRESUPUESTOS, DEFAULT_PRESUPUESTOS);
+    const id = Date.now();
+    const folio = data.folio || `PRES-${new Date().getFullYear()}-${String(id).slice(-4)}`;
+    const items = (data.items || []).map((it, idx) => ({ ...it, id: it.id || id + idx + 1, presupuesto_id: id }));
+    const created: Presupuesto = {
+      id,
+      patient_id: patientId,
+      folio,
+      fecha: data.fecha || new Date().toISOString().split('T')[0],
+      titulo: data.titulo || 'Plan de Tratamiento Dental',
+      observaciones: data.observaciones || '',
+      total: Number(data.total || 0),
+      descuento: Number(data.descuento || 0),
+      estado: (data.estado as Presupuesto['estado']) || 'Presupuestado',
+      tipo_denticion: data.tipo_denticion || 'adulto',
+      total_items: items.length,
+      items,
+      odontograma: {
+        tipo_denticion: data.tipo_denticion || 'adulto',
+        dientes: data.odontograma_data || {}
+      }
+    };
+    list.unshift(created);
+    this.setItem(STORAGE_KEYS.PRESUPUESTOS, list);
+    return { id, folio, success: true };
+  }
+  updatePresupuesto(id: number, data: {
+    titulo?: string;
+    observaciones?: string;
+    total: number;
+    descuento?: number;
+    estado?: string;
+    tipo_denticion: 'adulto' | 'pediatrico' | 'mixto';
+    items: PresupuestoItem[];
+    odontograma_data: OdontogramState;
+  }): void {
+    const list = this.getItem<Presupuesto[]>(STORAGE_KEYS.PRESUPUESTOS, DEFAULT_PRESUPUESTOS);
+    const idx = list.findIndex(p => p.id === id);
+    if (idx === -1) throw new Error('Presupuesto no encontrado');
+    const items = (data.items || []).map((it, i) => ({ ...it, id: it.id || Date.now() + i, presupuesto_id: id }));
+    list[idx] = {
+      ...list[idx],
+      titulo: data.titulo ?? list[idx].titulo,
+      observaciones: data.observaciones ?? list[idx].observaciones,
+      total: Number(data.total ?? list[idx].total),
+      descuento: Number(data.descuento ?? list[idx].descuento),
+      estado: (data.estado as Presupuesto['estado']) || list[idx].estado,
+      tipo_denticion: data.tipo_denticion || list[idx].tipo_denticion,
+      total_items: items.length,
+      items,
+      odontograma: {
+        tipo_denticion: data.tipo_denticion || list[idx].tipo_denticion,
+        dientes: data.odontograma_data || list[idx].odontograma?.dientes || {}
+      }
+    };
+    this.setItem(STORAGE_KEYS.PRESUPUESTOS, list);
+  }
+  deletePresupuesto(id: number): void {
+    const list = this.getItem<Presupuesto[]>(STORAGE_KEYS.PRESUPUESTOS, DEFAULT_PRESUPUESTOS).filter(p => p.id !== id);
+    this.setItem(STORAGE_KEYS.PRESUPUESTOS, list);
+  }
+  updateItemStatus(itemId: number, estado: 'Pendiente' | 'En proceso' | 'Realizado'): void {
+    const list = this.getItem<Presupuesto[]>(STORAGE_KEYS.PRESUPUESTOS, DEFAULT_PRESUPUESTOS);
+    for (const p of list) {
+      const item = p.items?.find(it => it.id === itemId);
+      if (item) {
+        item.estado = estado;
+        break;
+      }
+    }
+    this.setItem(STORAGE_KEYS.PRESUPUESTOS, list);
+  }
+
+  // Pagos
+  getPagosSummary(patientId: number): PagosSummary {
+    const presupuestos = this.getPresupuestos(patientId);
+    const total = presupuestos.reduce((acc, p) => acc + Math.max(0, Number(p.total || 0) - Number(p.descuento || 0)), 0);
+    const pagos = this.getItem<Pago[]>(STORAGE_KEYS.PAGOS, DEFAULT_PAGOS).filter(p => p.patient_id === patientId);
+    const total_pagado = pagos.reduce((acc, p) => acc + Number(p.monto || 0), 0);
+    return {
+      total,
+      total_pagado,
+      saldo: Math.max(0, total - total_pagado),
+      pagos
+    };
+  }
+  addPago(patientId: number, data: {
+    presupuesto_id?: number | null;
+    folio_pago?: string;
+    fecha: string;
+    monto: number;
+    tipo_pago: string;
+    notas?: string;
+  }): void {
+    const list = this.getItem<Pago[]>(STORAGE_KEYS.PAGOS, DEFAULT_PAGOS);
+    const id = Date.now();
+    list.unshift({
+      id,
+      patient_id: patientId,
+      presupuesto_id: data.presupuesto_id || null,
+      folio_pago: data.folio_pago || `PAG-${new Date().getFullYear()}-${String(id).slice(-4)}`,
+      fecha: data.fecha || new Date().toISOString().split('T')[0],
+      monto: Number(data.monto || 0),
+      tipo_pago: data.tipo_pago || 'Efectivo',
+      notas: data.notas || '',
+      created_at: new Date().toISOString()
+    });
+    this.setItem(STORAGE_KEYS.PAGOS, list);
+  }
+  deletePago(id: number): void {
+    const list = this.getItem<Pago[]>(STORAGE_KEYS.PAGOS, DEFAULT_PAGOS).filter(p => p.id !== id);
+    this.setItem(STORAGE_KEYS.PAGOS, list);
+  }
+
   // Dashboard Metrics
   getDashboard(locationId?: string | number): DashboardData {
+    const allPatients = this.getPatients();
     const patients = this.getPatients(undefined, locationId);
-    const consultas = this.getItem<Consulta[]>(STORAGE_KEYS.CONSULTAS, DEFAULT_CONSULTAS);
-    const productos = this.getItem<Producto[]>(STORAGE_KEYS.PRODUCTOS, DEFAULT_PRODUCTOS);
+    const allConsultas = this.getItem<Consulta[]>(STORAGE_KEYS.CONSULTAS, DEFAULT_CONSULTAS);
+    const consultas = locationId && locationId !== 'all'
+      ? allConsultas.filter(c => c.location_id === Number(locationId))
+      : allConsultas;
+    const productos = this.getProductos(locationId);
     const locations = this.getLocations();
+    const allPresupuestos = this.getItem<Presupuesto[]>(STORAGE_KEYS.PRESUPUESTOS, DEFAULT_PRESUPUESTOS);
+    const allPagos = this.getItem<Pago[]>(STORAGE_KEYS.PAGOS, DEFAULT_PAGOS);
+
+    const scopedPatientIds = new Set(patients.map(p => p.id));
+    const scopedPresupuestos = locationId && locationId !== 'all'
+      ? allPresupuestos.filter(p => scopedPatientIds.has(p.patient_id))
+      : allPresupuestos;
+    const scopedPagos = locationId && locationId !== 'all'
+      ? allPagos.filter(p => scopedPatientIds.has(p.patient_id))
+      : allPagos;
+
+    const totalPres = scopedPresupuestos.reduce((acc, p) => acc + Math.max(0, Number(p.total || 0) - Number(p.descuento || 0)), 0);
+    const totalPag = scopedPagos.reduce((acc, p) => acc + Number(p.monto || 0), 0);
 
     const citasHoy = consultas.filter(c => c.fecha === todayStr);
     const bajoStock = productos.filter(p => p.cantidad <= p.stock_minimo).length;
@@ -448,34 +843,87 @@ class LocalStorageMockDB {
         en_atencion: citasHoy.filter(c => c.estado === 'En atención').length,
         en_espera: citasHoy.filter(c => c.estado === 'En espera' || c.estado === 'Programada').length,
         completadas: citasHoy.filter(c => c.estado === 'Completada').length,
-        total_presupuestado: 38500,
-        total_pagado: 26200,
-        saldo_pendiente: 12300,
+        total_presupuestado: totalPres,
+        total_pagado: totalPag,
+        saldo_pendiente: Math.max(0, totalPres - totalPag),
         valor_inventario: productos.reduce((acc, p) => acc + (p.cantidad * p.costo), 0),
         total_skus: productos.length,
         productos_bajo_stock: bajoStock
       },
       citas_hoy: citasHoy,
-      sedes_breakdown: locations.map(l => ({
-        id: l.id,
-        nombre: l.nombre,
-        codigo: l.codigo,
-        color: l.color,
-        direccion: l.direccion || '',
-        telefono: l.telefono || '',
-        pacientes_count: patients.filter(p => p.location_id === l.id).length,
-        citas_hoy_count: citasHoy.filter(c => c.location_id === l.id).length,
-        ingresos_presupuestados: 12000,
-        ingresos_cobrados: 8500,
-        valor_inventario: 15400,
-        articulos_bajo_stock: 1
-      }))
+      sedes_breakdown: locations.map(l => {
+        const locPatientIds = new Set(allPatients.filter(p => p.location_id === l.id).map(p => p.id));
+        const locPres = allPresupuestos.filter(p => locPatientIds.has(p.patient_id)).reduce((s, p) => s + Number(p.total || 0), 0);
+        const locPag = allPagos.filter(p => locPatientIds.has(p.patient_id)).reduce((s, p) => s + Number(p.monto || 0), 0);
+        const locProds = this.getProductos(l.id);
+        return {
+          id: l.id,
+          nombre: l.nombre,
+          codigo: l.codigo,
+          color: l.color,
+          direccion: l.direccion || '',
+          telefono: l.telefono || '',
+          pacientes_count: locPatientIds.size,
+          citas_hoy_count: allConsultas.filter(c => c.fecha === todayStr && c.location_id === l.id).length,
+          ingresos_presupuestados: locPres,
+          ingresos_cobrados: locPag,
+          valor_inventario: locProds.reduce((acc, pr) => acc + (pr.cantidad * pr.costo), 0),
+          articulos_bajo_stock: locProds.filter(pr => pr.cantidad <= pr.stock_minimo).length
+        };
+      })
     };
   }
 
   // Tratamientos
   getTratamientos(): Tratamiento[] {
     return this.getItem(STORAGE_KEYS.TRATAMIENTOS, DEFAULT_TRATAMIENTOS);
+  }
+  createTratamiento(data: Partial<Tratamiento>): Tratamiento {
+    const list = this.getTratamientos();
+    const id = Date.now();
+    const created: Tratamiento = {
+      id,
+      codigo: data.codigo || `TRAT-${String(id).slice(-3)}`,
+      nombre: data.nombre || 'Nuevo Procedimiento',
+      categoria: data.categoria || 'General',
+      precio: Number(data.precio || 0),
+      color_sugerido: data.color_sugerido || '#00b4d8'
+    };
+    list.push(created);
+    this.setItem(STORAGE_KEYS.TRATAMIENTOS, list);
+    return created;
+  }
+  updateTratamiento(id: number, data: Partial<Tratamiento>): Tratamiento {
+    const list = this.getTratamientos();
+    const idx = list.findIndex(t => t.id === id);
+    if (idx === -1) throw new Error('Procedimiento no encontrado');
+    list[idx] = { ...list[idx], ...data };
+    this.setItem(STORAGE_KEYS.TRATAMIENTOS, list);
+    return list[idx];
+  }
+  deleteTratamiento(id: number): void {
+    const list = this.getTratamientos().filter(t => t.id !== id);
+    this.setItem(STORAGE_KEYS.TRATAMIENTOS, list);
+  }
+
+  // Consentimientos
+  getConsentimientos(patientId: number): Consentimiento[] {
+    return this.getItem<Consentimiento[]>(STORAGE_KEYS.CONSENTIMIENTOS, [])
+      .filter(c => c.patient_id === patientId);
+  }
+  createConsentimiento(patientId: number, data: Partial<Consentimiento>): void {
+    const list = this.getItem<Consentimiento[]>(STORAGE_KEYS.CONSENTIMIENTOS, []);
+    const id = Date.now();
+    list.unshift({
+      id,
+      patient_id: patientId,
+      folio: data.folio || `CONS-${new Date().getFullYear()}-${String(id).slice(-4)}`,
+      fecha: data.fecha || new Date().toISOString().split('T')[0],
+      categoria: data.categoria || 'Consentimiento Informado Odontológico',
+      detalles: data.detalles || '',
+      firmado: data.firmado ?? 1
+    });
+    this.setItem(STORAGE_KEYS.CONSENTIMIENTOS, list);
   }
 
   // Consultas
@@ -486,10 +934,18 @@ class LocalStorageMockDB {
     return list;
   }
   createConsulta(data: Partial<Consulta>): Consulta {
-    const list = this.getConsultas();
+    const list = this.getItem<Consulta[]>(STORAGE_KEYS.CONSULTAS, DEFAULT_CONSULTAS);
+    const patient = data.patient_id ? this.getPatient(Number(data.patient_id)) : undefined;
+    const locId = data.location_id || patient?.location_id || 1;
+    const loc = this.getLocations().find(l => l.id === Number(locId));
     const newC: Consulta = {
       id: Date.now(),
-      patient_id: data.patient_id || 1,
+      patient_id: Number(data.patient_id || 1),
+      paciente_nombre: data.paciente_nombre || patient?.nombre || 'Paciente',
+      paciente_expediente: data.paciente_expediente || patient?.expediente || '',
+      paciente_foto: patient?.foto,
+      paciente_celular: patient?.celular,
+      paciente_telefono: patient?.telefono,
       fecha: data.fecha || todayStr,
       hora_inicio: data.hora_inicio || '11:00',
       hora_fin: data.hora_fin || '11:45',
@@ -497,15 +953,173 @@ class LocalStorageMockDB {
       motivo: data.motivo || 'Consulta general',
       diagnostico: data.diagnostico || '',
       tratamiento_realizado: data.tratamiento_realizado || '',
-      doctor: data.doctor || 'Dr. Roberto Aguilar',
+      doctor: data.doctor || 'Dra. Rebeca Aguilar',
       sillon: data.sillon || 'Sillón 1',
       estado: data.estado || 'Programada',
-      location_id: data.location_id || 1,
-      notas: data.notas || ''
+      location_id: Number(locId),
+      location_nombre: loc?.nombre,
+      location_codigo: loc?.codigo,
+      location_color: loc?.color,
+      notas: data.notas || '',
+      created_at: new Date().toISOString()
     };
     list.unshift(newC);
     this.setItem(STORAGE_KEYS.CONSULTAS, list);
     return newC;
+  }
+  updateConsulta(id: number, data: Partial<Consulta>): void {
+    const list = this.getItem<Consulta[]>(STORAGE_KEYS.CONSULTAS, DEFAULT_CONSULTAS);
+    const idx = list.findIndex(c => c.id === id);
+    if (idx === -1) throw new Error('Cita no encontrada');
+    list[idx] = { ...list[idx], ...data };
+    this.setItem(STORAGE_KEYS.CONSULTAS, list);
+  }
+  deleteConsulta(id: number): void {
+    const list = this.getItem<Consulta[]>(STORAGE_KEYS.CONSULTAS, DEFAULT_CONSULTAS).filter(c => c.id !== id);
+    this.setItem(STORAGE_KEYS.CONSULTAS, list);
+  }
+
+  // Recetas Médicas
+  getRecetas(locationId?: string | number): RecetaMedica[] {
+    let list = this.getItem<RecetaMedica[]>(STORAGE_KEYS.RECETAS, DEFAULT_RECETAS);
+    if (locationId && locationId !== 'all') {
+      list = list.filter(r => r.location_id === Number(locationId));
+    }
+    return list;
+  }
+  getPatientRecetas(patientId: number): RecetaMedica[] {
+    return this.getRecetas().filter(r => r.patient_id === patientId);
+  }
+  getReceta(id: number): RecetaMedica {
+    const found = this.getRecetas().find(r => r.id === id);
+    if (!found) throw new Error('Receta no encontrada');
+    return found;
+  }
+  createReceta(patientId: number, data: Partial<RecetaMedica>): RecetaMedica {
+    const list = this.getRecetas();
+    const id = Date.now();
+    const patient = this.getPatient(patientId);
+    const loc = this.getLocations().find(l => l.id === Number(data.location_id || patient?.location_id || 1));
+    const created: RecetaMedica = {
+      id,
+      patient_id: patientId,
+      folio: data.folio || `REC-${new Date().getFullYear()}-${String(id).slice(-4)}`,
+      fecha: data.fecha || new Date().toISOString().split('T')[0],
+      doctor: data.doctor || 'Dra. Rebeca Aguilar',
+      cedula: data.cedula || 'CED. PROF. 8745192',
+      diagnostico: data.diagnostico || '',
+      peso: data.peso || '',
+      talla: data.talla || '',
+      temperatura: data.temperatura || '',
+      alergias: data.alergias || '',
+      medicamentos: data.medicamentos || [],
+      indicaciones_generales: data.indicaciones_generales || '',
+      location_id: Number(data.location_id || patient?.location_id || 1),
+      estatus: 'ACTIVA',
+      paciente_nombre: patient?.nombre,
+      paciente_expediente: patient?.expediente,
+      fecha_nacimiento: patient?.fecha_nacimiento,
+      paciente_telefono: patient?.celular || patient?.telefono,
+      sucursal_nombre: loc?.nombre,
+      sucursal_direccion: loc?.direccion,
+      sucursal_telefono: loc?.telefono,
+      sucursal_color: loc?.color,
+      created_at: new Date().toISOString()
+    };
+    list.unshift(created);
+    this.setItem(STORAGE_KEYS.RECETAS, list);
+    return created;
+  }
+  deleteReceta(id: number, motivo?: string): RecetaMedica {
+    const list = this.getRecetas();
+    const idx = list.findIndex(r => r.id === id);
+    if (idx === -1) throw new Error('Receta no encontrada');
+    list[idx] = {
+      ...list[idx],
+      estatus: 'ANULADA',
+      motivo_anulacion: motivo || 'Anulada por el médico prescriptor',
+      anulada_en: new Date().toISOString()
+    };
+    this.setItem(STORAGE_KEYS.RECETAS, list);
+    return list[idx];
+  }
+
+  // Notas de Evolución Clínica
+  getPatientNotas(patientId: number): NotaEvolucion[] {
+    const key = `kk_demo_notas_${patientId}`;
+    const defaultVal = patientId === 1 ? DEFAULT_SEED_NOTAS_P1 : [];
+    return this.getItem<NotaEvolucion[]>(key, defaultVal);
+  }
+  createPatientNota(patientId: number, payload: Partial<NotaEvolucion> & { sellar_inmediatamente?: boolean }): NotaEvolucion {
+    const notas = this.getPatientNotas(patientId);
+    const id = Date.now();
+    const loc = this.getLocations().find(l => l.id === Number(payload.location_id || 1));
+    const sellar = Boolean(payload.sellar_inmediatamente);
+    const created: NotaEvolucion = {
+      id,
+      patient_id: patientId,
+      doctor_id: payload.doctor_id ?? 1,
+      doctor_nombre: payload.doctor_nombre || 'Dra. Rebeca Aguilar',
+      doctor_cedula: payload.doctor_cedula || 'CED. PROF. 8745192',
+      location_id: Number(payload.location_id || 1),
+      sucursal_nombre: loc?.nombre || 'Matriz',
+      fecha: payload.fecha || new Date().toISOString().split('T')[0],
+      motivo_atencion: payload.motivo_atencion || '',
+      exploracion_clinica: payload.exploracion_clinica || '',
+      diagnostico: payload.diagnostico || '',
+      nota: payload.nota || '',
+      plan_tratamiento: payload.plan_tratamiento || '',
+      signos_vitales: payload.signos_vitales || '',
+      presupuesto_id: payload.presupuesto_id || null,
+      adjuntos: payload.adjuntos || [],
+      estatus: 'ACTIVA',
+      sellada: sellar ? 1 : 0,
+      sellada_en: sellar ? new Date().toISOString() : null,
+      hash_integridad: sellar ? `DEMO-SHA256-${String(id).slice(-6)}` : undefined,
+      created_at: new Date().toISOString()
+    };
+    notas.unshift(created);
+    this.setItem(`kk_demo_notas_${patientId}`, notas);
+    return created;
+  }
+  private findNotaLocation(id: number): { key: string; notas: NotaEvolucion[]; idx: number } {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('kk_demo_notas_')) {
+        const notas = this.getItem<NotaEvolucion[]>(k, []);
+        const idx = notas.findIndex(n => n.id === id);
+        if (idx !== -1) return { key: k, notas, idx };
+      }
+    }
+    throw new Error('Nota clínica no encontrada');
+  }
+  updateNota(id: number, payload: Partial<NotaEvolucion>): NotaEvolucion {
+    const { key, notas, idx } = this.findNotaLocation(id);
+    notas[idx] = { ...notas[idx], ...payload, updated_at: new Date().toISOString() };
+    this.setItem(key, notas);
+    return notas[idx];
+  }
+  sellarNota(id: number): NotaEvolucion {
+    const { key, notas, idx } = this.findNotaLocation(id);
+    notas[idx] = {
+      ...notas[idx],
+      sellada: 1,
+      sellada_en: new Date().toISOString(),
+      hash_integridad: `DEMO-SHA256-${String(id).slice(-6)}`
+    };
+    this.setItem(key, notas);
+    return notas[idx];
+  }
+  anularNota(id: number, motivo: string): NotaEvolucion {
+    const { key, notas, idx } = this.findNotaLocation(id);
+    notas[idx] = {
+      ...notas[idx],
+      estatus: 'ANULADA',
+      motivo_anulacion: motivo,
+      anulada_en: new Date().toISOString()
+    };
+    this.setItem(key, notas);
+    return notas[idx];
   }
 
   // Productos & Inventarios
@@ -515,6 +1129,191 @@ class LocalStorageMockDB {
       list = list.filter(p => p.location_id === Number(locationId));
     }
     return list;
+  }
+  createProducto(data: Partial<Producto>): Producto {
+    const list = this.getItem<Producto[]>(STORAGE_KEYS.PRODUCTOS, DEFAULT_PRODUCTOS);
+    const id = Date.now();
+    const loc = this.getLocations().find(l => l.id === Number(data.location_id || 1));
+    const precio = Number(data.precio || 0);
+    const costo = Number(data.costo || 0);
+    const iva = Number((precio * 0.16).toFixed(2));
+    const created: Producto = {
+      id,
+      codigo: data.codigo || `SKU-${String(id).slice(-4)}`,
+      nombre: data.nombre || 'Nuevo Insumo',
+      marca: data.marca || '',
+      cantidad: Number(data.cantidad || 0),
+      stock_minimo: Number(data.stock_minimo || 5),
+      categoria: data.categoria || 'General',
+      proveedor: data.proveedor || '',
+      ubicacion: data.ubicacion || '',
+      location_id: Number(data.location_id || 1),
+      location_nombre: loc?.nombre || 'Matriz',
+      costo,
+      utilidad: precio - costo,
+      precio,
+      iva,
+      precio_sin_iva: precio,
+      precio_con_iva: Number((precio + iva).toFixed(2)),
+      alerta_bajo_stock: Number(data.cantidad || 0) <= Number(data.stock_minimo || 5)
+    };
+    list.unshift(created);
+    this.setItem(STORAGE_KEYS.PRODUCTOS, list);
+    return created;
+  }
+  updateProducto(id: number, data: Partial<Producto>): void {
+    const list = this.getItem<Producto[]>(STORAGE_KEYS.PRODUCTOS, DEFAULT_PRODUCTOS);
+    const idx = list.findIndex(p => p.id === id);
+    if (idx !== -1) {
+      const updated = { ...list[idx], ...data };
+      updated.alerta_bajo_stock = updated.cantidad <= updated.stock_minimo;
+      list[idx] = updated;
+      this.setItem(STORAGE_KEYS.PRODUCTOS, list);
+    }
+  }
+  deleteProducto(id: number): void {
+    const list = this.getItem<Producto[]>(STORAGE_KEYS.PRODUCTOS, DEFAULT_PRODUCTOS).filter(p => p.id !== id);
+    this.setItem(STORAGE_KEYS.PRODUCTOS, list);
+  }
+  ajustarStock(productoId: number, data: { cantidad_ajuste: number; tipo: 'Entrada' | 'Salida' | 'Ajuste'; motivo: string; usuario?: string; location_id?: number }): { success: boolean; nuevaCantidad: number; location_id?: number } {
+    const list = this.getItem<Producto[]>(STORAGE_KEYS.PRODUCTOS, DEFAULT_PRODUCTOS);
+    const idx = list.findIndex(p => p.id === productoId);
+    if (idx === -1) throw new Error('Producto no encontrado');
+    const delta = data.tipo === 'Salida' ? -Math.abs(data.cantidad_ajuste) : data.tipo === 'Entrada' ? Math.abs(data.cantidad_ajuste) : data.cantidad_ajuste;
+    const nuevaCantidad = data.tipo === 'Ajuste' ? Math.max(0, data.cantidad_ajuste) : Math.max(0, list[idx].cantidad + delta);
+    list[idx].cantidad = nuevaCantidad;
+    list[idx].alerta_bajo_stock = nuevaCantidad <= list[idx].stock_minimo;
+    this.setItem(STORAGE_KEYS.PRODUCTOS, list);
+
+    const movs = this.getMovimientosInventario();
+    movs.unshift({
+      id: Date.now(),
+      producto_id: productoId,
+      producto_nombre: list[idx].nombre,
+      producto_codigo: list[idx].codigo,
+      tipo: data.tipo,
+      cantidad: data.cantidad_ajuste,
+      motivo: data.motivo,
+      usuario: data.usuario || 'Demo Usuario',
+      location_id: data.location_id || list[idx].location_id,
+      fecha: new Date().toISOString()
+    });
+    this.setItem(STORAGE_KEYS.MOVIMIENTOS, movs);
+    return { success: true, nuevaCantidad, location_id: data.location_id || list[idx].location_id };
+  }
+  traspasarStock(productoId: number, data: { origen_location_id: number; destino_location_id: number; cantidad: number; motivo?: string; usuario?: string }) {
+    const list = this.getItem<Producto[]>(STORAGE_KEYS.PRODUCTOS, DEFAULT_PRODUCTOS);
+    const idx = list.findIndex(p => p.id === productoId);
+    if (idx === -1) throw new Error('Producto no encontrado');
+    const nuevoOrigen = Math.max(0, list[idx].cantidad - data.cantidad);
+    list[idx].cantidad = nuevoOrigen;
+    this.setItem(STORAGE_KEYS.PRODUCTOS, list);
+
+    const movs = this.getMovimientosInventario();
+    movs.unshift({
+      id: Date.now(),
+      producto_id: productoId,
+      producto_nombre: list[idx].nombre,
+      producto_codigo: list[idx].codigo,
+      tipo: 'Traspaso',
+      cantidad: data.cantidad,
+      motivo: data.motivo || 'Traspaso entre sucursales (Demo)',
+      usuario: data.usuario || 'Demo Usuario',
+      location_id: data.origen_location_id,
+      destino_location_id: data.destino_location_id,
+      fecha: new Date().toISOString()
+    });
+    this.setItem(STORAGE_KEYS.MOVIMIENTOS, movs);
+    return {
+      success: true,
+      producto_id: productoId,
+      origen_location_id: data.origen_location_id,
+      destino_location_id: data.destino_location_id,
+      cantidad_transferida: data.cantidad,
+      nuevo_stock_origen: nuevoOrigen
+    };
+  }
+  getMovimientosInventario(locationId?: string | number): MovimientoInventario[] {
+    let list = this.getItem<MovimientoInventario[]>(STORAGE_KEYS.MOVIMIENTOS, []);
+    if (locationId && locationId !== 'all') {
+      list = list.filter(m => m.location_id === Number(locationId) || m.destino_location_id === Number(locationId));
+    }
+    return list;
+  }
+
+  // Doctors
+  getDoctors(locationId?: string | number): Doctor[] {
+    let list = this.getItem<Doctor[]>(STORAGE_KEYS.DOCTORS, DEFAULT_DOCTORS);
+    if (locationId && locationId !== 'all') {
+      list = list.filter(d => d.location_id === Number(locationId));
+    }
+    return list;
+  }
+  createDoctor(doc: Partial<Doctor>): Doctor {
+    const list = this.getItem<Doctor[]>(STORAGE_KEYS.DOCTORS, DEFAULT_DOCTORS);
+    const created: Doctor = {
+      id: Date.now(),
+      nombre: doc.nombre || 'Nuevo Especialista',
+      especialidad: doc.especialidad || 'Odontología General',
+      sillon: doc.sillon || 'Sillón 1',
+      cedula: doc.cedula || '',
+      telefono: doc.telefono || '',
+      whatsapp: doc.whatsapp || '',
+      email: doc.email || '',
+      location_id: doc.location_id || 1,
+      tarifa: doc.tarifa || '$600',
+      horario: doc.horario || 'Lunes a Viernes · 09:00 - 18:00',
+      foto: doc.foto || 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=300',
+      activo: 1
+    };
+    list.push(created);
+    this.setItem(STORAGE_KEYS.DOCTORS, list);
+    return created;
+  }
+  updateDoctor(id: number, doc: Partial<Doctor>): Doctor {
+    const list = this.getItem<Doctor[]>(STORAGE_KEYS.DOCTORS, DEFAULT_DOCTORS);
+    const idx = list.findIndex(d => d.id === id);
+    if (idx === -1) throw new Error('Médico no encontrado');
+    list[idx] = { ...list[idx], ...doc };
+    this.setItem(STORAGE_KEYS.DOCTORS, list);
+    return list[idx];
+  }
+  deleteDoctor(id: number): void {
+    const list = this.getItem<Doctor[]>(STORAGE_KEYS.DOCTORS, DEFAULT_DOCTORS).filter(d => d.id !== id);
+    this.setItem(STORAGE_KEYS.DOCTORS, list);
+  }
+
+  // Usuarios
+  getUsuarios(): UserAccount[] {
+    return this.getItem<UserAccount[]>(STORAGE_KEYS.USUARIOS, DEFAULT_USUARIOS);
+  }
+  createUsuario(data: Partial<UserAccount>): UserAccount {
+    const list = this.getUsuarios();
+    const created: UserAccount = {
+      id: Date.now(),
+      username: data.username || `user${Date.now().toString().slice(-4)}`,
+      nombre: data.nombre || 'Nuevo Usuario',
+      email: data.email || '',
+      rol: data.rol || 'recepcion',
+      doctor_id: data.doctor_id ?? null,
+      location_id: data.location_id || 1,
+      activo: 1
+    };
+    list.push(created);
+    this.setItem(STORAGE_KEYS.USUARIOS, list);
+    return created;
+  }
+  updateUsuario(id: number, data: Partial<UserAccount>): UserAccount {
+    const list = this.getUsuarios();
+    const idx = list.findIndex(u => u.id === id);
+    if (idx === -1) throw new Error('Usuario no encontrado');
+    list[idx] = { ...list[idx], ...data };
+    this.setItem(STORAGE_KEYS.USUARIOS, list);
+    return list[idx];
+  }
+  deleteUsuario(id: number): void {
+    const list = this.getUsuarios().filter(u => u.id !== id);
+    this.setItem(STORAGE_KEYS.USUARIOS, list);
   }
 
   // Licencia

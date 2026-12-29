@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KoneneKoh Dental Suite — Presentación Comercial</title>
+  <style>
+    :root {
+      --ink: #0f4c5c;
+      --ink-deep: #082f3a;
+      --teal: #0d9488;
+      --emerald: #059669;
+      --cyan: #0077b6;
+      --aqua: #2ec4b6;
+      --surface: #f0f9fa;
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --slate-200: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      background: #0b1f27;
+      color: var(--slate-900);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Toolbar flotante oculta al imprimir */
+    .print-toolbar {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 999;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.92);
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(46, 196, 182, 0.35);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    .print-toolbar span {
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn-print {
+      background: linear-gradient(135deg, #2ec4b6, #059669);
+      color: #062129;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-print:hover {
+      transform: translateY(-1px);
+    }
+
+    .deck {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      padding: 28px 16px 88px;
+    }
+
+    /* Diapositiva 16:9 exacta al imprimir y fluida/responsiva en pantalla */
+    .slide {
+      width: 100%;
+      max-width: 1280px;
+      min-height: 720px;
+      height: auto;
+      background: #ffffff;
+      border-radius: 22px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.42);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 40px 50px 30px;
+    }
+
+    .slide-dark {
+      background: linear-gradient(135deg, #082f3a 0%, #0f4c5c 52%, #0077b6 100%);
+      color: #ffffff;
+    }
+
+    .slide-soft {
+      background: linear-gradient(180deg, #ffffff 0%, #f0f9fa 100%);
+    }
+
+    /* Decoración sutil */
+    .orb-1 {
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(46, 196, 182, 0.24) 0%, transparent 70%);
+      top: -120px;
+      right: -90px;
+      pointer-events: none;
+    }
+
+    .orb-2 {
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, transparent 70%);
+      bottom: -110px;
+      left: -80px;
+      pointer-events: none;
+    }
+
+    .slide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      z-index: 2;
+    }
+
+    .brand-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: #e6f7f8;
+      border: 1px solid #bae6fd;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .slide-dark .brand-chip {
+      color: #a5f3fc;
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .slide-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--slate-500);
+      letter-spacing: 0.08em;
+    }
+
+    .slide-dark .slide-num {
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate-500);
+      border-top: 1px solid var(--slate-200);
+      padding-top: 12px;
+      z-index: 2;
+    }
+
+    .slide-dark .slide-footer {
+      color: rgba(224, 242, 254, 0.78);
+      border-top-color: rgba(255, 255, 255, 0.15);
+    }
+
+    h1 {
+      font-size: clamp(28px, 3.8vw, 46px);
+      line-height: 1.12;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+    }
+
+    h2 {
+      font-size: clamp(22px, 2.8vw, 33px);
+      line-height: 1.18;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--ink-deep);
+    }
+
+    .slide-dark h2 {
+      color: #ffffff;
+    }
+
+    .lead {
+      font-size: clamp(14px, 1.45vw, 18px);
+      line-height: 1.5;
+      color: var(--slate-700);
+    }
+
+    .slide-dark .lead {
+      color: rgba(240, 249, 255, 0.88);
+    }
+
+    /* Slide 1 Hero */
+    .cover-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 40px;
+      align-items: center;
+      z-index: 2;
+      margin: auto 0;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ecfeff;
+    }
+
+    .cover-card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 24px;
+      padding: 28px;
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .logo-slot {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #2ec4b6, #38bdf8);
+      color: #062129;
+      font-weight: 900;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .logo-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 6px;
+    }
+
+    /* Cards & Grids */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      z-index: 2;
+      align-items: stretch;
+    }
+
+    .feature-layout {
+      display: grid;
+      grid-template-columns: 0.92fr 1.28fr;
+      gap: 32px;
+      z-index: 2;
+      align-items: center;
+    }
+
+    .problem-card, .solution-card {
+      border-radius: 22px;
+      padding: 28px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .problem-card {
+      background: #fff1f2;
+      border: 1.5px solid #fecdd3;
+    }
+
+    .solution-card {
+      background: #ecfdf5;
+      border: 1.5px solid #a7f3d0;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .problem-card .card-tag {
+      background: #ffe4e6;
+      color: #be123c;
+    }
+
+    .solution-card .card-tag {
+      background: #d1fae5;
+      color: #047857;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .bullet-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--slate-700);
+      font-weight: 500;
+    }
+
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .dot-bad {
+      background: #fecdd3;
+      color: #be123c;
+    }
+
+    .dot-good {
+      background: #a7f3d0;
+      color: #065f46;
+    }
+
+    .dot-cyan {
+      background: #cffafe;
+      color: #0e7490;
+    }
+
+    /* Screenshot frame sin recorte (object-fit: contain) */
+    .shot-frame {
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 18px 40px rgba(15, 76, 92, 0.12);
+      overflow: hidden;
+      height: 410px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .shot-frame-sm {
+      height: 215px;
+    }
+
+    .shot-topbar {
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    .shot-dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .shot-dots i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      display: block;
+    }
+
+    .shot-body {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .shot-body img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      display: block;
+    }
+
+    .shot-placeholder {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 8px;
+      color: #475569;
+    }
+
+    .shot-body.is-missing img {
+      display: none;
+    }
+
+    .shot-body.is-missing .shot-placeholder {
+      display: flex;
+    }
+
+    .shot-placeholder code {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Pricing Slide 6 */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      z-index: 2;
+      margin-top: 8px;
+    }
+
+    .price-card {
+      background: rgba(255, 255, 255, 0.97);
+      color: var(--slate-900);
+      border-radius: 20px;
+      padding: 22px 22px 18px;
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .price-card.featured {
+      border-color: #2ec4b6;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+      transform: translateY(-4px);
+    }
+
+    .price-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #ccfbf1;
+      color: #0f766e;
+    }
+
+    .price-card.featured .price-badge {
+      background: linear-gradient(135deg, #059669, #0d9488);
+      color: #ffffff;
+    }
+
+    .price-amount {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--ink-deep);
+      letter-spacing: -0.02em;
+    }
+
+    .price-old {
+      font-size: 13px;
+      color: #94a3b8;
+      text-decoration: line-through;
+      margin-right: 6px;
+    }
+
+    .cta-banner {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 18px;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      z-index: 2;
+    }
+
+    .cta-btn {
+      background: linear-gradient(135deg, #2ec4b6, #34d399);
+      color: #062129;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 12px 22px;
+      border-radius: 14px;
+      white-space: nowrap;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+    }
+
+    @media screen and (max-width: 1080px) {
+      .deck {
+        padding: 16px 12px 92px;
+        gap: 18px;
+      }
+
+      .slide {
+        min-height: auto;
+        padding: 26px 24px 22px;
+        border-radius: 18px;
+      }
+
+      .cover-grid,
+      .two-col,
+      .feature-layout,
+      .pricing-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .shot-frame,
+      .shot-frame-sm {
+        height: auto;
+        aspect-ratio: 16 / 10;
+      }
+
+      .cta-banner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media screen and (max-width: 640px) {
+      .slide {
+        padding: 20px 16px 18px;
+      }
+
+      .slide-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+
+      .print-toolbar {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        justify-content: space-between;
+      }
+
+      .print-toolbar span {
+        font-size: 11px;
+      }
+    }
+
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .print-toolbar {
+        display: none !important;
+      }
+
+      .deck {
+        padding: 0 !important;
+        gap: 0 !important;
+      }
+
+      .slide {
+        width: 1280px !important;
+        max-width: 1280px !important;
+        height: 720px !important;
+        min-height: 720px !important;
+        padding: 40px 50px 30px !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        margin: 0 !important;
+      }
+
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="print-toolbar">
+    <span>Vista 16:9 lista para PDF</span>
+    <button type="button" class="btn-print" onclick="window.print()">
+      Exportar / Guardar PDF (Cmd+P)
+    </button>
+  </div>
+
+  <main class="deck">
+
+    <!-- SLIDE 1: PORTADA -->
+    <section class="slide slide-dark">
+      <div class="orb-1"></div>
+      <div class="orb-2"></div>
+
+      <div class="slide-header">
+        <div class="brand-chip">KoneneKoh Dental Suite</div>
+        <span class="slide-num">01 / 06</span>
+      </div>
+
+      <div class="cover-grid">
+        <div>
+          <p style="font-size:13px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#5eead4;margin-bottom:12px;">
+            Software Especializado para Clínicas Dentales
+          </p>
+          <h1>Control total de tu clínica dental desde un solo lugar</h1>
+          <p class="lead" style="margin-top:16px;">
+            Agenda inteligente, odontograma digital FDI, expediente clínico ágil y control de caja/cortes sin depender de libretas, Excel ni de estar pegado a la PC del consultorio.
+          </p>
+          <div class="pill-row">
+            <span class="hero-pill">100% Responsivo (PC, Tablet y Celular)</span>
+            <span class="hero-pill">Agenda Multi-Sillón</span>
+            <span class="hero-pill">Odontograma FDI</span>
+            <span class="hero-pill">Expediente NOM-004 / NOM-024</span>
+            <span class="hero-pill">Cortes e Inventario Kardex</span>
+          </div>
+        </div>
+
+        <div class="cover-card">
+          <div class="logo-slot">
+            <div class="logo-badge">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0891b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 3C4.5 3 3 5 3 8c0 2.5 1 4.5 1.5 7 .5 2.5 1 6 2.5 6s2-3.5 3-3.5 1.5 3.5 3 3.5 2-3.5 2.5-6C16 12.5 17 10.5 17 8c0-3-1.5-5-4-5-1.5 0-2.5.8-3 .8S8.5 3 7 3z" transform="translate(2, 0)" />
+              </svg>
+            </div>
+            <div>
+              <div style="font-size:18px;font-weight:900;">KoneneKoh Dental Suite</div>
+              <div style="font-size:13px;color:#a5f3fc;font-weight:600;">Gestión Clínica, Financiera y Multi-Sede</div>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid rgba(255,255,255,0.18);padding-top:14px;display:flex;flex-direction:column;gap:8px;font-size:13px;">
+            <div style="color:#99f6e4;font-weight:800;text-transform:uppercase;font-size:11px;letter-spacing:0.08em;">
+              Asesoría y Demo Personalizada
+            </div>
+            <div style="font-size:16px;font-weight:800;">Rubén Aguilar</div>
+            <div style="color:#e0f2fe;">Desarrollo &amp; Implementación KoneneKoh</div>
+            <div style="color:#bae6fd;font-weight:600;">coldway@hotmail.com · WhatsApp: 55 6969 3576</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>KoneneKoh Dental Suite · Presentación Comercial</span>
+        <span>Demo guiada en 10 minutos · Instalación llave en mano</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: PROBLEMA VS SOLUCIÓN -->
+    <section class="slide slide-soft">
+      <div class="slide-header">
+        <div class="brand-chip">Por qué modernizar tu consultorio</div>
+        <span class="slide-num">02 / 06</span>
+      </div>
+
+      <div style="z-index:2;">
+        <h2>Deja atrás las libretas, hojas de Excel y sistemas pesados</h2>
+        <p class="lead" style="margin-top:6px;">
+          El consultorio pierde horas valiosas y dinero cuando la información clínica y administrativa está dispersa.
+        </p>
+      </div>
+
+      <div class="two-col">
+        <div class="problem-card">
+          <span class="card-tag">El problema habitual</span>
+          <h3 style="font-size:21px;font-weight:900;color:#881337;">Operación manual o desconectada</h3>
+          <ul class="bullet-list">
+            <li><span class="dot dot-bad">✕</span><span><strong>Citas encimadas y ausencias:</strong> sin recordatorios rápidos ni visibilidad clara por sillón o doctor.</span></li>
+            <li><span class="dot dot-bad">✕</span><span><strong>Expedientes traspapelados:</strong> carpetas físicas, notas ilegibles o archivos perdidos entre computadoras.</span></li>
+            <li><span class="dot dot-bad">✕</span><span><strong>Presupuestos lentos:</strong> cotizar en papel o Excel resta claridad y reduce la aceptación de tratamientos.</span></li>
+            <li><span class="dot dot-bad">✕</span><span><strong>Cero visibilidad remota:</strong> si no estás sentado frente a la PC de recepción, no sabes cuánto se cobró hoy.</span></li>
+          </ul>
+        </div>
+
+        <div class="solution-card">
+          <span class="card-tag">La solución KoneneKoh</span>
+          <h3 style="font-size:21px;font-weight:900;color:#064e3b;">Todo tu consultorio conectado y en orden</h3>
+          <ul class="bullet-list">
+            <li><span class="dot dot-good">✓</span><span><strong>Agenda inteligente por sillón y sede:</strong> detecta traslapes de horario y manda mensajes de WhatsApp en 1 clic.</span></li>
+            <li><span class="dot dot-good">✓</span><span><strong>Odontograma y expediente inmediato:</strong> busca pacientes al instante (`Ctrl+K`) y consulta historial completo.</span></li>
+            <li><span class="dot dot-good">✓</span><span><strong>Recetas y presupuestos profesionales:</strong> impresión vertical/horizontal con logotipo y envío por correo o WhatsApp.</span></li>
+            <li><span class="dot dot-good">✓</span><span><strong>100% responsivo en cualquier dispositivo:</strong> úsalo desde recepción, iPad/tablet en sillón o revisa cortes desde tu celular.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>KoneneKoh Dental Suite · Diagnóstico Operativo</span>
+        <span>Implementación rápida sin interrumpir tus consultas</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: AGENDA INTELIGENTE -->
+    <section class="slide slide-soft">
+      <div class="slide-header">
+        <div class="brand-chip">Módulo 01 · Agenda &amp; Recepción</div>
+        <span class="slide-num">03 / 06</span>
+      </div>
+
+      <div class="feature-layout">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <h2>Agenda inteligente y menos inasistencias</h2>
+          <p class="lead" style="font-size:16px;">
+            Organiza tus sillones, doctores y sucursales con detección automática de conflictos y confirmaciones en segundos.
+          </p>
+          <ul class="bullet-list">
+            <li><span class="dot dot-cyan">1</span><span><strong>Control por sillón y especialista:</strong> evita empalmes antes de guardar la cita.</span></li>
+            <li><span class="dot dot-cyan">2</span><span><strong>Estatus de sala en tiempo real:</strong> Programada, En espera, En atención, Completada o Cancelada.</span></li>
+            <li><span class="dot dot-cyan">3</span><span><strong>Recordatorio directo por WhatsApp:</strong> reduce huecos en agenda y mejora la asistencia de pacientes.</span></li>
+            <li><span class="dot dot-cyan">4</span><span><strong>Sincronización .ics segura:</strong> lleva tus citas en el calendario de tu celular.</span></li>
+          </ul>
+        </div>
+
+        <div class="shot-frame">
+          <div class="shot-topbar">
+            <div class="shot-dots"><i></i><i></i><i></i></div>
+            <span>Calendario &amp; Citas · KoneneKoh</span>
+          </div>
+          <div class="shot-body">
+            <img
+              src="./capturas/agenda.png"
+              alt="Vista de Agenda de Citas KoneneKoh"
+              onerror="this.parentElement.classList.add('is-missing');"
+            />
+            <div class="shot-placeholder">
+              <strong style="font-size:15px;">Captura de Agenda pendiente</strong>
+              <span style="font-size:13px;">Guarda tu captura limpia de citas en:</span>
+              <code>/docs/capturas/agenda.png</code>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>KoneneKoh Dental Suite · Agenda Inteligente</span>
+        <span>Pensado para recepción y doctores</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: ODONTOGRAMA Y EXPEDIENTE -->
+    <section class="slide slide-soft">
+      <div class="slide-header">
+        <div class="brand-chip">Módulo 02 · Clínica &amp; Expediente</div>
+        <span class="slide-num">04 / 06</span>
+      </div>
+
+      <div class="feature-layout">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <h2>Odontograma FDI y expediente clínico ágil</h2>
+          <p class="lead" style="font-size:16px;">
+            Eleva la confianza del paciente explicando su plan visualmente y mantén cumplimiento normativo sin perder tiempo.
+          </p>
+          <ul class="bullet-list">
+            <li><span class="dot dot-cyan">1</span><span><strong>Notación FDI Adulto, Pediátrico y Mixto:</strong> marcas por cara o pieza vinculadas al catálogo de precios.</span></li>
+            <li><span class="dot dot-cyan">2</span><span><strong>Expediente rápido sin fricción:</strong> folio automático, antecedentes, somatometría y buscador `Ctrl+K`.</span></li>
+            <li><span class="dot dot-cyan">3</span><span><strong>Notas clínicas NOM-004 y Recetas:</strong> sellado íntegro, anulación auditada e impresión con tu membrete.</span></li>
+            <li><span class="dot dot-cyan">4</span><span><strong>Roles clínicos claros:</strong> recepción administra citas y pagos mientras el médico resguarda la historia clínica.</span></li>
+          </ul>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="shot-frame shot-frame-sm">
+            <div class="shot-topbar">
+              <div class="shot-dots"><i></i><i></i><i></i></div>
+              <span>Odontograma Digital &amp; Presupuesto</span>
+            </div>
+            <div class="shot-body">
+              <img
+                src="./capturas/odontograma.png"
+                alt="Odontograma Digital KoneneKoh"
+                onerror="this.parentElement.classList.add('is-missing');"
+              />
+              <div class="shot-placeholder">
+                <strong>Captura de Odontograma</strong>
+                <code>/docs/capturas/odontograma.png</code>
+              </div>
+            </div>
+          </div>
+
+          <div class="shot-frame shot-frame-sm">
+            <div class="shot-topbar">
+              <div class="shot-dots"><i></i><i></i><i></i></div>
+              <span>Expediente Clínico &amp; Notas de Evolución</span>
+            </div>
+            <div class="shot-body">
+              <img
+                src="./capturas/expediente.png"
+                alt="Expediente Clínico KoneneKoh"
+                onerror="this.parentElement.classList.add('is-missing');"
+              />
+              <div class="shot-placeholder">
+                <strong>Captura de Expediente</strong>
+                <code>/docs/capturas/expediente.png</code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>KoneneKoh Dental Suite · Expediente Odontológico</span>
+        <span>Compatible con tablet, laptop y escritorio</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: CAJA, INVENTARIO Y DASHBOARD -->
+    <section class="slide slide-soft">
+      <div class="slide-header">
+        <div class="brand-chip">Módulo 03 · Control Financiero &amp; Stock</div>
+        <span class="slide-num">05 / 06</span>
+      </div>
+
+      <div class="feature-layout">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <h2>Control operativo, cobranza y caja clara</h2>
+          <p class="lead" style="font-size:16px;">
+            Visualiza ingresos, saldos pendientes por paciente, inventario por sucursal y respaldos sin estar atado al mostrador.
+          </p>
+          <ul class="bullet-list">
+            <li><span class="dot dot-good">✓</span><span><strong>Dashboard ejecutivo:</strong> pacientes activos, citas del día, presupuestos y cobranza por sede o red completa.</span></li>
+            <li><span class="dot dot-good">✓</span><span><strong>Estado de cuenta transparente:</strong> abonos en efectivo, tarjeta o transferencia con envío por correo.</span></li>
+            <li><span class="dot dot-good">✓</span><span><strong>Inventario Kardex multi-sede:</strong> alertas automáticas de stock mínimo y traspasos entre sucursales.</span></li>
+            <li><span class="dot dot-good">✓</span><span><strong>Respaldos automáticos SQLite:</strong> tus expedientes y base de datos viven seguros en tu equipo.</span></li>
+          </ul>
+        </div>
+
+        <div class="shot-frame">
+          <div class="shot-topbar">
+            <div class="shot-dots"><i></i><i></i><i></i></div>
+            <span>Dashboard Financiero, Cortes &amp; Inventario</span>
+          </div>
+          <div class="shot-body">
+            <img
+              src="./capturas/caja_cortes.png"
+              alt="Dashboard de Ingresos y Cortes KoneneKoh"
+              onerror="this.parentElement.classList.add('is-missing');"
+            />
+            <div class="shot-placeholder">
+              <strong style="font-size:15px;">Captura de Dashboard / Caja pendiente</strong>
+              <span style="font-size:13px;">Guarda tu captura limpia de ingresos o pagos en:</span>
+              <code>/docs/capturas/caja_cortes.png</code>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>KoneneKoh Dental Suite · Administración y Rentabilidad</span>
+        <span>Acceso remoto privado por red segura sin exponer tu base a terceros</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: INVERSIÓN Y SIGUIENTE PASO -->
+    <section class="slide slide-dark">
+      <div class="orb-1"></div>
+      <div class="orb-2"></div>
+
+      <div class="slide-header">
+        <div class="brand-chip">Inversión Transparente</div>
+        <span class="slide-num">06 / 06</span>
+      </div>
+
+      <div style="z-index:2;">
+        <h2>Comienza sin contratos forzosos y escala a tu ritmo</h2>
+        <p class="lead" style="font-size:16px;margin-top:6px;">
+          Puesta en marcha e instalación guiada única de <strong style="color:#5eead4;">$1,000 MXN</strong> (configuración de tu marca, doctores, sucursales y capacitación inicial).
+        </p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div>
+            <span class="price-badge">Flexibilidad Total</span>
+            <h3 style="font-size:18px;font-weight:900;margin-top:10px;">Plan Mensual</h3>
+            <div style="margin-top:8px;">
+              <span class="price-amount">$1,500</span>
+              <span style="font-size:12px;font-weight:700;color:#64748b;">MXN / mes</span>
+            </div>
+            <p style="font-size:12px;color:#475569;margin-top:8px;line-height:1.45;">
+              Pacientes y citas ilimitadas, odontograma FDI, recetas membretadas, caja y respaldos automáticos.
+            </p>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:#0f4c5c;border-top:1px solid #e2e8f0;padding-top:10px;">
+            Sin plazos forzosos
+          </div>
+        </div>
+
+        <div class="price-card">
+          <div>
+            <span class="price-badge">Ahorra 15%</span>
+            <h3 style="font-size:18px;font-weight:900;margin-top:10px;">Plan 6 Meses</h3>
+            <div style="margin-top:8px;">
+              <span class="price-old">$9,000</span>
+              <span class="price-amount">$7,650</span>
+              <span style="font-size:12px;font-weight:700;color:#64748b;">MXN</span>
+            </div>
+            <p style="font-size:12px;color:#0d9488;font-weight:800;margin-top:2px;">
+              Equivale a $1,275 MXN/mes · Ahorras $1,350
+            </p>
+            <p style="font-size:12px;color:#475569;margin-top:8px;line-height:1.45;">
+              Incluye módulo Multi-Médicos (hasta 10 especialistas) y actualizaciones oficiales durante los 6 meses.
+            </p>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:#0f766e;border-top:1px solid #e2e8f0;padding-top:10px;">
+            Ideal para clínicas en crecimiento
+          </div>
+        </div>
+
+        <div class="price-card featured">
+          <div>
+            <span class="price-badge">Más Popular · 25% dto.</span>
+            <h3 style="font-size:18px;font-weight:900;margin-top:10px;">Plan Anual</h3>
+            <div style="margin-top:8px;">
+              <span class="price-old">$18,000</span>
+              <span class="price-amount">$13,500</span>
+              <span style="font-size:12px;font-weight:700;color:#64748b;">MXN / año</span>
+            </div>
+            <p style="font-size:12px;color:#059669;font-weight:800;margin-top:2px;">
+              Equivale a $1,125 MXN/mes · Ahorras $4,500
+            </p>
+            <p style="font-size:12px;color:#475569;margin-top:8px;line-height:1.45;">
+              Todo el poder de Multi-Médicos, múltiples sucursales, mejoras automáticas y soporte prioritario.
+            </p>
+          </div>
+          <div style="font-size:12px;font-weight:800;color:#047857;border-top:1px solid #d1fae5;padding-top:10px;">
+            Equivale a 3 meses gratis al año
+          </div>
+        </div>
+      </div>
+
+      <div class="cta-banner">
+        <div>
+          <div style="font-size:18px;font-weight:900;">Agenda una demo guiada de 10 minutos hoy mismo</div>
+          <div style="font-size:13px;color:#cffafe;margin-top:3px;">
+            Pagos con Transferencia Electrónica (SPEI BBVA), Mercado Pago o Tarjeta · Atención directa con Rubén Aguilar
+          </div>
+        </div>
+        <a
+          class="cta-btn"
+          href="https://wa.me/525569693576?text=Hola%20Rub%C3%A9n%2C%20vi%20la%20presentaci%C3%B3n%20de%20KoneneKoh%20Dental%20Suite%20y%20me%20gustar%C3%ADa%20agendar%20una%20demo%20de%2010%20minutos."
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Agendar Demo por WhatsApp
+        </a>
+      </div>
+
+      <div class="slide-footer">
+        <span>KoneneKoh Dental Suite · Rubén Aguilar · coldway@hotmail.com</span>
+        <span>WhatsApp Ventas: 55 6969 3576</span>
+      </div>
+    </section>
+
+  </main>
+
+</body>
+</html>

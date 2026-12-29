@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Producto } from '../../types';
 import { api } from '../../services/api';
+import { toast, confirmAction } from '../UI/FeedbackProvider';
 import { Plus, Trash2, Edit2, Search, X, Package } from 'lucide-react';
 
 interface ProductosModuleProps {
@@ -57,7 +58,7 @@ export const ProductosModule: React.FC<ProductosModuleProps> = ({ onClose }) => 
 
   const handleSaveProduct = async () => {
     if (!nombre) {
-      alert('Ingresa el nombre del producto');
+      toast.warning('Ingresa el nombre del producto');
       return;
     }
 
@@ -88,7 +89,13 @@ export const ProductosModule: React.FC<ProductosModuleProps> = ({ onClose }) => 
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('¿Eliminar este producto?')) return;
+    const ok = await confirmAction({
+      title: 'Eliminar producto',
+      message: '¿Eliminar este producto del catálogo?',
+      confirmLabel: 'Eliminar',
+      tone: 'danger',
+    });
+    if (!ok) return;
     try {
       await api.deleteProducto(id);
       loadProductos();

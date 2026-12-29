@@ -3,10 +3,19 @@ import { fileURLToPath } from 'url';
 import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
+import { hashPassword, isPasswordHashed } from './security.js';
+import { computeNoteIntegrityHash } from './compliance.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const dbPath = path.resolve(__dirname, 'konenekoh.db');
+export const dbPath = process.env.KONENEKOH_DB_PATH
+  ? path.resolve(process.env.KONENEKOH_DB_PATH)
+  : path.resolve(__dirname, 'konenekoh.db');
+
+const dbDir = path.dirname(dbPath);
+if (!fs.existsSync(dbDir)) {
+  fs.mkdirSync(dbDir, { recursive: true });
+}
 
 export const db = new sqlite3.Database(dbPath, (err) => {
   if (err) {
@@ -18,6 +27,10 @@ export const db = new sqlite3.Database(dbPath, (err) => {
 
 export function initDatabase() {
   db.serialize(() => {
+    db.run('PRAGMA journal_mode = WAL;', () => {});
+    db.run('PRAGMA busy_timeout = 5000;', () => {});
+    db.run('PRAGMA foreign_keys = ON;', () => {});
+
     // 0. Ubicaciones / Sedes Clínicas (Multi-Sucursal)
     db.run(`
       CREATE TABLE IF NOT EXISTS locations (
@@ -28,9 +41,11 @@ export function initDatabase() {
         telefono TEXT,
         color TEXT DEFAULT '#06b6d4',
         activo INTEGER DEFAULT 1,
+        horarios TEXT,
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
       )
     `);
+    db.run(`ALTER TABLE locations ADD COLUMN horarios TEXT`, () => {});
 
     // 1. Pacientes
     db.run(`
@@ -55,6 +70,7 @@ export function initDatabase() {
         activo INTEGER DEFAULT 1,
         padre_tutor TEXT,
         location_id INTEGER DEFAULT 1,
+        doctor_id INTEGER DEFAULT 1,
         created_at TEXT DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (location_id) REFERENCES locations(id)
       )
@@ -62,6 +78,14 @@ export function initDatabase() {
 
     // Safe column additions for patients
     db.run(`ALTER TABLE patients ADD COLUMN location_id INTEGER DEFAULT 1`, () => {});
+    db.run(`ALTER TABLE patients ADD COLUMN doctor_id INTEGER DEFAULT 1`, () => {});
+    db.run(`ALTER TABLE patients ADD COLUMN aviso_privacidad_aceptado INTEGER DEFAULT 1`, () => {});
+    db.run(`ALTER TABLE patients ADD COLUMN aviso_privacidad_fecha TEXT`, () => {});
+    db.run(`ALTER TABLE patients ADD COLUMN genero TEXT DEFAULT ''`, () => {});
+    db.run(`ALTER TABLE patients ADD COLUMN peso TEXT DEFAULT ''`, () => {});
+    db.run(`ALTER TABLE patients ADD COLUMN talla TEXT DEFAULT ''`, () => {});
+    db.run(`ALTER TABLE patients ADD COLUMN somatometria_fecha TEXT DEFAULT ''`, () => {});
+    db.run(`ALTER TABLE patients ADD COLUMN rfc_activo INTEGER DEFAULT 0`, () => {});
 
     // 2. Antecedentes
     db.run(`
@@ -271,9 +295,11 @@ export function initDatabase() {
         categoria TEXT NOT NULL,
         detalles TEXT,
         firmado INTEGER DEFAULT 0,
+        archivo_url TEXT,
         FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
       )
     `);
+    db.run(`ALTER TABLE consentimientos ADD COLUMN archivo_url TEXT`, () => {});
 
     // 12. Configuración y Personalización de la Clínica
     db.run(`
@@ -283,9 +309,9 @@ export function initDatabase() {
         eslogan TEXT DEFAULT 'Odontopediatría & Ortodoncia Especializada',
         logotipo_url TEXT,
         direccion TEXT DEFAULT 'Av. Candiles 512, Col. Candiles, Corregidora, Qro. C.P. 76903',
-        telefono TEXT DEFAULT '442 237 1299',
-        whatsapp TEXT DEFAULT '442 237 1299',
-        email TEXT DEFAULT 'contacto@konenekoh.com',
+        telefono TEXT DEFAULT '55 6969 3576',
+        whatsapp TEXT DEFAULT '55 6969 3576',
+        email TEXT DEFAULT 'coldway@hotmail.com',
         sitio_web TEXT DEFAULT 'www.konenekoh.com',
         rfc TEXT DEFAULT 'KSM190520ABC',
         responsable_sanitario TEXT DEFAULT 'Dra. Rebeca Aguilar Ramos',
@@ -295,37 +321,58 @@ export function initDatabase() {
         nota_pie_receta TEXT DEFAULT 'En caso de reacción alérgica o efecto adverso, suspenda el medicamento y comuníquese inmediatamente al consultorio.',
         color_primario TEXT DEFAULT '#06b6d4',
         color_secundario TEXT DEFAULT '#2ec4b6',
+        google_calendar_sync_enabled INTEGER DEFAULT 1,
+        google_calendar_default_reminder INTEGER DEFAULT 30,
+        google_calendar_default_duration INTEGER DEFAULT 45,
+        calendar_feed_token TEXT,
         updated_at TEXT DEFAULT CURRENT_TIMESTAMP
       )
     `);
+    db.run(`ALTER TABLE clinica_config ADD COLUMN google_calendar_sync_enabled INTEGER DEFAULT 1`, () => {});
+    db.run(`ALTER TABLE clinica_config ADD COLUMN google_calendar_default_reminder INTEGER DEFAULT 30`, () => {});
+    db.run(`ALTER TABLE clinica_config ADD COLUMN google_calendar_default_duration INTEGER DEFAULT 45`, () => {});
+    db.run(`ALTER TABLE clinica_config ADD COLUMN calendar_feed_token TEXT`, () => {});
 
-    // Seed default clinic config if empty
-    db.get('SELECT COUNT(*) as count FROM clinica_config', (err, row) => {
-      if (!err && row && row.count === 0) {
-        db.run(`
-          INSERT INTO clinica_config (id, nombre_comercial, eslogan, logotipo_url, direccion, telefono, whatsapp, email, sitio_web, rfc, responsable_sanitario, cedula_profesional, registro_ssa, nota_pie_presupuesto, nota_pie_receta)
+    // Seed default clinic config (and ensure calendar_feed_token exists)
+    db.get('SELECT id, calendar_feed_token FROM clinica_config WHERE id = 1', (err, row) => {
+      if (err) return;
+      const initialFeedToken = `kkcal_${crypto.randomBytes(24).toString('hex')}`;
+      if (!row) {
+        db.run(
+          `
+          INSERT INTO clinica_config (
+            id, nombre_comercial, eslogan, logotipo_url, direccion, telefono, whatsapp, email,
+            sitio_web, rfc, responsable_sanitario, cedula_profesional, registro_ssa,
+            nota_pie_presupuesto, nota_pie_receta, calendar_feed_token
+          )
           VALUES (
             1,
             'KoneneKoh Smile Maker',
             'Odontopediatría & Ortodoncia Especializada',
             'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&q=80&w=250',
             'Av. Candiles 512, Col. Candiles, Corregidora, Qro. C.P. 76903',
-            '442 237 1299',
-            '442 237 1299',
-            'contacto@konenekoh.com',
+            '55 6969 3576',
+            '55 6969 3576',
+            'coldway@hotmail.com',
             'www.konenekoh.com',
             'KSM190520ABC',
             'Dra. Rebeca Aguilar Ramos',
             'Céd. Prof. 8472910 UNAM',
             'Reg. S.S.A. 20-045-QRO',
             'Este presupuesto tiene una vigencia de 30 días a partir de su emisión. Los costos y procedimientos pueden actualizarse según la evolución clínica del paciente.',
-            'En caso de reacción alérgica o efecto adverso, suspenda el medicamento y comuníquese inmediatamente al consultorio.'
+            'En caso de reacción alérgica o efecto adverso, suspenda el medicamento y comuníquese inmediatamente al consultorio.',
+            ?
           )
-        `);
+        `,
+          [initialFeedToken],
+          () => {}
+        );
+      } else if (!row.calendar_feed_token) {
+        db.run('UPDATE clinica_config SET calendar_feed_token = ? WHERE id = 1', [initialFeedToken], () => {});
       }
     });
 
-    // 13. Recetas Médicas / Odontológicas
+    // 13. Recetas Médicas / Odontológicas (con soporte de anulación lógica NOM-004)
     db.run(`
       CREATE TABLE IF NOT EXISTS recetas (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -342,11 +389,140 @@ export function initDatabase() {
         medicamentos_json TEXT NOT NULL DEFAULT '[]',
         indicaciones_generales TEXT,
         location_id INTEGER DEFAULT 1,
+        estatus TEXT DEFAULT 'ACTIVA',
+        motivo_anulacion TEXT,
+        anulada_por TEXT,
+        anulada_en TEXT,
         created_at TEXT DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
         FOREIGN KEY (location_id) REFERENCES locations(id)
       )
     `);
+    db.run(`ALTER TABLE recetas ADD COLUMN estatus TEXT DEFAULT 'ACTIVA'`, () => {});
+    db.run(`ALTER TABLE recetas ADD COLUMN motivo_anulacion TEXT`, () => {});
+    db.run(`ALTER TABLE recetas ADD COLUMN anulada_por TEXT`, () => {});
+    db.run(`ALTER TABLE recetas ADD COLUMN anulada_en TEXT`, () => {});
+
+    // 17. Control de Migraciones Versionadas (Fase 2)
+    db.run(`
+      CREATE TABLE IF NOT EXISTS schema_migrations (
+        version INTEGER PRIMARY KEY,
+        name TEXT NOT NULL,
+        applied_at TEXT DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
+    // 18. Notas de Evolución Clínica (NOM-004 / NOM-024: Ventana de edición 24h + Sellado SHA-256)
+    db.run(`
+      CREATE TABLE IF NOT EXISTS notas_evolucion (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        patient_id INTEGER NOT NULL,
+        doctor_id INTEGER,
+        doctor_nombre TEXT NOT NULL,
+        doctor_cedula TEXT,
+        location_id INTEGER DEFAULT 1,
+        fecha TEXT NOT NULL,
+        motivo_atencion TEXT,
+        exploracion_clinica TEXT,
+        diagnostico TEXT,
+        nota TEXT NOT NULL,
+        plan_tratamiento TEXT,
+        signos_vitales TEXT,
+        presupuesto_id INTEGER,
+        adjuntos_json TEXT DEFAULT '[]',
+        estatus TEXT DEFAULT 'ACTIVA',
+        sellada INTEGER DEFAULT 0,
+        sellada_en TEXT,
+        hash_integridad TEXT,
+        motivo_anulacion TEXT,
+        anulada_por TEXT,
+        anulada_en TEXT,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
+      )
+    `);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_notas_patient ON notas_evolucion(patient_id, id DESC)`, () => {});
+
+    // 19. Bitácora de Auditoría Inmutable (Hash Chain NOM-024)
+    db.run(`
+      CREATE TABLE IF NOT EXISTS audit_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER,
+        username TEXT,
+        rol TEXT,
+        accion TEXT NOT NULL,
+        recurso TEXT NOT NULL,
+        recurso_id TEXT,
+        patient_id INTEGER,
+        ip_address TEXT,
+        user_agent TEXT,
+        detalles TEXT,
+        prev_hash TEXT,
+        entry_hash TEXT,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs(id DESC)`, () => {});
+    db.run(`CREATE INDEX IF NOT EXISTS idx_audit_patient ON audit_logs(patient_id)`, () => {});
+
+    // 20. Archivos Clínicos Privados (Fotos de paciente, radiografías, membretes)
+    db.run(`
+      CREATE TABLE IF NOT EXISTS clinical_files (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        stored_name TEXT UNIQUE NOT NULL,
+        original_name TEXT NOT NULL,
+        mime_type TEXT NOT NULL,
+        size_bytes INTEGER NOT NULL,
+        sha256 TEXT NOT NULL,
+        categoria TEXT DEFAULT 'general',
+        patient_id INTEGER,
+        uploaded_by INTEGER,
+        uploaded_by_username TEXT,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
+    const appliedMigrations = [
+      [1, 'v1_base_schema'],
+      [2, 'v2_notas_evolucion_clinica'],
+      [3, 'v3_audit_logs_and_soft_cancel'],
+      [4, 'v4_clinical_files_and_foreign_keys'],
+      [5, 'v5_calendar_feed_token_and_integrations'],
+    ];
+
+    // 22. Registro de Idempotencia de Webhooks Stripe / Mercado Pago
+    db.run(`
+      CREATE TABLE IF NOT EXISTS webhook_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        provider TEXT NOT NULL,
+        event_id TEXT UNIQUE NOT NULL,
+        event_type TEXT,
+        payload_summary TEXT,
+        processed_at TEXT DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
+    // 23. Bitácora de Correos Transaccionales Enviados (Resend / Relay / Outbox)
+    db.run(`
+      CREATE TABLE IF NOT EXISTS email_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        patient_id INTEGER,
+        doc_type TEXT NOT NULL,
+        recipient TEXT NOT NULL,
+        subject TEXT NOT NULL,
+        mode TEXT NOT NULL,
+        status TEXT NOT NULL,
+        provider_id TEXT,
+        error_message TEXT,
+        sent_by TEXT,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
+    appliedMigrations.forEach(([version, name]) => {
+      db.run('INSERT OR IGNORE INTO schema_migrations (version, name) VALUES (?, ?)', [version, name], () => {});
+    });
 
     // 14. Licencias del Sistema & Control de Suscripciones
     db.run(`
@@ -366,37 +542,80 @@ export function initDatabase() {
       )
     `);
 
-    // Seed sample prescription if empty
-    db.get('SELECT COUNT(*) as count FROM recetas', (err, row) => {
-      if (!err && row && row.count === 0) {
-        const sampleMeds = JSON.stringify([
-          {
-            nombre: 'Amoxicilina suspensión 250mg/5ml',
-            dosis: '5 ml cada 8 horas',
-            duracion: '7 días',
-            indicacion: 'Tomar después de los alimentos. Completar esquema de 7 días.'
-          },
-          {
-            nombre: 'Ibuprofeno jarabe 100mg/5ml',
-            dosis: '5 ml cada 8 horas por razón necesaria',
-            duracion: '3 días',
-            indicacion: 'En caso de dolor o molestia dental.'
+    // Helper for seeding initial sample sealed note & sample receta once patients exist
+    function seedSampleRecetaAndNota() {
+      db.get('SELECT id FROM patients ORDER BY id ASC LIMIT 1', (errPat, firstPatient) => {
+        if (errPat || !firstPatient) return;
+
+        db.get('SELECT COUNT(*) as count FROM recetas', (err, row) => {
+          if (!err && row && row.count === 0) {
+            const sampleMeds = JSON.stringify([
+              {
+                nombre: 'Amoxicilina suspensión 250mg/5ml',
+                dosis: '5 ml cada 8 horas',
+                duracion: '7 días',
+                indicacion: 'Tomar después de los alimentos. Completar esquema de 7 días.'
+              },
+              {
+                nombre: 'Ibuprofeno jarabe 100mg/5ml',
+                dosis: '5 ml cada 8 horas por razón necesaria',
+                duracion: '3 días',
+                indicacion: 'En caso de dolor o molestia dental.'
+              }
+            ]);
+            db.run(`
+              INSERT INTO recetas (
+                patient_id, folio, fecha, doctor, cedula, diagnostico, peso, talla, temperatura, alergias, medicamentos_json, indicaciones_generales, location_id
+              ) VALUES (
+                ?, 'REC-2026-001', date('now', 'localtime'), 'Dra. Rebeca Aguilar Ramos', 'Céd. Prof. 8472910 UNAM',
+                'Pulpitis reversible posterior a pulpotomía pieza 54', '19.5 kg', '112 cm', '36.6 °C', 'Negadas',
+                ?, 'Mantener higiene bucal suave en la zona tratada. Dieta blanda las primeras 24 horas y evitar alimentos calientes.', 1
+              )
+            `, [firstPatient.id, sampleMeds], (errRec) => {
+              if (errRec) console.error('Error seeding sample receta:', errRec);
+            });
           }
-        ]);
-        db.run(`
-          INSERT INTO recetas (
-            patient_id, folio, fecha, doctor, cedula, diagnostico, peso, talla, temperatura, alergias, medicamentos_json, indicaciones_generales, location_id
-          ) VALUES (
-            1, 'REC-2026-001', date('now', 'localtime'), 'Dra. Rebeca Aguilar Ramos', 'Céd. Prof. 8472910 UNAM',
-            'Pulpitis reversible posterior a pulpotomía pieza 54', '19.5 kg', '112 cm', '36.6 °C', 'Negadas',
-            ?, 'Mantener higiene bucal suave en la zona tratada. Dieta blanda las primeras 24 horas y evitar alimentos calientes.', 1
-          )
-        `, [sampleMeds], (errRec) => {
-          if (errRec) console.error('Error seeding sample receta:', errRec);
-          else console.log('Sample receta REC-2026-001 seeded successfully');
         });
-      }
-    });
+
+        db.get('SELECT COUNT(*) as count FROM notas_evolucion', (errNota, rowNota) => {
+          if (!errNota && rowNota && rowNota.count === 0) {
+            const createdBackdated = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
+            const fechaStr = createdBackdated.split('T')[0];
+            const sampleNote = {
+              patient_id: firstPatient.id,
+              doctor_id: 1,
+              doctor_nombre: 'Dra. Rebeca Aguilar Ramos',
+              doctor_cedula: 'CED. PROF. 8745192 · ESP. 491028',
+              location_id: 1,
+              fecha: fechaStr,
+              motivo_atencion: 'Revisión inicial y profilaxis pediátrica',
+              exploracion_clinica: 'Mucosas rosadas e hidratadas. Se observan surcos profundos en piezas 55 y 65 y lesión cariosa oclusal en pieza 54.',
+              diagnostico: 'Caries dentinaria superficial en pieza 54',
+              nota: 'Se realiza profilaxis dental con pasta fluorada y aislamiento relativo. Paciente cooperador durante toda la sesión. Se explican técnicas de cepillado supervisado al tutor.',
+              plan_tratamiento: 'Colocación de resina oclusal en pieza 54 y selladores preventivos en molares temporales.',
+              signos_vitales: 'TA: 100/65 · FC: 84 lpm · Temp: 36.5 °C · Peso: 21 kg',
+              created_at: createdBackdated,
+            };
+            const integrityHash = computeNoteIntegrityHash(sampleNote);
+            db.run(`
+              INSERT INTO notas_evolucion (
+                patient_id, doctor_id, doctor_nombre, doctor_cedula, location_id, fecha,
+                motivo_atencion, exploracion_clinica, diagnostico, nota, plan_tratamiento,
+                signos_vitales, estatus, sellada, sellada_en, hash_integridad, created_at, updated_at
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVA', 1, ?, ?, ?, ?)
+            `, [
+              sampleNote.patient_id, sampleNote.doctor_id, sampleNote.doctor_nombre, sampleNote.doctor_cedula,
+              sampleNote.location_id, sampleNote.fecha, sampleNote.motivo_atencion, sampleNote.exploracion_clinica,
+              sampleNote.diagnostico, sampleNote.nota, sampleNote.plan_tratamiento, sampleNote.signos_vitales,
+              createdBackdated, integrityHash, createdBackdated, createdBackdated
+            ], () => {});
+          }
+        });
+
+        // Asegurar que exista el "Paciente de Prueba (Guía Médica)" para referencia clínica
+        ensureGuidePatientSeeded();
+      });
+    }
 
     // Seed default license if empty
     db.get('SELECT COUNT(*) as count FROM licencia_sistema', (err, row) => {
@@ -409,7 +628,7 @@ export function initDatabase() {
 
         const payload = {
           titular: 'KoneneKoh Smile Maker',
-          email: 'contacto@konenekoh.com',
+          email: 'coldway@hotmail.com',
           tipo: 'ANUAL',
           fecha_emision: emisionStr,
           fecha_expiracion: expStr,
@@ -427,7 +646,7 @@ export function initDatabase() {
           INSERT INTO licencia_sistema (
             id, token_activo, codigo_licencia, titular, email, tipo, fecha_emision, fecha_expiracion, pasarela_pago, auto_renovacion, subscription_id
           ) VALUES (
-            1, ?, 'KK-2026-PRO-9841', 'KoneneKoh Smile Maker', 'contacto@konenekoh.com', 'ANUAL', ?, ?, 'Stripe / Mercado Pago', 1, 'sub_sim_initial_pro'
+            1, ?, 'KK-2026-PRO-9841', 'KoneneKoh Smile Maker', 'coldway@hotmail.com', 'ANUAL', ?, ?, 'Stripe / Mercado Pago', 1, 'sub_sim_initial_pro'
           )
         `, [token, emisionStr, expStr], (errLic) => {
           if (errLic) console.error('Error seeding initial license:', errLic);
@@ -436,48 +655,222 @@ export function initDatabase() {
       }
     });
 
-    // Seed default locations if empty
+    // Seed default location first, then doctors, clinical products, and ONLY the Guide Patient in FK order
+    const ensureDemoSeeded = () => {
+      seedDoctorsIfEmpty();
+      db.get('SELECT COUNT(*) as count FROM patients', (errP, rowP) => {
+        if (!errP && rowP && rowP.count === 0) {
+          seedClinicalProducts(seedInventarioSedes);
+          ensureGuidePatientSeeded(seedSampleRecetaAndNota);
+        } else {
+          seedInventarioSedes();
+          ensureGuidePatientSeeded(seedSampleRecetaAndNota);
+        }
+      });
+    };
+
     db.get('SELECT COUNT(*) as count FROM locations', (err, row) => {
       if (!err && row && row.count === 0) {
-        seedLocations();
+        seedLocations(ensureDemoSeeded);
       } else {
-        // Ensure patients and appointments have location_id assigned
-        updateLocationsLinkage();
+        ensureDemoSeeded();
       }
-      seedInventarioSedes();
     });
 
-    // Seed initial data if empty
-    db.get('SELECT COUNT(*) as count FROM patients', (err, row) => {
+    // 15. Catálogo de Médicos & Especialistas (Multi-Doctor, Control de Sillones & Membrete por Sucursal)
+    db.run(`
+      CREATE TABLE IF NOT EXISTS doctors (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nombre TEXT NOT NULL,
+        especialidad TEXT NOT NULL,
+        cedula TEXT,
+        registro_ssa TEXT,
+        telefono TEXT,
+        whatsapp TEXT,
+        email TEXT,
+        sillon TEXT DEFAULT 'Sillón 1 (Pediatría)',
+        location_id INTEGER DEFAULT 1,
+        tarifa TEXT DEFAULT '$600 - $1,200',
+        horario TEXT DEFAULT 'Lunes a Sábado · 09:00 - 18:00',
+        foto TEXT,
+        membrete_titulo TEXT,
+        membrete_eslogan TEXT,
+        membrete_color TEXT,
+        membrete_logo TEXT,
+        membrete_direccion TEXT,
+        membrete_nota_pie TEXT,
+        activo INTEGER DEFAULT 1,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (location_id) REFERENCES locations(id)
+      )
+    `);
+
+    // Safe column additions for doctors letterhead customization
+    const doctorLetterheadCols = [
+      'registro_ssa TEXT',
+      'membrete_titulo TEXT',
+      'membrete_eslogan TEXT',
+      'membrete_color TEXT',
+      'membrete_logo TEXT',
+      'membrete_direccion TEXT',
+      'membrete_nota_pie TEXT',
+    ];
+    doctorLetterheadCols.forEach(col => {
+      db.run(`ALTER TABLE doctors ADD COLUMN ${col}`, () => {});
+    });
+
+    function seedDoctorsIfEmpty() {
+      db.get('SELECT COUNT(*) as count FROM doctors', (err, row) => {
+        if (!err && row && row.count === 0) {
+          const stmt = db.prepare(`
+            INSERT INTO doctors (nombre, especialidad, cedula, telefono, whatsapp, email, sillon, location_id, tarifa, horario, foto)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `);
+          stmt.run(
+            'Dra. Rebeca Aguilar',
+            'Odontopediatría Integral & Ortodoncia Temprana',
+            'CED. PROF. 8745192 · ESP. 491028',
+            '55 6969 3576',
+            '5215569693576',
+            'coldway@hotmail.com',
+            'Sillón 1 (Pediatría)',
+            1,
+            '$600 - $1,200',
+            'Lunes a Sábado · 09:00 - 18:00',
+            'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=300'
+          );
+          stmt.run(
+            'Dr. Carlos Ramos',
+            'Ortodoncia Avanzada & Alineadores Invisibles',
+            'CED. PROF. 9382014 · ESP. 582103',
+            '55 6969 3576',
+            '5215569693576',
+            'coldway@hotmail.com',
+            'Sillón 2 (Ortodoncia)',
+            1,
+            '$700 - $1,500',
+            'Lunes a Viernes · 10:00 - 19:00',
+            'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=300'
+          );
+          stmt.run(
+            'Dr. Alejandro Gómez',
+            'Cirugía Maxilofacial & Endodoncia Microscópica',
+            'CED. PROF. 7642190 · ESP. 631024',
+            '55 6969 3576',
+            '5215569693576',
+            'coldway@hotmail.com',
+            'Sillón Quirúrgico (Quirófano)',
+            1,
+            '$900 - $2,500',
+            'Martes a Sábado · 09:00 - 17:00',
+            'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=300'
+          );
+          stmt.run(
+            'Dra. Mariana Morales',
+            'Odontología Estética, Prótesis & Blanqueamiento',
+            'CED. PROF. 8501239 · ESP. 710492',
+            '55 6969 3576',
+            '5215569693576',
+            'coldway@hotmail.com',
+            'Sillón 1 (Estética)',
+            1,
+            '$650 - $1,800',
+            'Lunes a Viernes · 09:00 - 18:00',
+            'https://images.unsplash.com/photo-1594824813637-402a7b69c470?auto=format&fit=crop&q=80&w=300'
+          );
+          stmt.finalize();
+        }
+      });
+    }
+
+    // 16. Usuarios & Roles del Sistema (Administrador, Recepción, Médicos)
+    db.run(`
+      CREATE TABLE IF NOT EXISTS usuarios (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT UNIQUE NOT NULL,
+        password TEXT DEFAULT '1234',
+        nombre TEXT NOT NULL,
+        email TEXT,
+        rol TEXT NOT NULL DEFAULT 'admin',
+        doctor_id INTEGER,
+        location_id INTEGER DEFAULT 1,
+        activo INTEGER DEFAULT 1,
+        es_oculto INTEGER DEFAULT 0,
+        avatar TEXT,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
+    // Ensure new columns exist if table was created previously
+    db.run(`ALTER TABLE usuarios ADD COLUMN password TEXT DEFAULT '1234'`, () => {});
+    db.run(`ALTER TABLE usuarios ADD COLUMN doctor_id INTEGER`, () => {});
+    db.run(`ALTER TABLE usuarios ADD COLUMN location_id INTEGER DEFAULT 1`, () => {});
+    db.run(`ALTER TABLE usuarios ADD COLUMN es_oculto INTEGER DEFAULT 0`, () => {});
+    db.run(`UPDATE usuarios SET password = '1234' WHERE password IS NULL OR password = ''`, () => {});
+    db.run(`UPDATE usuarios SET es_oculto = 1, doctor_id = NULL WHERE LOWER(username) = 'raguilar'`, () => {});
+
+    // Seed default users if empty, and ensure sample doctor logins exist + migrate plaintext passwords to scrypt
+    const migratePlaintextPasswords = () => {
+      db.all('SELECT id, password FROM usuarios', (errUsers, users) => {
+        if (errUsers || !users) return;
+        users.forEach((u) => {
+          const rawPass = u.password || '1234';
+          if (!isPasswordHashed(rawPass)) {
+            const hashed = hashPassword(rawPass);
+            db.run('UPDATE usuarios SET password = ? WHERE id = ?', [hashed, u.id], () => {});
+          }
+        });
+      });
+    };
+
+    db.get('SELECT COUNT(*) as count FROM usuarios', (err, row) => {
+      const defaultHashedPass = hashPassword('Ab123456');
       if (!err && row && row.count === 0) {
-        seedDatabase();
+        db.run(
+          `
+          INSERT INTO usuarios (username, password, nombre, email, rol, doctor_id, location_id, es_oculto, avatar)
+          VALUES 
+            ('raguilar', ?, 'Soporte Técnico KoneneKoh', 'soporte@konenekoh.com', 'admin', NULL, 1, 1, 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=200'),
+            ('administrador', ?, 'Administrador Clínica', 'admin@clinica.com', 'admin', NULL, 1, 0, 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=200'),
+            ('recepcion', ?, 'Mariana Solís', 'recepcion@konenekoh.com', 'recepcion', NULL, 1, 0, 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=200'),
+            ('dra.rebeca', ?, 'Dra. Rebeca Aguilar', 'rebeca.aguilar@konenekoh.com', 'medico', 1, 1, 0, 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=200'),
+            ('dr.carlos', ?, 'Dr. Carlos Ramos', 'carlos.ramos@konenekoh.com', 'medico', 2, 1, 0, 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=200')
+          `,
+          [defaultHashedPass, defaultHashedPass, defaultHashedPass, defaultHashedPass, defaultHashedPass],
+          () => migratePlaintextPasswords()
+        );
+      } else {
+        // Ensure hidden support admin & sample logins exist
+        db.run(
+          `
+          INSERT OR IGNORE INTO usuarios (username, password, nombre, email, rol, doctor_id, location_id, es_oculto, avatar)
+          VALUES 
+            ('raguilar', ?, 'Soporte Técnico KoneneKoh', 'soporte@konenekoh.com', 'admin', NULL, 1, 1, 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=200'),
+            ('administrador', ?, 'Administrador Clínica', 'admin@clinica.com', 'admin', NULL, 1, 0, 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=200'),
+            ('dra.rebeca', ?, 'Dra. Rebeca Aguilar', 'rebeca.aguilar@konenekoh.com', 'medico', 1, 1, 0, 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=200'),
+            ('dr.carlos', ?, 'Dr. Carlos Ramos', 'carlos.ramos@konenekoh.com', 'medico', 2, 1, 0, 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=200')
+          `,
+          [defaultHashedPass, defaultHashedPass, defaultHashedPass, defaultHashedPass],
+          () => migratePlaintextPasswords()
+        );
       }
     });
+
+    // Ensure existing demo patients are distributed among doctors if not assigned
+    db.run(`UPDATE patients SET doctor_id = 1 WHERE (doctor_id IS NULL OR doctor_id = 1) AND id IN (1, 4, 6)`, () => {});
+    db.run(`UPDATE patients SET doctor_id = 2 WHERE id IN (2, 3) AND (doctor_id IS NULL OR doctor_id = 1)`, () => {});
+    db.run(`UPDATE patients SET doctor_id = 3 WHERE id = 5 AND (doctor_id IS NULL OR doctor_id = 1)`, () => {});
   });
 }
 
-function seedLocations() {
+function seedLocations(onDone) {
   const locs = [
     {
-      nombre: 'KoneneKoh Corregidora (Matriz)',
-      codigo: 'CORR',
-      direccion: 'Av. Candiles 512, Col. Candiles, Corregidora, Qro.',
-      telefono: '4422371299',
+      nombre: 'Sede Principal',
+      codigo: 'MAT',
+      direccion: '',
+      telefono: '',
       color: '#06b6d4'
-    },
-    {
-      nombre: 'KoneneKoh Juriquilla',
-      codigo: 'JURI',
-      direccion: 'Blvd. Juriquilla 310, Plaza Santa Fe, Juriquilla, Qro.',
-      telefono: '4424567890',
-      color: '#10b981'
-    },
-    {
-      nombre: 'KoneneKoh Centro Histórico',
-      codigo: 'CENT',
-      direccion: 'Av. Zaragoza 105, Col. Prados de la Capilla, Querétaro, Qro.',
-      telefono: '4427891234',
-      color: '#8b5cf6'
     }
   ];
 
@@ -488,7 +881,9 @@ function seedLocations() {
   locs.forEach(l => {
     stmt.run([l.nombre, l.codigo, l.direccion, l.telefono, l.color]);
   });
-  stmt.finalize(updateLocationsLinkage);
+  stmt.finalize(() => {
+    if (typeof onDone === 'function') onDone();
+  });
 }
 
 function updateLocationsLinkage() {
@@ -512,52 +907,29 @@ function seedInventarioSedes() {
   db.get('SELECT COUNT(*) as count FROM inventario_sedes', (err, row) => {
     if (!err && row && row.count === 0) {
       console.log('Inicializando stock de inventario por sede...');
-      db.all('SELECT id, codigo, nombre, cantidad, stock_minimo, ubicacion FROM catalogo_productos', (err2, prods) => {
-        if (err2 || !prods || prods.length === 0) return;
+      db.all('SELECT id FROM locations ORDER BY id ASC', (errLoc, locs) => {
+        if (errLoc || !locs || locs.length === 0) return;
+        db.all('SELECT id, codigo, nombre, cantidad, stock_minimo, ubicacion FROM catalogo_productos', (err2, prods) => {
+          if (err2 || !prods || prods.length === 0) return;
 
-        const insertStmt = db.prepare(`
-          INSERT OR REPLACE INTO inventario_sedes (producto_id, location_id, cantidad, stock_minimo, pasillo_gaveta)
-          VALUES (?, ?, ?, ?, ?)
-        `);
+          const insertStmt = db.prepare(`
+            INSERT OR REPLACE INTO inventario_sedes (producto_id, location_id, cantidad, stock_minimo, pasillo_gaveta)
+            VALUES (?, ?, ?, ?, ?)
+          `);
 
-        // Known realistic distribution for primary clinical supplies
-        const specificDist = {
-          'MAT001': { c1: 4, c2: 2, c3: 2, u1: 'Vitrina 2, Gaveta B', u2: 'Vitrina A, Gaveta 1', u3: 'Estante 3, Gaveta Resinas' },
-          'MAT002': { c1: 3, c2: 2, c3: 1, u1: 'Vitrina 2, Gaveta B', u2: 'Vitrina A, Gaveta 1', u3: 'Vitrina Central' },
-          'MAT003': { c1: 8, c2: 4, c3: 4, u1: 'Gaveta Sillón 1', u2: 'Gaveta Sillón Pediatría', u3: 'Gaveta Sillón 1' },
-          'MAT004': { c1: 15, c2: 8, c3: 9, u1: 'Gaveta Sillón 1', u2: 'Gaveta Sillón Pediatría', u3: 'Gaveta Sillón 2' },
-          'INS001': { c1: 5, c2: 4, c3: 3, u1: 'Almacén 1, Estante 2', u2: 'Almacén Juriquilla', u3: 'Almacén General Centro' },
-          'FAR001': { c1: 50, c2: 25, c3: 25, u1: 'Refrigerador Clínico', u2: 'Refrigerador Sillón', u3: 'Refrigerador Clínico' },
-          'AD001':  { c1: 30, c2: 15, c3: 20, u1: 'Vitrina Recepción', u2: 'Mostrador Recepción', u3: 'Vitrina Recepción' },
-          'AD002':  { c1: 40, c2: 20, c3: 25, u1: 'Vitrina Recepción', u2: 'Mostrador Recepción', u3: 'Vitrina Recepción' },
-          'AD003':  { c1: 14, c2: 6, c3: 8, u1: 'Vitrina Recepción', u2: 'Vitrina Juriquilla', u3: 'Vitrina Recepción' },
-          'AD004':  { c1: 20, c2: 10, c3: 12, u1: 'Vitrina Recepción', u2: 'Mostrador', u3: 'Vitrina Recepción' },
-          'AD005':  { c1: 18, c2: 8, c3: 10, u1: 'Vitrina Recepción', u2: 'Mostrador', u3: 'Vitrina Recepción' },
-        };
+          prods.forEach(p => {
+            const min = p.stock_minimo || 5;
+            const qty = p.cantidad || 10;
+            locs.forEach((loc, idx) => {
+              const locQty = idx === 0 ? qty : 0;
+              insertStmt.run([p.id, loc.id, locQty, min, p.ubicacion || 'Vitrina 1']);
+            });
+          });
 
-        prods.forEach(p => {
-          const dist = specificDist[p.codigo] || {
-            c1: Math.max(1, Math.round((p.cantidad || 10) * 0.5)),
-            c2: Math.max(1, Math.round((p.cantidad || 10) * 0.25)),
-            c3: Math.max(1, Math.round((p.cantidad || 10) * 0.25)),
-            u1: p.ubicacion || 'Vitrina 1',
-            u2: 'Vitrina Juriquilla',
-            u3: 'Almacén Centro'
-          };
-          const min = p.stock_minimo || 5;
-
-          insertStmt.run([p.id, 1, dist.c1, min, dist.u1]);
-          insertStmt.run([p.id, 2, dist.c2, Math.max(2, Math.round(min * 0.6)), dist.u2]);
-          insertStmt.run([p.id, 3, dist.c3, Math.max(2, Math.round(min * 0.6)), dist.u3]);
-
-          // Update total quantity in catalogo_productos
-          const totalStock = dist.c1 + dist.c2 + dist.c3;
-          db.run('UPDATE catalogo_productos SET cantidad = ? WHERE id = ?', [totalStock, p.id]);
-        });
-
-        insertStmt.finalize(() => {
-          console.log('Stock por sede distribuido correctamente.');
-          db.run(`UPDATE movimientos_inventario SET location_id = 1 WHERE location_id IS NULL`);
+          insertStmt.finalize(() => {
+            console.log('Stock por sede distribuido correctamente.');
+            db.run(`UPDATE movimientos_inventario SET location_id = ? WHERE location_id IS NULL`, [locs[0].id]);
+          });
         });
       });
     }
@@ -666,7 +1038,7 @@ function seedConsultas() {
   stmt.finalize();
 }
 
-function seedClinicalProducts() {
+function seedClinicalProducts(onDone) {
   const clinical = [
     { codigo: 'MAT001', nombre: 'Resina Filtek Z350 XT A2', marca: '3M ESPE', cantidad: 3, stock_minimo: 6, categoria: 'Material Restaurador', proveedor: 'Dental Querétaro Express', ubicacion: 'Vitrina 2, Gaveta B', costo: 850.00, utilidad: 40, precio: 1190.00, iva: 190.40, precio_sin_iva: 1190.00, precio_con_iva: 1380.40 },
     { codigo: 'MAT002', nombre: 'Adhesivo Single Bond Universal 5ml', marca: '3M ESPE', cantidad: 2, stock_minimo: 4, categoria: 'Material Restaurador', proveedor: 'Dental Querétaro Express', ubicacion: 'Vitrina 2, Gaveta B', costo: 1200.00, utilidad: 35, precio: 1620.00, iva: 259.20, precio_sin_iva: 1620.00, precio_con_iva: 1879.20 },
@@ -690,10 +1062,12 @@ function seedClinicalProducts() {
       }
     });
   });
-  stmt.finalize();
+  stmt.finalize(() => {
+    if (typeof onDone === 'function') onDone();
+  });
 }
 
-function seedDatabase() {
+function seedDatabase(onAfterPatients) {
   const patients = [
     {
       expediente: 'PD185',
@@ -889,11 +1263,13 @@ function seedDatabase() {
       }
     });
   });
-  stmt.finalize();
-
-  seedClinicalProducts();
-  seedConsultas();
-  seedRecetas();
+  stmt.finalize(() => {
+    updateLocationsLinkage();
+    seedClinicalProducts(seedInventarioSedes);
+    seedConsultas();
+    seedRecetas();
+    if (typeof onAfterPatients === 'function') onAfterPatients();
+  });
 }
 
 function seedRecetas() {
@@ -921,5 +1297,172 @@ function seedRecetas() {
         VALUES (?, 'REC-101', date('now', 'localtime'), 'Dra. Rebeca Aguilar Ramos', 'Céd. Prof. 8472910 UNAM', 'Post-operatorio restauración resinas y selladores', '28.5 kg', '1.25 m', '36.5 °C', 'Negadas', ?, 'Dieta blanda por 24 hrs. Evitar alimentos con colorantes intensos o azúcares pegajosos. Mantener cepillado dental suave con pasta fluorada.', 1)
       `, [1, JSON.stringify(sampleMeds)]);
     }
+  });
+}
+
+function ensureGuidePatientSeeded(onDone) {
+  db.get("SELECT id FROM patients WHERE expediente = 'EXP-GUIA-001'", (err, existing) => {
+    if (err || existing) {
+      if (typeof onDone === 'function') onDone();
+      return;
+    }
+
+    db.run(
+      `
+      INSERT INTO patients (
+        expediente, nombre, foto, fecha_nacimiento, lugar_nacimiento,
+        calle, num_exterior, num_interior, colonia, municipio, estado, cp,
+        telefono, celular, email, rfc, activo, padre_tutor, location_id, doctor_id
+      ) VALUES (
+        'EXP-GUIA-001',
+        'Paciente de Prueba (Guía Médica)',
+        'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=200',
+        '1992-06-15',
+        'Querétaro, Qro.',
+        'Av. Constituyentes (Ejemplo)',
+        '100',
+        'Cons. 1',
+        'Centro',
+        'Querétaro',
+        'Querétaro',
+        '76000',
+        '4420000001',
+        '4420000001',
+        'guia.medica@konenekoh.com',
+        'XAXX010101000',
+        1,
+        '',
+        1,
+        1
+      )
+      `,
+      function (errIns) {
+        if (errIns) return;
+        const pid = this.lastID;
+
+        // 1. Antecedentes clínicos de referencia
+        db.run(
+          `
+          INSERT INTO antecedentes (
+            patient_id, generales, signos_vitales, patologicos, heredo_familiares, no_patologicos
+          ) VALUES (?, ?, ?, ?, ?, ?)
+          `,
+          [
+            pid,
+            'Paciente sano ASA I. Expediente modelo de referencia para el médico: muestra el llenado recomendado de historia clínica, odontograma adulto FDI, nota SOAP sellada y receta.',
+            'TA: 118/76 mmHg · FC: 72 lpm · Temp: 36.4 °C · Peso: 70 kg · Talla: 1.72 m',
+            'Alergia documentada a Penicilina (rash cutáneo en 2019). Extracción de terceros molares inferiores (2021) sin complicaciones. Sin cardiopatías ni diabetes.',
+            'Padre con hipertensión arterial controlada. Madre sana.',
+            'Higiene bucal: cepillado 3 veces al día y uso de hilo dental. Tabaquismo negado. Alcoholismo ocasional social.',
+          ]
+        );
+
+        // 2. Presupuesto y Odontograma Adulto de ejemplo
+        db.run(
+          `
+          INSERT INTO presupuestos (patient_id, folio, fecha, titulo, observaciones, total, descuento, estado, tipo_denticion)
+          VALUES (?, 'GUIA-001', date('now', 'localtime'), 'Ejemplo de Plan Integral Adulto', 'Presupuesto guía de referencia para el médico: incluye resina, endodoncia y profilaxis.', 4450.00, 0, 'Aprobado', 'adulto')
+          `,
+          [pid],
+          function (errPres) {
+            if (errPres) return;
+            const presId = this.lastID;
+            db.run(
+              `
+              INSERT INTO presupuesto_items (presupuesto_id, diente, superficie, tratamiento_id, descripcion, precio_unitario, cantidad, total, estado, color)
+              VALUES
+                (?, 16, 'O', 1, 'Resina Estética Oclusal (Pieza 16)', 950.00, 1, 950.00, 'Realizado', '#00b4d8'),
+                (?, 36, 'MO', 1, 'Reconstrucción Mesio-Oclusal (Pieza 36)', 1200.00, 1, 1200.00, 'En proceso', '#ef4444'),
+                (?, 26, 'General', 4, 'Corona Estética Zirconia (Pieza 26)', 2300.00, 1, 2300.00, 'Pendiente', '#f59e0b')
+              `,
+              [presId, presId, presId]
+            );
+
+            const guideOdonto = {
+              16: { surfaces: { o: { condition: 'resina', treatment: 'Resina Estética', price: 950 } } },
+              36: { surfaces: { o: { condition: 'caries', treatment: 'Reconstrucción', price: 1200 }, m: { condition: 'caries', treatment: 'Reconstrucción', price: 0 } } },
+              26: { surfaces: { o: { condition: 'corona', treatment: 'Corona Zirconia', price: 2300 } } },
+            };
+            db.run(
+              `INSERT INTO odontogramas (presupuesto_id, patient_id, tipo_denticion, dientes_json) VALUES (?, ?, 'adulto', ?)`,
+              [presId, pid, JSON.stringify(guideOdonto)]
+            );
+
+            db.run(
+              `
+              INSERT INTO pagos (patient_id, presupuesto_id, folio_pago, fecha, monto, tipo_pago, notas)
+              VALUES (?, ?, 'PAG-GUIA-01', date('now', 'localtime'), 1500.00, 'Transferencia SPEI', 'Anticipo de ejemplo para consultar Estado de Cuenta')
+              `,
+              [pid, presId]
+            );
+          }
+        );
+
+        // 3. Nota de Evolución Clínica SOAP de ejemplo (firmada y sellada)
+        const nowIso = new Date().toISOString();
+        const fechaStr = nowIso.split('T')[0];
+        const guideNote = {
+          patient_id: pid,
+          doctor_id: 1,
+          doctor_nombre: 'Dra. Rebeca Aguilar Ramos',
+          doctor_cedula: 'CED. PROF. 8745192 · ESP. 491028',
+          location_id: 1,
+          fecha: fechaStr,
+          motivo_atencion: 'Ejemplo: Sensibilidad leve al frío en cuadrante superior derecho',
+          exploracion_clinica: 'Tejidos blandos sin alteraciones. Pieza 16 con restauración previa filtrada; respuesta pulpar normal a pruebas térmicas.',
+          diagnostico: 'Caries secundaria en pieza 16 sin compromiso pulpar',
+          nota: 'Ejemplo SOAP: Bajo anestesia local (Articaína 4% con epinefrina 1:100,000), aislamiento absoluto con dique de hule, remoción de tejido cariado y colocación de resina nanohíbrida tono A2. Ajuste oclusal verificado con papel de articular.',
+          plan_tratamiento: 'Control en 7 días y continuar con reconstrucción de pieza 36.',
+          signos_vitales: 'TA: 118/76 mmHg · FC: 72 lpm · Temp: 36.4 °C',
+          created_at: nowIso,
+        };
+        const integrityHash = computeNoteIntegrityHash(guideNote);
+        db.run(
+          `
+          INSERT INTO notas_evolucion (
+            patient_id, doctor_id, doctor_nombre, doctor_cedula, location_id, fecha,
+            motivo_atencion, exploracion_clinica, diagnostico, nota, plan_tratamiento,
+            signos_vitales, estatus, sellada, sellada_en, hash_integridad, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVA', 1, ?, ?, ?, ?)
+          `,
+          [
+            guideNote.patient_id, guideNote.doctor_id, guideNote.doctor_nombre, guideNote.doctor_cedula,
+            guideNote.location_id, guideNote.fecha, guideNote.motivo_atencion, guideNote.exploracion_clinica,
+            guideNote.diagnostico, guideNote.nota, guideNote.plan_tratamiento, guideNote.signos_vitales,
+            nowIso, integrityHash, nowIso, nowIso,
+          ]
+        );
+
+        // 4. Receta médica de ejemplo (respetando alergia a Penicilina)
+        const guideMeds = [
+          {
+            medicamento: 'Clindamicina 300 mg Cápsulas',
+            dosis: '1 cápsula',
+            frecuencia: 'Cada 8 horas',
+            duracion: '7 días',
+            indicaciones: 'Alternativa segura por alergia documentada a Penicilina. Tomar con un vaso completo de agua.',
+          },
+          {
+            medicamento: 'Paracetamol 500 mg Tabletas',
+            dosis: '1 tableta',
+            frecuencia: 'Cada 8 horas',
+            duracion: '3 días',
+            indicaciones: 'Solo en caso de molestia post-operatoria.',
+          },
+        ];
+        db.run(
+          `
+          INSERT INTO recetas (
+            patient_id, folio, fecha, doctor, cedula, diagnostico,
+            peso, talla, temperatura, alergias, medicamentos_json, indicaciones_generales, location_id
+          ) VALUES (?, 'REC-GUIA-01', date('now', 'localtime'), 'Dra. Rebeca Aguilar Ramos', 'Céd. Prof. 8745192', 'Ejemplo: Manejo post-operatorio paciente alérgico a betalactámicos', '70 kg', '1.72 m', '36.4 °C', 'Penicilina', ?, 'Ejemplo de indicaciones generales: Evitar alimentos muy duros o calientes durante las próximas 24 horas.', 1)
+          `,
+          [pid, JSON.stringify(guideMeds)],
+          () => {
+            if (typeof onDone === 'function') onDone();
+          }
+        );
+      }
+    );
   });
 }

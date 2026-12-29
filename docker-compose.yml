@@ -1,0 +1,38 @@
+services:
+  konenekoh:
+    build: .
+    container_name: konenekoh-dental
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - PORT=5001
+      - KONENEKOH_DB_PATH=/app/data/konenekoh.db
+      - KONENEKOH_BACKUPS_DIR=/app/data/backups
+      - KONENEKOH_UPLOADS_DIR=/app/data/uploads
+    volumes:
+      - konenekoh_data:/app/data
+    expose:
+      - "5001"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: konenekoh-https-proxy
+    restart: unless-stopped
+    depends_on:
+      - konenekoh
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN:-clinica.ejemplo.com}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  konenekoh_data:
+  caddy_data:
+  caddy_config:

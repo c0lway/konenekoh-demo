@@ -84,3 +84,9 @@ Abre en tu navegador: **`http://localhost:5001`** (o en cualquier tablet/iPad en
 npm start
 ```
 Abre en tu navegador: **`http://localhost:3000`**.
+
+---
+
+## 📁 Documentación Comercial y Ventas (Uso Interno)
+
+Las referencias del plan de negocio, precios, guiones comerciales de CRM y estructura de presentación PDF se encuentran centralizadas en [docs/README.md](./docs/README.md) (excluidas automáticamente del paquete para clientes `KoneneKoh-Windows-Kit` y de las actualizaciones `.kkupdate`).

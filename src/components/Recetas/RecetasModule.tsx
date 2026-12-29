@@ -1,16 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { Patient, RecetaMedica, MedicamentoItem, ClinicaConfig, Location } from '../../types';
+import { Patient, RecetaMedica, MedicamentoItem, ClinicaConfig, Location, Doctor } from '../../types';
 import { api } from '../../services/api';
+import { toast, promptAction } from '../UI/FeedbackProvider';
 import { RecetaPrintModal } from './RecetaPrintModal';
+import { buildEffectiveLetterhead } from '../../utils/letterhead';
 import { 
-  Plus, Pill, Printer, Trash2, Calendar, User, FileText, 
-  AlertTriangle, ShieldCheck, Check, Sparkles, Stethoscope, Clock
+  Plus, Pill, Printer, Trash2, Ban, Calendar, User, FileText, 
+  AlertTriangle, ShieldCheck, Check, Sparkles, Stethoscope, Clock, Lock 
 } from 'lucide-react';
 
 interface RecetasModuleProps {
   patient: Patient;
   clinicaConfig: ClinicaConfig;
   locations: Location[];
+  doctors?: Doctor[];
+  loggedDoctor?: Doctor | null;
+  isAssistant?: boolean;
   onRefreshAll?: () => void;
 }
 
@@ -18,6 +23,9 @@ export const RecetasModule: React.FC<RecetasModuleProps> = ({
   patient,
   clinicaConfig,
   locations,
+  doctors = [],
+  loggedDoctor = null,
+  isAssistant = false,
   onRefreshAll,
 }) => {
   const [recetas, setRecetas] = useState<RecetaMedica[]>([]);
@@ -116,16 +124,18 @@ export const RecetasModule: React.FC<RecetasModuleProps> = ({
 
   const openNewRecetaModal = () => {
     const randomFolio = `REC-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const patientDoc = doctors.find(d => d.id === patient.doctor_id);
+    const activeDoc = loggedDoctor || patientDoc;
     setFolio(randomFolio);
     setFecha(new Date().toISOString().split('T')[0]);
-    setDoctor(clinicaConfig.responsable_sanitario || 'Dra. Rebeca Aguilar Ramos');
-    setCedula(clinicaConfig.cedula_profesional || 'Céd. Prof. 8472910 UNAM');
+    setDoctor(activeDoc?.nombre || clinicaConfig.responsable_sanitario || 'Dra. Rebeca Aguilar Ramos');
+    setCedula(activeDoc?.cedula || clinicaConfig.cedula_profesional || 'Céd. Prof. 8472910 UNAM');
     setDiagnostico('');
     setPeso('');
     setTalla('');
     setTemperatura('36.6 °C');
     setAlergias('Negadas');
-    setLocationId(patient.location_id || 1);
+    setLocationId(activeDoc?.location_id || patient.location_id || 1);
     setIndicacionesGenerales('Mantener higiene bucal adecuada con cepillado suave en la zona tratada. Dieta blanda las primeras 24 horas y evitar alimentos calientes o irritantes.');
     setMedicamentos([]);
     setMedNombre('');
@@ -141,7 +151,7 @@ export const RecetasModule: React.FC<RecetasModuleProps> = ({
 
   const handleAddManualMed = () => {
     if (!medNombre || !medDosis) {
-      alert('Ingresa al menos el nombre del medicamento y la dosis');
+      toast.warning('Ingresa al menos el nombre del medicamento y la dosis');
       return;
     }
     setMedicamentos((prev) => [
@@ -166,7 +176,7 @@ export const RecetasModule: React.FC<RecetasModuleProps> = ({
   const handleCreateReceta = async (e: React.FormEvent) => {
     e.preventDefault();
     if (medicamentos.length === 0) {
-      alert('Agrega al menos un medicamento a la receta médica');
+      toast.warning('Agrega al menos un medicamento a la receta médica');
       return;
     }
 
@@ -194,20 +204,33 @@ export const RecetasModule: React.FC<RecetasModuleProps> = ({
       setSelectedRecetaForPrint(created);
     } catch (err) {
       console.error('Error al guardar receta:', err);
-      alert('Error al guardar la receta médica.');
+      toast.error('Error al guardar la receta médica.');
     } finally {
       setSaving(false);
     }
   };
 
   const handleDeleteReceta = async (id: number) => {
-    if (!confirm('¿Estás seguro de eliminar esta receta médica?')) return;
+    const motivo = await promptAction({
+      title: 'Anulación lógica NOM-004',
+      message: 'La receta se conservará en el expediente como ANULADA y quedará en bitácora. Ingresa el motivo de anulación:',
+      placeholder: 'Ej. Corrección de dosis o medicamento',
+      minLength: 4,
+      confirmLabel: 'Anular receta',
+    });
+    if (motivo === null) return;
+    if (motivo.trim().length < 4) {
+      toast.warning('Debes especificar un motivo breve de anulación (mínimo 4 caracteres).');
+      return;
+    }
     try {
-      await api.deleteReceta(id);
+      await api.deleteReceta(id, motivo.trim());
+      toast.success('Receta anulada en bitácora.');
       await loadRecetas();
       if (onRefreshAll) onRefreshAll();
-    } catch (err) {
-      console.error('Error al eliminar receta:', err);
+    } catch (err: any) {
+      console.error('Error al anular receta:', err);
+      toast.error(err.message || 'Error al anular receta médica.');
     }
   };
 
@@ -223,19 +246,28 @@ export const RecetasModule: React.FC<RecetasModuleProps> = ({
           <div>
             <h3 className="text-base font-bold text-slate-800">Recetas Médicas & Odontológicas</h3>
             <p className="text-xs text-slate-500">
-              Expedición de recetas impresas con membrete oficial, cédula profesional y advertencias
+              {isAssistant
+                ? 'Visualización e impresión de recetas emitidas por el médico tratante'
+                : 'Expedición de recetas impresas con membrete oficial, cédula profesional y advertencias'}
             </p>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={openNewRecetaModal}
-          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black flex items-center space-x-1.5 shadow-sm active:scale-95 transition-all"
-        >
-          <Plus size={16} />
-          <span>Nueva Receta Odontológica</span>
-        </button>
+        {!isAssistant ? (
+          <button
+            type="button"
+            onClick={openNewRecetaModal}
+            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black flex items-center space-x-1.5 shadow-sm active:scale-95 transition-all"
+          >
+            <Plus size={16} />
+            <span>Nueva Receta Odontológica</span>
+          </button>
+        ) : (
+          <span className="px-3 py-1.5 bg-purple-50 text-purple-800 border border-purple-200 rounded-xl text-xs font-bold flex items-center space-x-1.5">
+            <Lock size={13} />
+            <span>Solo Impresión (Recepción)</span>
+          </span>
+        )}
       </div>
 
       {/* Recetas List */}
@@ -251,31 +283,48 @@ export const RecetasModule: React.FC<RecetasModuleProps> = ({
           </div>
           <h4 className="text-sm font-bold text-slate-700">Sin recetas expedidas para este paciente</h4>
           <p className="text-xs text-slate-400 max-w-sm mx-auto">
-            Haz clic en "Nueva Receta Odontológica" para prescribir antibióticos, analgésicos o colutorios con formato oficial impreso.
+            {isAssistant
+              ? 'Cuando el médico tratante emita una receta para este paciente, aparecerá aquí lista para imprimir.'
+              : 'Haz clic en "Nueva Receta Odontológica" para prescribir antibióticos, analgésicos o colutorios con formato oficial impreso.'}
           </p>
-          <button
-            type="button"
-            onClick={openNewRecetaModal}
-            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold inline-flex items-center space-x-1.5 shadow-sm"
-          >
-            <Plus size={15} />
-            <span>Crear Primera Receta</span>
-          </button>
+          {!isAssistant && (
+            <button
+              type="button"
+              onClick={openNewRecetaModal}
+              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold inline-flex items-center space-x-1.5 shadow-sm"
+            >
+              <Plus size={15} />
+              <span>Crear Primera Receta</span>
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {recetas.map((r) => (
+          {recetas.map((r) => {
+            const isVoided = r.estatus === 'ANULADA';
+            return (
             <div
               key={r.id}
-              className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between space-y-4"
+              className={`bg-white rounded-2xl p-5 border shadow-sm transition-all flex flex-col justify-between space-y-4 ${
+                isVoided
+                  ? 'border-rose-200 bg-rose-50/30 opacity-85'
+                  : 'border-slate-200 hover:border-emerald-300 hover:shadow-md'
+              }`}
             >
               <div>
                 {/* Header card info */}
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <div className="flex items-center space-x-2">
-                    <span className="font-mono text-xs font-black px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-md">
+                    <span className={`font-mono text-xs font-black px-2.5 py-1 rounded-md ${
+                      isVoided ? 'bg-rose-100 text-rose-800 line-through' : 'bg-emerald-100 text-emerald-800'
+                    }`}>
                       {r.folio}
                     </span>
+                    {isVoided && (
+                      <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-rose-600 text-white">
+                        ANULADA
+                      </span>
+                    )}
                     <span className="text-xs font-semibold text-slate-500 flex items-center">
                       <Calendar size={13} className="mr-1 text-slate-400" />
                       {r.fecha}
@@ -286,22 +335,30 @@ export const RecetasModule: React.FC<RecetasModuleProps> = ({
                     <button
                       type="button"
                       onClick={() => setSelectedRecetaForPrint(r)}
-                      className="p-1.5 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors flex items-center space-x-1 text-xs font-bold"
+                      className="px-2.5 py-1.5 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors flex items-center space-x-1 text-xs font-bold"
                       title="Imprimir / Ver Membrete Oficial"
                     >
-                      <Printer size={16} />
-                      <span className="hidden sm:inline">Imprimir</span>
+                      <Printer size={15} />
+                      <span>Imprimir</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteReceta(r.id)}
-                      className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
-                      title="Eliminar receta"
-                    >
-                      <Trash2 size={16} />
-                    </button>
+                    {!isAssistant && !isVoided && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteReceta(r.id)}
+                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                        title="Anular receta (NOM-004)"
+                      >
+                        <Ban size={16} />
+                      </button>
+                    )}
                   </div>
                 </div>
+
+                {isVoided && (
+                  <div className="mt-3 p-2.5 bg-rose-100/70 border border-rose-200 rounded-xl text-[11px] text-rose-900">
+                    <strong>Anulada por {r.anulada_por || 'Médico'}:</strong> {r.motivo_anulacion || 'Anulación clínica'}
+                  </div>
+                )}
 
                 {/* Doctor and diagnostic */}
                 <div className="mt-3 space-y-2">
@@ -311,7 +368,7 @@ export const RecetasModule: React.FC<RecetasModuleProps> = ({
                     <span className="text-slate-500 font-mono text-[11px] ml-1.5">({r.cedula})</span>
                   </div>
 
-                  {r.diagnostico && (
+                  {!isAssistant && r.diagnostico && (
                     <div className="text-xs bg-slate-50 p-2 rounded-lg border border-slate-100">
                       <span className="font-bold text-slate-600 mr-1">Diagnóstico:</span>
                       <span className="text-slate-800">{r.diagnostico}</span>
@@ -345,18 +402,19 @@ export const RecetasModule: React.FC<RecetasModuleProps> = ({
                   onClick={() => setSelectedRecetaForPrint(r)}
                   className="font-bold text-emerald-700 hover:text-emerald-900 inline-flex items-center space-x-1"
                 >
-                  <span>Ver Formato Formal</span>
+                  <span>Imprimir Formato Formal</span>
                   <span>→</span>
                 </button>
               </div>
 
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
       {/* NEW RECETA MODAL */}
-      {showNewModal && (
+      {!isAssistant && showNewModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white w-full max-w-3xl max-h-[92vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-slate-100">
             
@@ -648,15 +706,27 @@ export const RecetasModule: React.FC<RecetasModuleProps> = ({
       )}
 
       {/* Formal Receta Printable Letterhead Modal */}
-      {selectedRecetaForPrint && (
-        <RecetaPrintModal
-          isOpen={Boolean(selectedRecetaForPrint)}
-          onClose={() => setSelectedRecetaForPrint(null)}
-          receta={selectedRecetaForPrint}
-          patient={patient}
-          clinicaConfig={clinicaConfig}
-        />
-      )}
+      {selectedRecetaForPrint && (() => {
+        const matchDoc = doctors.find(
+          d => selectedRecetaForPrint.doctor && (
+            d.nombre.toLowerCase() === selectedRecetaForPrint.doctor.toLowerCase() ||
+            selectedRecetaForPrint.doctor.toLowerCase().includes(d.nombre.toLowerCase()) ||
+            d.nombre.toLowerCase().includes(selectedRecetaForPrint.doctor.toLowerCase())
+          )
+        ) || doctors.find(d => d.id === patient.doctor_id) || loggedDoctor;
+        const matchLoc = locations.find(l => l.id === (selectedRecetaForPrint.location_id || matchDoc?.location_id || patient.location_id));
+        const effectiveClinicaConfig = buildEffectiveLetterhead(clinicaConfig, matchDoc, matchLoc);
+
+        return (
+          <RecetaPrintModal
+            isOpen={Boolean(selectedRecetaForPrint)}
+            onClose={() => setSelectedRecetaForPrint(null)}
+            receta={selectedRecetaForPrint}
+            patient={patient}
+            clinicaConfig={effectiveClinicaConfig}
+          />
+        );
+      })()}
 
     </div>
   );

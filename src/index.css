@@ -2,10 +2,30 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --brand-primary: #06b6d4;
+  --brand-primary-dark: #0077b6;
+  --brand-primary-soft: #ecfeff;
+  --brand-primary-ring: rgba(6, 182, 212, 0.28);
+  --brand-teal: #2ec4b6;
+  --brand-ink: #0f4c5c;
+  --brand-surface: #f0f9fa;
+}
+
 @layer base {
   body {
-    @apply bg-[#f0f9fa] text-slate-800 antialiased;
+    background-color: var(--brand-surface);
+    @apply text-slate-800 antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--brand-primary);
   }
 }
 

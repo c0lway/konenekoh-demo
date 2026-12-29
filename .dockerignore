@@ -1,0 +1,14 @@
+node_modules
+dist
+.git
+.env
+.env.*
+server/konenekoh.db
+server/*.sqlite
+server/*.db-wal
+server/*.db-shm
+server/backups
+server/uploads
+keys
+vendor-crm
+*.log

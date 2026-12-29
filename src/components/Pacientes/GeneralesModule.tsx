@@ -1,27 +1,62 @@
 import React, { useState, useEffect } from 'react';
-import { Patient, Location } from '../../types';
+import { Patient, Location, Doctor } from '../../types';
 import { api } from '../../services/api';
+import { toast } from '../UI/FeedbackProvider';
+import { getPatientAvatarUrl } from '../../utils/patientAvatar';
 import { 
   Edit2, Save, X, Phone, Mail, MapPin, Calendar, 
-  User, FileText, Check, Users, ShieldCheck, Building2,
-  Sparkles, AlertCircle, HeartHandshake, Home
+  User, FileText, Check, Users, ShieldCheck, Building2, 
+  Sparkles, AlertCircle, HeartHandshake, Home, Stethoscope, Upload,
+  Scale, Clock, Baby
 } from 'lucide-react';
 
 interface GeneralesModuleProps {
   patient: Patient;
   locations?: Location[];
+  doctors?: Doctor[];
   onUpdatePatient: (updated: Patient) => void;
 }
 
 export const GeneralesModule: React.FC<GeneralesModuleProps> = ({ 
   patient, 
   locations = [], 
+  doctors: doctorsProp,
   onUpdatePatient 
 }) => {
+  const [doctorsList, setDoctorsList] = useState<Doctor[]>(doctorsProp || []);
+
+  useEffect(() => {
+    if (doctorsProp) {
+      setDoctorsList(doctorsProp);
+    } else {
+      api.getDoctors().then(setDoctorsList).catch(() => {});
+    }
+  }, [doctorsProp]);
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [formData, setFormData] = useState<Patient>({ ...patient });
   const [saving, setSaving] = useState<boolean>(false);
   const [saveSuccess, setSaveSuccess] = useState<boolean>(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState<boolean>(false);
+
+  const handleUploadPatientPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 3 * 1024 * 1024) {
+      toast.warning('La fotografía no debe exceder los 3 MB.');
+      return;
+    }
+    try {
+      setUploadingPhoto(true);
+      const uploaded = await api.uploadFile(file, 'paciente_foto', patient.id);
+      setFormData((prev) => ({ ...prev, foto: uploaded.url }));
+      toast.success('Fotografía del paciente actualizada.');
+    } catch (err: any) {
+      toast.error(err.message || 'No se pudo subir la fotografía.');
+    } finally {
+      setUploadingPhoto(false);
+      e.target.value = '';
+    }
+  };
 
   // Modal: Información de Padres / Tutor (Solo para menores de edad)
   const [showParentsModal, setShowParentsModal] = useState<boolean>(false);
@@ -50,6 +85,16 @@ export const GeneralesModule: React.FC<GeneralesModuleProps> = ({
 
   const age = calculateAge(formData.fecha_nacimiento);
   const isMinor = age < 18;
+  const isRfcEnabled =
+    formData.rfc_activo !== undefined
+      ? formData.rfc_activo === 1
+      : Boolean(formData.rfc && formData.rfc.trim().length > 0);
+
+  const getCurrentLocalDateTime = () => {
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  };
 
   const handleSave = async () => {
     try {
@@ -92,13 +137,15 @@ export const GeneralesModule: React.FC<GeneralesModuleProps> = ({
       <div className="bg-white rounded-3xl shadow-xs border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="px-3.5 py-1.5 bg-cyan-50 border border-cyan-200 rounded-xl flex items-center space-x-1.5 shadow-2xs">
-            <span className="text-[10px] font-black text-cyan-700 uppercase tracking-wider">Expediente:</span>
+            <span className="text-[11px] font-bold text-cyan-700 uppercase tracking-wider">Expediente:</span>
             <span className="text-xs font-mono font-black text-slate-900">{formData.expediente}</span>
           </div>
 
           <div className="px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-xl flex items-center space-x-1.5 text-xs font-bold text-slate-700">
             <span>RFC:</span>
-            <span className="font-mono text-slate-900">{formData.rfc || 'Sin RFC'}</span>
+            <span className="font-mono text-slate-900">
+              {isRfcEnabled ? (formData.rfc || 'Pendiente') : 'Desactivado'}
+            </span>
           </div>
 
           {/* Sede Badge */}
@@ -109,8 +156,9 @@ export const GeneralesModule: React.FC<GeneralesModuleProps> = ({
 
           {/* Pediatric Badge */}
           {isMinor ? (
-            <div className="px-3 py-1.5 bg-amber-50 text-amber-900 border border-amber-300 rounded-xl flex items-center space-x-1 text-xs font-black shadow-2xs">
-              <span>👶 Menor de Edad ({age} años)</span>
+            <div className="px-3 py-1.5 bg-amber-50 text-amber-900 border border-amber-300 rounded-xl flex items-center space-x-1.5 text-xs font-black shadow-2xs">
+              <Baby size={14} className="text-amber-700" />
+              <span>Menor de Edad ({age} años)</span>
             </div>
           ) : (
             <div className="px-3 py-1.5 bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold">
@@ -206,18 +254,39 @@ export const GeneralesModule: React.FC<GeneralesModuleProps> = ({
 
       {/* 2. SECTION 1: PERSONAL & DEMOGRAPHIC INFORMATION */}
       <div className="bg-white rounded-3xl shadow-xs border border-slate-200 p-6 space-y-4">
-        <div className="flex items-center space-x-2.5 pb-3 border-b border-slate-100">
-          <div className="w-8 h-8 rounded-xl bg-cyan-100 text-cyan-800 flex items-center justify-center font-bold">
-            <User size={16} />
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div className="flex items-center space-x-2.5">
+            <div className="w-8 h-8 rounded-xl bg-cyan-100 text-cyan-800 flex items-center justify-center font-bold">
+              <User size={16} />
+            </div>
+            <div>
+              <h3 className="text-sm font-black text-slate-900 uppercase tracking-wide">
+                Información Personal & Demográfica
+              </h3>
+              <p className="text-[11px] text-slate-500">
+                Filiación básica del paciente, fecha de nacimiento y edad biológica
+              </p>
+            </div>
           </div>
-          <div>
-            <h3 className="text-sm font-black text-slate-900 uppercase tracking-wide">
-              Información Personal & Demográfica
-            </h3>
-            <p className="text-[11px] text-slate-500">
-              Filiación básica del paciente, fecha de nacimiento y edad biológica
-            </p>
-          </div>
+
+          {isEditing && (
+            <label className="cursor-pointer inline-flex items-center space-x-2 px-3 py-1.5 bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 rounded-xl text-xs font-bold text-cyan-800 transition-colors">
+              <img
+                src={getPatientAvatarUrl(formData)}
+                alt="Preview"
+                className="w-5 h-5 rounded-full object-cover"
+              />
+              <Upload size={13} />
+              <span>{uploadingPhoto ? 'Subiendo foto...' : 'Subir Foto de Paciente'}</span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                disabled={uploadingPhoto}
+                onChange={handleUploadPatientPhoto}
+                className="hidden"
+              />
+            </label>
+          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
@@ -270,8 +339,34 @@ export const GeneralesModule: React.FC<GeneralesModuleProps> = ({
             </div>
           </div>
 
+          {/* Género / Sexo */}
+          <div className="md:col-span-3 space-y-1">
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              Género (Avatar Predeterminado)
+            </label>
+            {isEditing ? (
+              <select
+                value={formData.genero || ''}
+                onChange={(e) => setFormData({ ...formData, genero: e.target.value as Patient['genero'] })}
+                className="w-full text-xs font-bold p-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00b4d8]"
+              >
+                <option value="">Sin especificar</option>
+                <option value="Femenino">Mujer (Femenino)</option>
+                <option value="Masculino">Hombre (Masculino)</option>
+              </select>
+            ) : (
+              <div className="p-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
+                {formData.genero === 'Femenino'
+                  ? 'Mujer (Femenino)'
+                  : formData.genero === 'Masculino'
+                  ? 'Hombre (Masculino)'
+                  : 'Sin especificar'}
+              </div>
+            )}
+          </div>
+
           {/* Lugar de Nacimiento */}
-          <div className="md:col-span-4 space-y-1">
+          <div className="md:col-span-3 space-y-1">
             <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               Lugar de Nacimiento
             </label>
@@ -290,35 +385,61 @@ export const GeneralesModule: React.FC<GeneralesModuleProps> = ({
             )}
           </div>
 
-          {/* RFC / Identificación */}
-          <div className="md:col-span-4 space-y-1">
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              RFC o CURP
-            </label>
+          {/* RFC / Identificación con Casilla de Activación */}
+          <div className="md:col-span-3 space-y-1">
+            <div className="flex items-center justify-between">
+              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                RFC o CURP
+              </label>
+              {isEditing && (
+                <label className="inline-flex items-center space-x-1.5 text-[11px] font-bold text-cyan-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={isRfcEnabled}
+                    onChange={(e) => {
+                      const enabled = e.target.checked;
+                      setFormData({
+                        ...formData,
+                        rfc_activo: enabled ? 1 : 0,
+                        rfc: enabled ? formData.rfc : '',
+                      });
+                    }}
+                    className="rounded text-cyan-600 focus:ring-cyan-500"
+                  />
+                  <span>Activar RFC</span>
+                </label>
+              )}
+            </div>
             {isEditing ? (
-              <input
-                type="text"
-                placeholder="RFC del paciente o tutor"
-                value={formData.rfc || ''}
-                onChange={(e) => setFormData({ ...formData, rfc: e.target.value })}
-                className="w-full text-xs font-mono font-bold p-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00b4d8]"
-              />
+              isRfcEnabled ? (
+                <input
+                  type="text"
+                  placeholder="RFC del paciente o tutor"
+                  value={formData.rfc || ''}
+                  onChange={(e) => setFormData({ ...formData, rfc: e.target.value.toUpperCase() })}
+                  className="w-full text-xs font-mono font-bold p-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00b4d8]"
+                />
+              ) : (
+                <div className="p-2.5 bg-slate-100/70 border border-dashed border-slate-300 rounded-xl text-xs font-semibold text-slate-400">
+                  RFC desactivado (marca la casilla para capturar)
+                </div>
+              )
             ) : (
               <div className="p-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800">
-                {formData.rfc || 'Sin RFC registrado'}
+                {isRfcEnabled ? (formData.rfc || 'Sin RFC registrado') : 'No aplica / Desactivado'}
               </div>
             )}
           </div>
 
           {/* Tutor asignado */}
-          <div className="md:col-span-4 space-y-1">
+          <div className="md:col-span-3 space-y-1">
             <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
               <span>Padre o Tutor Legal</span>
               {isMinor && (
                 <button
                   type="button"
                   onClick={() => setShowParentsModal(true)}
-                  className="text-cyan-700 hover:underline text-[10px] font-bold"
+                  className="text-cyan-700 hover:underline text-[11px] font-bold"
                 >
                   Gestionar
                 </button>
@@ -334,12 +455,118 @@ export const GeneralesModule: React.FC<GeneralesModuleProps> = ({
               />
             ) : (
               <div className="p-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 flex items-center justify-between">
-                <span>{formData.padre_tutor || (isMinor ? '⚠️ Sin tutor asignado' : 'No aplica')}</span>
+                <span>{formData.padre_tutor || (isMinor ? 'Sin tutor asignado' : 'No aplica')}</span>
                 {isMinor && formData.padre_tutor && (
-                  <span className="text-[10px] bg-amber-100 text-amber-900 px-2 py-0.2 rounded-md font-black">
+                  <span className="text-[11px] bg-amber-100 text-amber-900 px-2 py-0.2 rounded-md font-bold">
                     Tutor
                   </span>
                 )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* 2B. SECTION: SOMATOMETRÍA (TALLA Y PESO) */}
+      <div className="bg-white rounded-3xl shadow-xs border border-slate-200 p-6 space-y-4">
+        <div className="flex items-center space-x-2.5 pb-3 border-b border-slate-100">
+          <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+            <Scale size={16} />
+          </div>
+          <div>
+            <h3 className="text-sm font-black text-slate-900 uppercase tracking-wide">
+              Somatometría (Talla y Peso)
+            </h3>
+            <p className="text-[11px] text-slate-500">
+              Registro antropométrico del paciente con fecha y hora de toma
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+          {/* Peso */}
+          <div className="md:col-span-4 space-y-1">
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              Peso (kg)
+            </label>
+            {isEditing ? (
+              <input
+                type="text"
+                placeholder="Ej. 68.5 kg"
+                value={formData.peso || ''}
+                onChange={(e) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    peso: e.target.value,
+                    somatometria_fecha: prev.somatometria_fecha || getCurrentLocalDateTime(),
+                  }))
+                }
+                className="w-full text-xs font-bold p-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00b4d8]"
+              />
+            ) : (
+              <div className="p-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
+                {formData.peso || 'Sin registrar'}
+              </div>
+            )}
+          </div>
+
+          {/* Talla */}
+          <div className="md:col-span-4 space-y-1">
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              Talla (m / cm)
+            </label>
+            {isEditing ? (
+              <input
+                type="text"
+                placeholder="Ej. 1.68 m"
+                value={formData.talla || ''}
+                onChange={(e) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    talla: e.target.value,
+                    somatometria_fecha: prev.somatometria_fecha || getCurrentLocalDateTime(),
+                  }))
+                }
+                className="w-full text-xs font-bold p-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00b4d8]"
+              />
+            ) : (
+              <div className="p-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
+                {formData.talla || 'Sin registrar'}
+              </div>
+            )}
+          </div>
+
+          {/* Fecha y Hora de Registro */}
+          <div className="md:col-span-4 space-y-1">
+            <div className="flex items-center justify-between">
+              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center space-x-1">
+                <Clock size={12} className="text-emerald-600" />
+                <span>Fecha y Hora de Registro</span>
+              </label>
+              {isEditing && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFormData((prev) => ({ ...prev, somatometria_fecha: getCurrentLocalDateTime() }))
+                  }
+                  className="text-[11px] font-bold text-emerald-700 hover:underline"
+                >
+                  Usar actual
+                </button>
+              )}
+            </div>
+            {isEditing ? (
+              <input
+                type="datetime-local"
+                value={formData.somatometria_fecha || ''}
+                onChange={(e) => setFormData({ ...formData, somatometria_fecha: e.target.value })}
+                className="w-full text-xs font-mono font-bold p-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00b4d8]"
+              />
+            ) : (
+              <div className="p-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800">
+                {formData.somatometria_fecha
+                  ? formData.somatometria_fecha.replace('T', ' ')
+                  : 'Sin fecha registrada'}
               </div>
             )}
           </div>
@@ -589,7 +816,7 @@ export const GeneralesModule: React.FC<GeneralesModuleProps> = ({
           </div>
         </div>
 
-        {/* Clinical Sede & Assignment Card */}
+        {/* Clinical Sede & Assigned Doctor Card */}
         <div className="bg-white rounded-3xl shadow-xs border border-slate-200 p-6 space-y-4">
           <div className="flex items-center space-x-2.5 pb-3 border-b border-slate-100">
             <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center font-bold">
@@ -597,15 +824,58 @@ export const GeneralesModule: React.FC<GeneralesModuleProps> = ({
             </div>
             <div>
               <h3 className="text-sm font-black text-slate-900 uppercase tracking-wide">
-                Adscripción a Sucursal Dental
+                Adscripción Clínica & Médico Tratante
               </h3>
               <p className="text-[11px] text-slate-500">
-                Clínica asignada para expediente, insumos y citas
+                Sucursal y especialista dental responsable del paciente
               </p>
             </div>
           </div>
 
           <div className="space-y-3">
+            {/* Médico Tratante Asignado */}
+            <div className="space-y-1">
+              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                Médico Tratante Asignado *
+              </label>
+              {isEditing ? (
+                <select
+                  value={formData.doctor_id || ''}
+                  onChange={(e) => {
+                    const docId = e.target.value ? parseInt(e.target.value) : undefined;
+                    const selDoc = doctorsList.find(d => d.id === docId);
+                    setFormData({
+                      ...formData,
+                      doctor_id: docId,
+                      doctor_nombre: selDoc ? selDoc.nombre : formData.doctor_nombre,
+                      doctor_especialidad: selDoc ? selDoc.especialidad : formData.doctor_especialidad,
+                      doctor_foto: selDoc ? selDoc.foto : formData.doctor_foto,
+                    });
+                  }}
+                  className="w-full text-xs font-bold p-2.5 border border-cyan-300 rounded-xl bg-cyan-50/40 text-cyan-950 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                >
+                  <option value="">-- Seleccionar Médico --</option>
+                  {doctorsList.filter(d => d.activo === 1).map((doc) => (
+                    <option key={doc.id} value={doc.id}>
+                      {doc.nombre} ({doc.especialidad.split('&')[0].trim()})
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <div className="p-3 bg-cyan-50/50 border border-cyan-200 rounded-xl flex items-center space-x-3">
+                  <Stethoscope size={18} className="text-cyan-700 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-xs font-black text-cyan-950 truncate">
+                      {formData.doctor_nombre || doctorsList.find(d => d.id === formData.doctor_id)?.nombre || 'Sin médico asignado'}
+                    </div>
+                    <div className="text-[11px] text-cyan-800 font-semibold truncate">
+                      {formData.doctor_especialidad || doctorsList.find(d => d.id === formData.doctor_id)?.especialidad || 'Especialista asignado'}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div className="space-y-1">
               <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Sucursal Principal *
@@ -628,7 +898,7 @@ export const GeneralesModule: React.FC<GeneralesModuleProps> = ({
                 >
                   {locations.map((loc) => (
                     <option key={loc.id} value={loc.id}>
-                      📍 {loc.nombre} ({loc.codigo})
+                      {loc.nombre} ({loc.codigo})
                     </option>
                   ))}
                 </select>
@@ -642,7 +912,7 @@ export const GeneralesModule: React.FC<GeneralesModuleProps> = ({
                     <div className="text-xs font-black text-purple-950">
                       {formData.location_nombre || 'KoneneKoh Sede Central'}
                     </div>
-                    <div className="text-[10px] text-purple-700 font-semibold">
+                    <div className="text-[11px] text-purple-700 font-semibold">
                       Código: {formData.location_codigo || 'MATRIZ'}
                     </div>
                   </div>

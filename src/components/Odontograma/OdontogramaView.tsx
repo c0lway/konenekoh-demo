@@ -27,7 +27,7 @@ export const OdontogramaView: React.FC<OdontogramaViewProps> = ({
   const [selectedSurface, setSelectedSurface] = useState<ToothSurfaceKey | null>(null);
 
   // Form state for selected tooth/surface treatment
-  const [condition, setCondition] = useState<'caries' | 'obturado' | 'sellador' | 'fractura' | 'sano'>('caries');
+  const [condition, setCondition] = useState<'caries' | 'obturado' | 'sellador' | 'fractura' | 'incluido' | 'impactado' | 'sano'>('caries');
   const [wholeState, setWholeState] = useState<'sano' | 'ausente' | 'endodoncia' | 'corona' | 'implante' | 'protesis'>('sano');
   const [selectedTratamientoId, setSelectedTratamientoId] = useState<number | ''>('');
   const [customDescription, setCustomDescription] = useState<string>('');
@@ -387,6 +387,14 @@ export const OdontogramaView: React.FC<OdontogramaViewProps> = ({
           <span>Sellador</span>
         </div>
         <div className="flex items-center space-x-1.5">
+          <span className="w-3.5 h-3.5 rounded bg-amber-500 inline-block shadow-sm"></span>
+          <span>Incluido</span>
+        </div>
+        <div className="flex items-center space-x-1.5">
+          <span className="w-3.5 h-3.5 rounded bg-violet-600 inline-block shadow-sm"></span>
+          <span>Impactado</span>
+        </div>
+        <div className="flex items-center space-x-1.5">
           <span className="w-3.5 h-3.5 rounded bg-purple-500 inline-block shadow-sm"></span>
           <span>Corona</span>
         </div>
@@ -439,6 +447,8 @@ export const OdontogramaView: React.FC<OdontogramaViewProps> = ({
                       { id: 'obturado', label: 'Obturado (Azul)', color: 'bg-blue-50 text-blue-700 border-blue-300' },
                       { id: 'sellador', label: 'Sellador (Cyan)', color: 'bg-cyan-50 text-cyan-700 border-cyan-300' },
                       { id: 'fractura', label: 'Fractura (Naranja)', color: 'bg-orange-50 text-orange-700 border-orange-300' },
+                      { id: 'incluido', label: 'Incluido (Ámbar)', color: 'bg-amber-50 text-amber-700 border-amber-300' },
+                      { id: 'impactado', label: 'Impactado (Morado)', color: 'bg-violet-50 text-violet-700 border-violet-300' },
                       { id: 'sano', label: 'Sano / Limpiar', color: 'bg-slate-50 text-slate-700 border-slate-200' },
                     ].map((cond) => (
                       <button

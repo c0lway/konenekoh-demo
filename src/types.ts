@@ -6,6 +6,7 @@ export interface Location {
   telefono?: string;
   color: string;
   activo: number;
+  horarios?: string;
   total_pacientes?: number;
   citas_hoy?: number;
 }
@@ -46,7 +47,7 @@ export interface DashboardData {
 
 export interface Patient {
   id: number;
-  expediente: string;
+  expediente?: string;
   nombre: string;
   foto?: string;
   fecha_nacimiento?: string;
@@ -62,12 +63,21 @@ export interface Patient {
   celular?: string;
   email?: string;
   rfc?: string;
+  rfc_activo?: number;
+  genero?: 'Femenino' | 'Masculino' | '';
+  peso?: string;
+  talla?: string;
+  somatometria_fecha?: string;
   activo: number;
   padre_tutor?: string;
   location_id?: number;
   location_nombre?: string;
   location_codigo?: string;
   location_color?: string;
+  doctor_id?: number;
+  doctor_nombre?: string;
+  doctor_especialidad?: string;
+  doctor_foto?: string;
   created_at?: string;
 }
 
@@ -86,7 +96,7 @@ export interface Antecedentes {
 export type ToothSurfaceKey = 'v' | 'l' | 'm' | 'd' | 'o';
 
 export interface SurfaceData {
-  condition?: 'sano' | 'caries' | 'obturado' | 'sellador' | 'fractura';
+  condition?: 'sano' | 'caries' | 'obturado' | 'sellador' | 'fractura' | 'incluido' | 'impactado';
   treatment?: string;
   price?: number;
   color?: string;
@@ -254,6 +264,62 @@ export interface Consulta {
   paciente_telefono?: string;
 }
 
+export interface Doctor {
+  id: number;
+  nombre: string;
+  especialidad: string;
+  cedula?: string;
+  registro_ssa?: string;
+  telefono?: string;
+  whatsapp?: string;
+  email?: string;
+  sillon: string;
+  location_id?: number;
+  tarifa?: string;
+  horario?: string;
+  foto?: string;
+  membrete_titulo?: string;
+  membrete_eslogan?: string;
+  membrete_color?: string;
+  membrete_logo?: string;
+  membrete_direccion?: string;
+  membrete_nota_pie?: string;
+  activo: number;
+  created_at?: string;
+  location_nombre?: string;
+  location_codigo?: string;
+  location_color?: string;
+  location_direccion?: string;
+  location_telefono?: string;
+  total_citas?: number;
+  total_pacientes?: number;
+  username?: string;
+  user_id?: number;
+}
+
+export interface DisponibilidadResult {
+  disponible: boolean;
+  motivo?: 'SILLON_OCUPADO' | 'DOCTOR_OCUPADO';
+  mensaje?: string;
+  conflicto?: Consulta;
+}
+
+export type UserRole = 'admin' | 'recepcion' | 'medico';
+
+export interface UserAccount {
+  id: number;
+  username: string;
+  nombre: string;
+  email?: string;
+  rol: UserRole;
+  doctor_id?: number | null;
+  location_id?: number;
+  doctor_nombre?: string;
+  location_nombre?: string;
+  activo: number;
+  avatar?: string;
+}
+
 export interface ClinicaConfig {
   id?: number;
   nombre_comercial: string;
@@ -272,6 +338,10 @@ export interface ClinicaConfig {
   nota_pie_receta?: string;
   color_primario?: string;
   color_secundario?: string;
+  google_calendar_sync_enabled?: number | boolean;
+  google_calendar_default_reminder?: number;
+  google_calendar_default_duration?: number;
+  calendar_feed_token?: string;
   updated_at?: string;
 }
 
@@ -297,6 +367,10 @@ export interface RecetaMedica {
   medicamentos: MedicamentoItem[];
   indicaciones_generales?: string;
   location_id?: number;
+  estatus?: 'ACTIVA' | 'ANULADA';
+  motivo_anulacion?: string;
+  anulada_por?: string;
+  anulada_en?: string;
   created_at?: string;
   paciente_nombre?: string;
   paciente_expediente?: string;
@@ -306,6 +380,93 @@ export interface RecetaMedica {
   sucursal_direccion?: string;
   sucursal_telefono?: string;
   sucursal_color?: string;
+}
+
+export interface NotaAdjunto {
+  url: string;
+  original_name: string;
+  mime_type: string;
+  sha256?: string;
+}
+
+export interface NotaEvolucion {
+  id: number;
+  patient_id: number;
+  doctor_id?: number | null;
+  doctor_nombre: string;
+  doctor_cedula?: string;
+  location_id?: number;
+  sucursal_nombre?: string;
+  fecha: string;
+  motivo_atencion?: string;
+  exploracion_clinica?: string;
+  diagnostico?: string;
+  nota: string;
+  plan_tratamiento?: string;
+  signos_vitales?: string;
+  presupuesto_id?: number | null;
+  adjuntos?: NotaAdjunto[];
+  estatus: 'ACTIVA' | 'ANULADA';
+  sellada: number;
+  sellada_en?: string | null;
+  bloqueada_edicion?: boolean;
+  horas_restantes_edicion?: number;
+  hash_integridad?: string;
+  motivo_anulacion?: string | null;
+  anulada_por?: string | null;
+  anulada_en?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface AuditLogEntry {
+  id: number;
+  user_id?: number | null;
+  username?: string;
+  rol?: string;
+  accion: string;
+  recurso: string;
+  recurso_id?: string | null;
+  patient_id?: number | null;
+  ip_address?: string;
+  user_agent?: string;
+  detalles?: string | null;
+  prev_hash?: string;
+  entry_hash?: string;
+  created_at: string;
+}
+
+export interface AuditIntegrityStatus {
+  valid: boolean;
+  totalEntries: number;
+  brokenAtId: number | null;
+  reason?: string;
+  lastHash?: string;
+}
+
+export interface BackupEntry {
+  filename: string;
+  reason: string;
+  created_at: string;
+  size_bytes: number;
+  sha256?: string | null;
+}
+
+export interface SchemaMigrationEntry {
+  version: number;
+  name: string;
+  applied_at: string;
+}
+
+export interface ClinicalUploadResponse {
+  id?: number;
+  stored_name: string;
+  original_name: string;
+  mime_type: string;
+  size_bytes: number;
+  sha256: string;
+  categoria: string;
+  url: string;
 }
 
 export interface LicenciaStatus {
@@ -321,6 +482,8 @@ export interface LicenciaStatus {
   fecha_expiracion?: string;
   codigo: string;
   sucursales_max?: number;
+  max_medicos?: number;
+  addon_multi_medicos?: boolean;
   auto_renovacion?: number;
   pasarela?: string;
   subscription_id?: string;
@@ -334,7 +497,13 @@ export interface SoftwareUpdateInfo {
   currentVersion: string;
   latestVersion: string;
   updateAvailable: boolean;
+  channel?: 'estable' | 'pruebas';
+  feedUrl?: string | null;
+  pruebasConfigured?: boolean;
+  remoteReachable?: boolean;
+  remoteError?: string | null;
   releaseDate: string;
+  sizeBytes?: number | null;
   eligible: boolean;
   licenseStatus: {
     valid: boolean;

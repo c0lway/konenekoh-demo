@@ -2,10 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { Presupuesto, PresupuestoItem, OdontogramState, Tratamiento, Patient, ClinicaConfig } from '../../types';
 import { OdontogramaView } from '../Odontograma/OdontogramaView';
 import { api } from '../../services/api';
+import { toast } from '../UI/FeedbackProvider';
 import { PresupuestoPrintModal } from './PresupuestoPrintModal';
 import { 
   ArrowLeft, Save, Printer, Plus, Trash2, CheckCircle, Clock, 
-  AlertCircle, DollarSign, FileText, Check, ShieldCheck 
+  AlertCircle, DollarSign, FileText, Check, ShieldCheck, MessageSquare, Lock 
 } from 'lucide-react';
 
 interface PresupuestoDetailProps {
@@ -13,6 +14,7 @@ interface PresupuestoDetailProps {
   patient: Patient;
   tratamientos: Tratamiento[];
   clinicaConfig?: ClinicaConfig;
+  isAssistant?: boolean;
   onBack: () => void;
   onUpdate: () => void;
 }
@@ -22,6 +24,7 @@ export const PresupuestoDetail: React.FC<PresupuestoDetailProps> = ({
   patient,
   tratamientos,
   clinicaConfig,
+  isAssistant = false,
   onBack,
   onUpdate,
 }) => {
@@ -34,7 +37,7 @@ export const PresupuestoDetail: React.FC<PresupuestoDetailProps> = ({
     nombre_comercial: 'KoneneKoh Smile Maker',
     eslogan: 'Odontopediatría & Ortodoncia Especializada',
     direccion: 'Av. Candiles 512, Col. Candiles, Corregidora, Qro.',
-    telefono: '442 237 1299',
+    telefono: '55 6969 3576',
     responsable_sanitario: 'Dra. Rebeca Aguilar Ramos',
     cedula_profesional: 'Céd. Prof. 8472910 UNAM',
   });
@@ -157,7 +160,7 @@ export const PresupuestoDetail: React.FC<PresupuestoDetailProps> = ({
       onUpdate();
     } catch (err) {
       console.error('Error al guardar presupuesto:', err);
-      alert('Error al guardar presupuesto');
+      toast.error('Error al guardar presupuesto');
     } finally {
       setSaving(false);
     }
@@ -165,6 +168,24 @@ export const PresupuestoDetail: React.FC<PresupuestoDetailProps> = ({
 
   const handlePrint = () => {
     setShowPrintModal(true);
+  };
+
+  const handleSendWhatsApp = () => {
+    const phoneNum = (patient.celular || patient.telefono || '').replace(/\D/g, '');
+    if (!phoneNum) {
+      toast.warning('El paciente no tiene número de celular o teléfono registrado.');
+      return;
+    }
+    const formattedPhone = phoneNum.length === 10 ? `52${phoneNum}` : phoneNum;
+    const totalVal = calculateTotal();
+    const textLines = [
+      `*${config.nombre_comercial}*`,
+      `Presupuesto Odontológico: *${presupuesto?.folio || ''}*`,
+      `Paciente: ${patient.nombre} (Exp. ${patient.expediente})`,
+      `Total Presupuestado: *$${totalVal.toFixed(2)} MXN*`,
+      `Para consultar el desglose completo o agendar su cita, llámenos al ${config.telefono}.`
+    ];
+    window.open(`https://wa.me/${formattedPhone}?text=${encodeURIComponent(textLines.join('\n'))}`, '_blank');
   };
 
   if (loading) {
@@ -211,34 +232,62 @@ export const PresupuestoDetail: React.FC<PresupuestoDetailProps> = ({
 
           <button
             type="button"
+            onClick={handleSendWhatsApp}
+            className="px-3 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg flex items-center space-x-1.5 shadow-sm transition-all"
+            title="Enviar presupuesto por WhatsApp al paciente"
+          >
+            <MessageSquare size={15} />
+            <span className="hidden sm:inline">Enviar WhatsApp</span>
+          </button>
+
+          <button
+            type="button"
             onClick={handlePrint}
-            className="px-3 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center space-x-1.5"
+            className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center space-x-1.5"
           >
             <Printer size={16} />
             <span>Imprimir / PDF</span>
           </button>
 
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saving}
-            className="px-4 py-2 text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-700 rounded-lg flex items-center space-x-1.5 shadow-sm transition-all"
-          >
-            <Save size={16} />
-            <span>{saving ? 'Guardando...' : 'Guardar Cambios'}</span>
-          </button>
+          {!isAssistant && (
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              className="px-4 py-2 text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-700 rounded-lg flex items-center space-x-1.5 shadow-sm transition-all"
+            >
+              <Save size={16} />
+              <span>{saving ? 'Guardando...' : 'Guardar Cambios'}</span>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Main Interactive Odontogram */}
-      <OdontogramaView
-        odontogramData={odontogramaData}
-        onChangeOdontogram={setOdontogramaData}
-        onAddPresupuestoItem={handleAddItemFromOdontogram}
-        tratamientos={tratamientos}
-        tipoDenticion={tipoDenticion}
-        onChangeDenticion={setTipoDenticion}
-      />
+      {/* Main Interactive Odontogram (Hidden for Assistant / Reception role) */}
+      {!isAssistant ? (
+        <OdontogramaView
+          odontogramData={odontogramaData}
+          onChangeOdontogram={setOdontogramaData}
+          onAddPresupuestoItem={handleAddItemFromOdontogram}
+          tratamientos={tratamientos}
+          tipoDenticion={tipoDenticion}
+          onChangeDenticion={setTipoDenticion}
+        />
+      ) : (
+        <div className="bg-white rounded-2xl p-5 border border-purple-200 shadow-sm flex items-center space-x-4">
+          <div className="p-3 bg-purple-50 text-purple-700 rounded-xl shrink-0">
+            <Lock size={24} />
+          </div>
+          <div>
+            <h4 className="text-sm font-bold text-slate-800">
+              Modo Recepción / Asistente Dental
+            </h4>
+            <p className="text-xs text-slate-500">
+              La edición y exploración del odontograma anatómico está reservada al Médico Odontólogo tratante. Como Asistente cuentas con autorización para imprimir, descargar en PDF y enviar el presupuesto formal al paciente.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Items & Budget Details Table */}
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
@@ -249,7 +298,7 @@ export const PresupuestoDetail: React.FC<PresupuestoDetailProps> = ({
               <span>Detalle del Presupuesto & Plan de Tratamiento</span>
             </h3>
             <p className="text-xs text-slate-500">
-              Tratamientos generados desde el odontograma y procedimientos generales
+              Tratamientos planificados y costos desglosados para el paciente
             </p>
           </div>
 
@@ -257,31 +306,39 @@ export const PresupuestoDetail: React.FC<PresupuestoDetailProps> = ({
             {/* Status selector */}
             <div className="flex items-center space-x-2">
               <span className="text-xs font-semibold text-slate-600">Estado:</span>
-              <select
-                value={estado}
-                onChange={(e) => setEstado(e.target.value as any)}
-                className="text-xs font-bold border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
-              >
-                <option value="Presupuestado">Presupuestado</option>
-                <option value="Aprobado">Aprobado</option>
-                <option value="En proceso">En proceso</option>
-                <option value="Completado">Completado</option>
-              </select>
+              {!isAssistant ? (
+                <select
+                  value={estado}
+                  onChange={(e) => setEstado(e.target.value as any)}
+                  className="text-xs font-bold border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                >
+                  <option value="Presupuestado">Presupuestado</option>
+                  <option value="Aprobado">Aprobado</option>
+                  <option value="En proceso">En proceso</option>
+                  <option value="Completado">Completado</option>
+                </select>
+              ) : (
+                <span className="px-2.5 py-1 bg-cyan-100 text-cyan-800 font-black text-xs rounded-lg">
+                  {estado}
+                </span>
+              )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setShowAddManual(!showAddManual)}
-              className="px-3 py-1.5 text-xs font-bold text-cyan-700 bg-cyan-50 hover:bg-cyan-100 rounded-lg flex items-center space-x-1 border border-cyan-200"
-            >
-              <Plus size={14} />
-              <span>Añadir Concepto General</span>
-            </button>
+            {!isAssistant && (
+              <button
+                type="button"
+                onClick={() => setShowAddManual(!showAddManual)}
+                className="px-3 py-1.5 text-xs font-bold text-cyan-700 bg-cyan-50 hover:bg-cyan-100 rounded-lg flex items-center space-x-1 border border-cyan-200"
+              >
+                <Plus size={14} />
+                <span>Añadir Concepto General</span>
+              </button>
+            )}
           </div>
         </div>
 
         {/* Manual item addition banner */}
-        {showAddManual && (
+        {!isAssistant && showAddManual && (
           <div className="bg-cyan-50/60 p-4 rounded-xl border border-cyan-200 flex flex-wrap items-center gap-3">
             <div className="flex-1 min-w-[200px]">
               <label className="block text-[11px] font-bold text-slate-700 mb-1">Descripción</label>
@@ -338,16 +395,14 @@ export const PresupuestoDetail: React.FC<PresupuestoDetailProps> = ({
                 <th className="py-2.5 px-3 text-right">Cant.</th>
                 <th className="py-2.5 px-3 text-right">Total</th>
                 <th className="py-2.5 px-3 text-center">Seguimiento / Estatus</th>
-                <th className="py-2.5 px-3 text-center">Acciones</th>
+                {!isAssistant && <th className="py-2.5 px-3 text-center">Acciones</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-medium">
               {items.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-8 text-center text-slate-400">
+                  <td colSpan={isAssistant ? 8 : 9} className="py-8 text-center text-slate-400">
                     No hay tratamientos añadidos en este presupuesto.
-                    <br />
-                    Haz clic en cualquier diente del odontograma superior para seleccionarlo y agregarlo.
                   </td>
                 </tr>
               ) : (
@@ -377,34 +432,48 @@ export const PresupuestoDetail: React.FC<PresupuestoDetailProps> = ({
                       ${it.total.toFixed(2)}
                     </td>
                     <td className="py-3 px-3 text-center">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleItemStatus(it, idx)}
-                        className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold transition-all shadow-sm ${
+                      {!isAssistant ? (
+                        <button
+                          type="button"
+                          onClick={() => handleToggleItemStatus(it, idx)}
+                          className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold transition-all shadow-sm ${
+                            it.estado === 'Realizado'
+                              ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                              : it.estado === 'En proceso'
+                              ? 'bg-blue-100 text-blue-800 hover:bg-blue-200'
+                              : 'bg-amber-100 text-amber-800 hover:bg-amber-200'
+                          }`}
+                          title="Haz clic para alternar estatus (Pendiente -> En proceso -> Realizado)"
+                        >
+                          {it.estado === 'Realizado' && <CheckCircle size={12} className="mr-1 text-emerald-600" />}
+                          {it.estado === 'En proceso' && <Clock size={12} className="mr-1 text-blue-600" />}
+                          {it.estado === 'Pendiente' && <AlertCircle size={12} className="mr-1 text-amber-600" />}
+                          <span>{it.estado}</span>
+                        </button>
+                      ) : (
+                        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold ${
                           it.estado === 'Realizado'
-                            ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                            ? 'bg-emerald-100 text-emerald-800'
                             : it.estado === 'En proceso'
-                            ? 'bg-blue-100 text-blue-800 hover:bg-blue-200'
-                            : 'bg-amber-100 text-amber-800 hover:bg-amber-200'
-                        }`}
-                        title="Haz clic para alternar estatus (Pendiente -> En proceso -> Realizado)"
-                      >
-                        {it.estado === 'Realizado' && <CheckCircle size={12} className="mr-1 text-emerald-600" />}
-                        {it.estado === 'En proceso' && <Clock size={12} className="mr-1 text-blue-600" />}
-                        {it.estado === 'Pendiente' && <AlertCircle size={12} className="mr-1 text-amber-600" />}
-                        <span>{it.estado}</span>
-                      </button>
+                            ? 'bg-blue-100 text-blue-800'
+                            : 'bg-amber-100 text-amber-800'
+                        }`}>
+                          {it.estado}
+                        </span>
+                      )}
                     </td>
-                    <td className="py-3 px-3 text-center">
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveItem(idx)}
-                        className="text-red-400 hover:text-red-600 p-1 rounded hover:bg-red-50"
-                        title="Eliminar concepto"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </td>
+                    {!isAssistant && (
+                      <td className="py-3 px-3 text-center">
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveItem(idx)}
+                          className="text-red-400 hover:text-red-600 p-1 rounded hover:bg-red-50"
+                          title="Eliminar concepto"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}
@@ -416,13 +485,19 @@ export const PresupuestoDetail: React.FC<PresupuestoDetailProps> = ({
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center pt-4 border-t border-slate-100 gap-4">
           <div className="flex-1">
             <label className="block text-xs font-bold text-slate-700 mb-1">Notas / Observaciones Clínicas</label>
-            <textarea
-              rows={2}
-              value={observaciones}
-              onChange={(e) => setObservaciones(e.target.value)}
-              placeholder="Instrucciones al paciente, plan de citas, garantías..."
-              className="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500"
-            />
+            {!isAssistant ? (
+              <textarea
+                rows={2}
+                value={observaciones}
+                onChange={(e) => setObservaciones(e.target.value)}
+                placeholder="Instrucciones al paciente, plan de citas, garantías..."
+                className="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              />
+            ) : (
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700">
+                {observaciones || 'Sin observaciones registradas.'}
+              </div>
+            )}
           </div>
 
           <div className="w-full md:w-72 bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">

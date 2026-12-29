@@ -1,0 +1,16 @@
+CARPETA DE INSTALADORES OFFLINE (WINDOWS 10 / 11)
+===================================================
+
+Si la computadora de la clínica no tiene acceso a internet (o falla la descarga automática),
+coloca aquí los instaladores oficiales antes de ejecutar "Instalar-KoneneKoh.bat":
+
+1. Tailscale para Windows (64 bits):
+   - Descarga: https://pkgs.tailscale.com/stable/tailscale-setup-latest.exe
+   - Guárdalo aquí con un nombre que empiece por "tailscale" (ej. tailscale-setup-latest.exe)
+
+2. Node.js v22 LTS para Windows (64 bits):
+   - Descarga: https://nodejs.org/dist/v22.14.0/node-v22.14.0-x64.msi
+   - Guárdalo aquí con un nombre que empiece por "node" (ej. node-v22-x64.msi)
+
+El instalador "Instalar-KoneneKoh.bat" detectará automáticamente cualquier archivo
+que coloques en esta carpeta y lo instalará sin necesidad de internet.

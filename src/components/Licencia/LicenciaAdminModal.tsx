@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { LicenciaStatus, SoftwareUpdateInfo } from '../../types';
 import { api } from '../../services/api';
+import { toast } from '../UI/FeedbackProvider';
 import {
   X, Award, CreditCard, Key, Download, Check, AlertTriangle,
-  RefreshCw, ShieldCheck, Sparkles, Calendar, Building2,
+  RefreshCw, ShieldCheck, Sparkles, Calendar, Building2, Landmark,
   Clock, ArrowRight, Zap, Copy, ExternalLink, HelpCircle, FileText
 } from 'lucide-react';
 
@@ -14,6 +15,22 @@ interface LicenciaAdminModalProps {
   onLicenseUpdated: () => void;
 }
 
+type RenewalPlanId = 'MENSUAL' | 'SEMESTRAL' | 'ANUAL' | 'PRUEBA_REAL';
+
+const RENEWAL_PLAN_META: Record<RenewalPlanId, { label: string; price: number; durationLabel: string }> = {
+  MENSUAL: { label: 'Plan Mensual', price: 1500, durationLabel: '1 mes · $1,500 MXN/mes' },
+  SEMESTRAL: { label: 'Plan 6 Meses', price: 7650, durationLabel: '6 meses · 15% dto. ($1,275/mes)' },
+  ANUAL: { label: 'Plan Anual', price: 13500, durationLabel: '12 meses · 25% dto. ($1,125/mes)' },
+  PRUEBA_REAL: { label: 'Prueba de Cobro Real', price: 10, durationLabel: 'Prueba real de 7 días' },
+};
+
+const BBVA_SPEI_ACCOUNT = {
+  banco: 'BBVA',
+  titular: 'Rubén Efrén Aguilar Torres',
+  clabeDisplay: '012 180 01574026055 3',
+  clabeRaw: '012180015740260553',
+};
+
 export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
   isOpen,
   onClose,
@@ -23,13 +40,11 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
   const [activeTab, setActiveTab] = useState<'estado' | 'planes' | 'voucher' | 'exportar' | 'generador' | 'simulador'>('estado');
   
   // Checkout state
-  const [selectedPlan, setSelectedPlan] = useState<'MENSUAL' | 'ANUAL' | 'PRUEBA_REAL'>('ANUAL');
-  const [paymentGateway, setPaymentGateway] = useState<'Stripe' | 'Mercado Pago'>('Stripe');
-  const [customerEmail, setCustomerEmail] = useState<string>(licenciaStatus.email || 'doctor@konenekoh.com');
+  const [selectedPlan, setSelectedPlan] = useState<RenewalPlanId>('ANUAL');
+  const [paymentGateway, setPaymentGateway] = useState<'Mercado Pago' | 'Stripe' | 'Transferencia SPEI'>('Mercado Pago');
+  const [customerEmail, setCustomerEmail] = useState<string>(licenciaStatus.email || 'coldway@hotmail.com');
   const [customerTitular, setCustomerTitular] = useState<string>(licenciaStatus.titular || 'KoneneKoh Smile Maker');
-  const [cardNumber, setCardNumber] = useState<string>('•••• •••• •••• 4242');
-  const [cardExp, setCardExp] = useState<string>('12/28');
-  const [cardCvc, setCardCvc] = useState<string>('•••');
+  const [speiReference, setSpeiReference] = useState<string>('');
   const [processingPayment, setProcessingPayment] = useState<boolean>(false);
   const [paymentSuccess, setPaymentSuccess] = useState<string | null>(null);
 
@@ -42,7 +57,7 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
   // Generator state (For Software Owner / Seller)
   const [genTitular, setGenTitular] = useState<string>('Clínica Dental Ejemplo');
   const [genEmail, setGenEmail] = useState<string>('contacto@ejemplo.com');
-  const [genTipo, setGenTipo] = useState<'MENSUAL' | 'ANUAL' | 'DEMO' | 'VITALICIA'>('ANUAL');
+  const [genTipo, setGenTipo] = useState<'MENSUAL' | 'SEMESTRAL' | 'ANUAL' | 'DEMO' | 'VITALICIA'>('ANUAL');
   const [genDias, setGenDias] = useState<number>(365);
   const [genSucursales, setGenSucursales] = useState<number>(5);
   const [generatedKey, setGeneratedKey] = useState<string | null>(null);
@@ -51,6 +66,9 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
   // Updates state
   const [updatesInfo, setUpdatesInfo] = useState<SoftwareUpdateInfo | null>(null);
   const [loadingUpdates, setLoadingUpdates] = useState<boolean>(false);
+  const [updateChannel, setUpdateChannel] = useState<'estable' | 'pruebas'>('estable');
+  const [applyingRemoteUpdate, setApplyingRemoteUpdate] = useState<boolean>(false);
+  const [remoteUpdateMsg, setRemoteUpdateMsg] = useState<string | null>(null);
 
   // Export state
   const [exporting, setExporting] = useState<boolean>(false);
@@ -61,11 +79,14 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
     }
   }, [isOpen]);
 
-  const loadUpdatesInfo = async () => {
+  const loadUpdatesInfo = async (channelOverride?: 'estable' | 'pruebas') => {
     try {
       setLoadingUpdates(true);
-      const data = await api.checkUpdates();
+      const data = await api.checkUpdates(channelOverride);
       setUpdatesInfo(data);
+      if (data.channel === 'pruebas' || data.channel === 'estable') {
+        setUpdateChannel(data.channel);
+      }
     } catch (err) {
       console.error('Error cargando actualizaciones:', err);
     } finally {
@@ -73,10 +94,41 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
     }
   };
 
+  const handleApplyRemoteUpdate = async () => {
+    if (!updatesInfo) return;
+    try {
+      setApplyingRemoteUpdate(true);
+      setRemoteUpdateMsg(null);
+      const res = await api.applyRemoteUpdate(updateChannel);
+      setRemoteUpdateMsg(res.message);
+      onLicenseUpdated();
+      if (res.willRestart) {
+        setTimeout(() => window.location.reload(), 3500);
+      } else {
+        await loadUpdatesInfo(updateChannel);
+      }
+    } catch (err: any) {
+      toast.error(err.message || 'No se pudo descargar ni aplicar la actualización.');
+    } finally {
+      setApplyingRemoteUpdate(false);
+    }
+  };
+
   if (!isOpen) return null;
 
   const handleProcessPayment = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (paymentGateway === 'Transferencia SPEI') {
+      const planInfo = RENEWAL_PLAN_META[selectedPlan];
+      const refText = speiReference.trim()
+        ? ` con referencia "${speiReference.trim()}"`
+        : '';
+      const msg = `Datos BBVA listos para transferir $${planInfo.price.toLocaleString('es-MX')} MXN (${planInfo.label})${refText}. Envía tu comprobante para recibir tu clave e ingrésala en "Activar con Clave".`;
+      setPaymentSuccess(msg);
+      toast.success('Solicitud de transferencia registrada. En cuanto envíes tu comprobante te entregamos tu clave.');
+      return;
+    }
+
     try {
       setProcessingPayment(true);
       setPaymentSuccess(null);
@@ -89,6 +141,12 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
         autoRenovar: true,
       });
 
+      if (res.mode === 'live' && res.checkoutUrl) {
+        setPaymentSuccess(res.message);
+        window.open(res.checkoutUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+
       setPaymentSuccess(res.message);
       onLicenseUpdated();
       await loadUpdatesInfo();
@@ -96,7 +154,7 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
         setActiveTab('estado');
       }, 2500);
     } catch (err: any) {
-      alert(err.message || 'Error al procesar el pago.');
+      toast.error(err.message || 'Error al procesar el pago.');
     } finally {
       setProcessingPayment(false);
     }
@@ -138,7 +196,7 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
       setGeneratedKey(res.token);
       setCopiedKey(false);
     } catch (err: any) {
-      alert(err.message || 'Error al generar clave.');
+      toast.error(err.message || 'Error al generar clave.');
     }
   };
 
@@ -164,7 +222,7 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
       setExporting(true);
       await api.exportFullData();
     } catch (err) {
-      alert('Error al descargar respaldo de datos.');
+      toast.error('Error al descargar respaldo de datos.');
     } finally {
       setExporting(false);
     }
@@ -192,7 +250,7 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
                 </span>
               </div>
               <p className="text-xs text-cyan-100 font-medium">
-                Pasarela de pago para renovación, actualizaciones oficiales y control de copias de seguridad
+                Opciones de pago para renovación, actualizaciones oficiales y control de copias de seguridad
               </p>
             </div>
           </div>
@@ -230,7 +288,7 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
             }`}
           >
             <CreditCard size={15} />
-            <span>Renovar & Pasarela de Pagos</span>
+            <span>Renovación y Método de Pago</span>
           </button>
 
           <button
@@ -349,6 +407,12 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
                   <span className="font-bold text-slate-700">{licenciaStatus.sucursales_max || 5} Sedes</span>
                 </div>
                 <div>
+                  <span className="text-slate-400 font-bold block text-[10px] uppercase">Médicos / Especialistas</span>
+                  <span className="font-bold text-slate-700">
+                    {licenciaStatus.max_medicos || (licenciaStatus.addon_multi_medicos ? 10 : 1)} Médicos {licenciaStatus.addon_multi_medicos ? '👑 (Multi-Médicos)' : '(Base)'}
+                  </span>
+                </div>
+                <div>
                   <span className="text-slate-400 font-bold block text-[10px] uppercase">Versión del Sistema</span>
                   <span className="font-mono font-bold text-cyan-800">v{licenciaStatus.version_instalada || '2.5.0'} Pro</span>
                 </div>
@@ -356,25 +420,65 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
 
               {/* Software Updates Card */}
               <div className="bg-gradient-to-br from-cyan-50 to-slate-50 p-5 rounded-2xl border border-cyan-200 space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center space-x-2">
                     <Sparkles className="text-amber-500" size={18} />
                     <h4 className="text-sm font-black text-slate-800">Actualizaciones de Software & Soporte</h4>
                   </div>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                    licenciaStatus.actualizaciones_habilitadas
-                      ? 'bg-cyan-100 text-cyan-800'
-                      : 'bg-slate-200 text-slate-600'
-                  }`}>
-                    {licenciaStatus.actualizaciones_habilitadas ? 'Soporte Activo' : 'Soporte Pausado'}
-                  </span>
+                  <div className="flex items-center space-x-2">
+                    <select
+                      aria-label="Canal de actualizaciones"
+                      value={updateChannel}
+                      onChange={(e) => {
+                        const ch = e.target.value as 'estable' | 'pruebas';
+                        setUpdateChannel(ch);
+                        loadUpdatesInfo(ch);
+                      }}
+                      className="text-[11px] font-bold bg-white border border-slate-300 rounded-lg px-2 py-1 text-slate-700"
+                    >
+                      <option value="estable">Canal Estable (GitHub)</option>
+                      <option value="pruebas">Canal Pruebas (Mac / Tailscale)</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => loadUpdatesInfo(updateChannel)}
+                      disabled={loadingUpdates}
+                      className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold rounded-lg text-[11px] flex items-center space-x-1"
+                    >
+                      <RefreshCw size={11} className={loadingUpdates ? 'animate-spin' : ''} />
+                      <span>Buscar</span>
+                    </button>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      licenciaStatus.actualizaciones_habilitadas
+                        ? 'bg-cyan-100 text-cyan-800'
+                        : 'bg-slate-200 text-slate-600'
+                    }`}>
+                      {licenciaStatus.actualizaciones_habilitadas ? 'Soporte Activo' : 'Soporte Pausado'}
+                    </span>
+                  </div>
                 </div>
+
+                {remoteUpdateMsg && (
+                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 font-semibold">
+                    {remoteUpdateMsg}
+                  </div>
+                )}
 
                 {updatesInfo && (
                   <div className="space-y-2 text-xs">
-                    <p className="text-slate-600">
-                      Versión instalada: <strong>v{updatesInfo.currentVersion}</strong> • Última versión disponible: <strong>v{updatesInfo.latestVersion}</strong>
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-slate-600">
+                      <p>
+                        Versión instalada: <strong>v{updatesInfo.currentVersion}</strong> • Disponible en <strong>{updateChannel}</strong>: <strong>v{updatesInfo.latestVersion}</strong>
+                      </p>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                        updatesInfo.remoteReachable
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}>
+                        {updatesInfo.remoteReachable ? 'Repositorio conectado' : 'Repositorio sin conexión'}
+                      </span>
+                    </div>
+
                     <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-1">
                       <span className="text-[10px] font-black uppercase text-slate-400 block mb-1">
                         Novedades de la versión {updatesInfo.latestVersion}:
@@ -387,19 +491,52 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
                       ))}
                     </div>
 
-                    <div className="flex items-center justify-between pt-2">
-                      <span className="text-[11px] text-slate-500 italic">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                      <span className="text-[11px] text-slate-500 italic flex-1 min-w-[200px]">
                         {updatesInfo.message}
                       </span>
                       {licenciaStatus.actualizaciones_habilitadas ? (
-                        <button
-                          type="button"
-                          onClick={() => alert('¡Tu sistema cuenta con la última actualización instalada y sincronizada!')}
-                          className="px-3.5 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white font-bold rounded-xl text-xs flex items-center space-x-1"
-                        >
-                          <RefreshCw size={12} />
-                          <span>Instalar Actualización</span>
-                        </button>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {updatesInfo.remoteReachable && updatesInfo.updateAvailable && (
+                            <button
+                              type="button"
+                              disabled={applyingRemoteUpdate}
+                              onClick={handleApplyRemoteUpdate}
+                              className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold rounded-xl text-xs flex items-center space-x-1.5 shadow-xs"
+                            >
+                              <Download size={12} />
+                              <span>{applyingRemoteUpdate ? 'Actualizando...' : `Instalar v${updatesInfo.latestVersion}`}</span>
+                            </button>
+                          )}
+                          <label className="px-3.5 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white font-bold rounded-xl text-xs flex items-center space-x-1.5 cursor-pointer shadow-xs">
+                            <RefreshCw size={12} />
+                            <span>Cargar .kkupdate</span>
+                            <input
+                              type="file"
+                              accept=".kkupdate,.json"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                e.target.value = '';
+                                if (!file) return;
+                                try {
+                                  const text = await file.text();
+                                  const bundle = JSON.parse(text);
+                                  const res = await api.applyUpdateBundle(bundle);
+                                  setRemoteUpdateMsg(res.message);
+                                  onLicenseUpdated();
+                                  if (res.willRestart) {
+                                    setTimeout(() => window.location.reload(), 3500);
+                                  } else {
+                                    await loadUpdatesInfo(updateChannel);
+                                  }
+                                } catch (err: any) {
+                                  toast.error(err.message || 'No se pudo aplicar el paquete de actualización.');
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
                       ) : (
                         <button
                           type="button"
@@ -446,7 +583,7 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
                   Selecciona tu Plan de Renovación
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Renovación automática o manual procesada de forma segura mediante Stripe o Mercado Pago
+                  Renovación segura con Mercado Pago, tarjeta (Stripe) o transferencia electrónica (SPEI)
                 </p>
               </div>
 
@@ -472,7 +609,7 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
                       )}
                     </div>
                     <div className="flex items-baseline space-x-1 mb-2">
-                      <span className="text-2xl font-black text-slate-900">$499</span>
+                      <span className="text-2xl font-black text-slate-900">$1,500</span>
                       <span className="text-[11px] font-semibold text-slate-500">MXN / mes</span>
                     </div>
                     <p className="text-[11px] text-slate-500 mb-3">
@@ -491,11 +628,65 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
                         <Check size={13} className="text-cyan-600 flex-shrink-0" />
                         <span>Recetas odontológicas membretadas</span>
                       </li>
+                      <li className="flex items-center space-x-1.5">
+                        <Check size={13} className="text-cyan-600 flex-shrink-0" />
+                        <span>1 Médico Titular (+Adicional Multi-Médicos opcional)</span>
+                      </li>
                     </ul>
                   </div>
                 </div>
 
-                {/* Plan Anual (Best value) */}
+                {/* Plan 6 Meses (15% dto.) */}
+                <div
+                  onClick={() => setSelectedPlan('SEMESTRAL')}
+                  className={`p-4 rounded-2xl border-2 transition-all cursor-pointer relative flex flex-col justify-between ${
+                    selectedPlan === 'SEMESTRAL'
+                      ? 'border-teal-500 bg-teal-50/50 ring-2 ring-teal-500/20 shadow-md'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
+                  }`}
+                >
+                  <div className="absolute -top-3 right-3 bg-teal-600 text-white font-black text-[10px] uppercase px-2.5 py-0.5 rounded-full shadow-sm tracking-wider">
+                    Ahorra 15%
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-xs font-black uppercase text-teal-800 tracking-wider">Plan 6 Meses</span>
+                      {selectedPlan === 'SEMESTRAL' && (
+                        <span className="w-5 h-5 bg-teal-600 text-white rounded-full flex items-center justify-center text-xs">
+                          ✓
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-baseline space-x-1.5 mb-0.5">
+                      <span className="text-2xl font-black text-slate-900">$7,650</span>
+                      <span className="text-[11px] font-semibold text-slate-500">MXN / 6 meses</span>
+                    </div>
+                    <p className="text-[11px] text-slate-400 mb-2">
+                      <span className="line-through">$9,000</span>
+                      <span className="ml-1.5 font-bold text-teal-700">Equivale a $1,275/mes</span>
+                    </p>
+                    <p className="text-[11px] text-slate-500 mb-3">
+                      Ahorras $1,350 MXN frente al plan mensual. Ideal para consolidar tu clínica.
+                    </p>
+                    <ul className="space-y-1.5 text-xs text-slate-700">
+                      <li className="flex items-center space-x-1.5">
+                        <Check size={13} className="text-teal-600 flex-shrink-0" />
+                        <span>Todo lo del plan mensual</span>
+                      </li>
+                      <li className="flex items-center space-x-1.5">
+                        <Check size={13} className="text-teal-600 flex-shrink-0" />
+                        <span><strong>Módulo Multi-Médicos</strong> (Hasta 10 consultorios)</span>
+                      </li>
+                      <li className="flex items-center space-x-1.5">
+                        <Check size={13} className="text-teal-600 flex-shrink-0" />
+                        <span>Actualizaciones incluidas (6 meses)</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                {/* Plan Anual (25% dto. - Best value) */}
                 <div
                   onClick={() => setSelectedPlan('ANUAL')}
                   className={`p-4 rounded-2xl border-2 transition-all cursor-pointer relative flex flex-col justify-between ${
@@ -504,8 +695,8 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
                       : 'border-slate-200 bg-white hover:border-slate-300'
                   }`}
                 >
-                  <div className="absolute -top-3 right-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-black text-[9px] uppercase px-2.5 py-0.5 rounded-full shadow-sm tracking-wider">
-                    ⭐ Más Popular
+                  <div className="absolute -top-3 right-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-black text-[10px] uppercase px-2.5 py-0.5 rounded-full shadow-sm tracking-wider">
+                    Más Popular · 25% dto.
                   </div>
 
                   <div>
@@ -517,17 +708,25 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
                         </span>
                       )}
                     </div>
-                    <div className="flex items-baseline space-x-1 mb-2">
-                      <span className="text-2xl font-black text-slate-900">$4,990</span>
+                    <div className="flex items-baseline space-x-1.5 mb-0.5">
+                      <span className="text-2xl font-black text-slate-900">$13,500</span>
                       <span className="text-[11px] font-semibold text-slate-500">MXN / año</span>
                     </div>
+                    <p className="text-[11px] text-slate-400 mb-2">
+                      <span className="line-through">$18,000</span>
+                      <span className="ml-1.5 font-bold text-emerald-700">Equivale a $1,125/mes</span>
+                    </p>
                     <p className="text-[11px] text-slate-500 mb-3">
-                      Ahorra 17% con facturación anual. Incluye soporte y actualizaciones.
+                      Ahorras $4,500 MXN al año (3 meses gratis). Incluye soporte prioritario y mejoras.
                     </p>
                     <ul className="space-y-1.5 text-xs text-slate-700">
                       <li className="flex items-center space-x-1.5">
                         <Check size={13} className="text-emerald-600 flex-shrink-0" />
-                        <span>Todo lo del plan mensual</span>
+                        <span>Todo lo del plan 6 meses</span>
+                      </li>
+                      <li className="flex items-center space-x-1.5">
+                        <Check size={13} className="text-emerald-600 flex-shrink-0" />
+                        <span><strong>Módulo Multi-Médicos</strong> (Hasta 10 consultorios)</span>
                       </li>
                       <li className="flex items-center space-x-1.5">
                         <Check size={13} className="text-emerald-600 flex-shrink-0" />
@@ -541,95 +740,90 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
                   </div>
                 </div>
 
-                {/* Modo Prueba Real $10 MXN */}
-                <div
-                  onClick={() => setSelectedPlan('PRUEBA_REAL')}
-                  className={`p-4 rounded-2xl border-2 transition-all cursor-pointer relative flex flex-col justify-between ${
+              </div>
+
+              {/* Discrete Real-Charge Verification Link */}
+              <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-500">
+                <span>¿Deseas validar el depósito real con tu cuenta de Mercado Pago o Stripe?</span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedPlan(selectedPlan === 'PRUEBA_REAL' ? 'ANUAL' : 'PRUEBA_REAL')}
+                  className={`font-bold px-2.5 py-1 rounded-lg border transition-colors ${
                     selectedPlan === 'PRUEBA_REAL'
-                      ? 'border-purple-500 bg-purple-50/50 ring-2 ring-purple-500/20 shadow-md'
-                      : 'border-slate-200 bg-white hover:border-slate-300'
+                      ? 'bg-purple-600 text-white border-purple-600'
+                      : 'bg-white text-purple-700 border-purple-200 hover:bg-purple-50'
                   }`}
                 >
-                  <div className="absolute -top-3 right-3 bg-purple-600 text-white font-black text-[9px] uppercase px-2 py-0.5 rounded-full shadow-sm tracking-wider">
-                    🧪 Prueba Real
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-xs font-black uppercase text-purple-800 tracking-wider">Prueba $10 MXN</span>
-                      {selectedPlan === 'PRUEBA_REAL' && (
-                        <span className="w-5 h-5 bg-purple-600 text-white rounded-full flex items-center justify-center text-xs">
-                          ✓
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-baseline space-x-1 mb-2">
-                      <span className="text-2xl font-black text-slate-900">$10</span>
-                      <span className="text-[11px] font-semibold text-slate-500">MXN (Mínimo Stripe)</span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 mb-3">
-                      Ideal para probar con tu tarjeta bancaria real y verificar el depósito en tu cuenta bancaria.
-                    </p>
-                    <ul className="space-y-1.5 text-xs text-slate-700">
-                      <li className="flex items-center space-x-1.5">
-                        <Check size={13} className="text-purple-600 flex-shrink-0" />
-                        <span>Licencia activa por 7 días</span>
-                      </li>
-                      <li className="flex items-center space-x-1.5">
-                        <Check size={13} className="text-purple-600 flex-shrink-0" />
-                        <span>Mínimo permitido en México</span>
-                      </li>
-                      <li className="flex items-center space-x-1.5">
-                        <Check size={13} className="text-purple-600 flex-shrink-0" />
-                        <span>Comprueba el flujo de tu banco</span>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-
+                  {selectedPlan === 'PRUEBA_REAL'
+                    ? '✓ Modo Prueba Activo ($10 MXN · 7 días)'
+                    : 'Probar cobro real con $10 MXN (7 días)'}
+                </button>
               </div>
 
               {/* Payment Form */}
               <form onSubmit={handleProcessPayment} className="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                   <div className="flex items-center space-x-2">
                     <CreditCard size={18} className="text-cyan-700" />
                     <span className="text-xs font-black text-slate-800 uppercase tracking-wider">
-                      Método de Pago & Pasarela
+                      Método de Pago
                     </span>
                   </div>
 
-                  {/* Gateway selector buttons */}
-                  <div className="flex items-center space-x-2">
+                  {/* Payment method selector buttons */}
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => setPaymentGateway('Stripe')}
-                      className={`px-3 py-1 text-xs font-bold rounded-lg border transition-all ${
-                        paymentGateway === 'Stripe'
-                          ? 'bg-cyan-600 text-white border-cyan-600'
-                          : 'bg-white text-slate-600 border-slate-300'
-                      }`}
-                    >
-                      Stripe
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPaymentGateway('Mercado Pago')}
-                      className={`px-3 py-1 text-xs font-bold rounded-lg border transition-all ${
+                      onClick={() => { setPaymentGateway('Mercado Pago'); setPaymentSuccess(null); }}
+                      className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all ${
                         paymentGateway === 'Mercado Pago'
-                          ? 'bg-blue-600 text-white border-blue-600'
-                          : 'bg-white text-slate-600 border-slate-300'
+                          ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                          : 'bg-white text-slate-600 border-slate-300 hover:border-blue-300'
                       }`}
                     >
                       Mercado Pago
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setPaymentGateway('Stripe'); setPaymentSuccess(null); }}
+                      className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all ${
+                        paymentGateway === 'Stripe'
+                          ? 'bg-cyan-600 text-white border-cyan-600 shadow-xs'
+                          : 'bg-white text-slate-600 border-slate-300 hover:border-cyan-300'
+                      }`}
+                    >
+                      Stripe (Tarjeta)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setPaymentGateway('Transferencia SPEI'); setPaymentSuccess(null); }}
+                      className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all inline-flex items-center gap-1.5 ${
+                        paymentGateway === 'Transferencia SPEI'
+                          ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                          : 'bg-white text-slate-700 border-slate-300 hover:border-slate-500'
+                      }`}
+                    >
+                      <Landmark size={13} />
+                      <span>Transferencia Electrónica (SPEI)</span>
                     </button>
                   </div>
                 </div>
 
                 {paymentSuccess && (
-                  <div className="p-3 bg-emerald-100 text-emerald-900 rounded-xl text-xs font-bold flex items-center space-x-2 animate-in fade-in">
-                    <Check size={16} className="text-emerald-700" />
-                    <span>{paymentSuccess}</span>
+                  <div className="p-3 bg-emerald-100 text-emerald-900 rounded-xl text-xs font-bold flex flex-wrap items-center justify-between gap-2 animate-in fade-in">
+                    <div className="flex items-center space-x-2">
+                      <Check size={16} className="text-emerald-700 shrink-0" />
+                      <span>{paymentSuccess}</span>
+                    </div>
+                    {paymentGateway === 'Transferencia SPEI' && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('voucher')}
+                        className="px-3 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[11px] font-bold"
+                      >
+                        Ir a Activar con Clave
+                      </button>
+                    )}
                   </div>
                 )}
 
@@ -646,7 +840,7 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Correo Electrónico para Factura / Recibo</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Correo Electrónico para Recibo</label>
                     <input
                       type="email"
                       required
@@ -657,43 +851,123 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Número de Tarjeta</label>
-                    <input
-                      type="text"
-                      value={cardNumber}
-                      onChange={(e) => setCardNumber(e.target.value)}
-                      className="w-full text-xs font-mono p-2.5 bg-white border border-slate-300 rounded-xl"
-                    />
+                {paymentGateway === 'Transferencia SPEI' ? (
+                  <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-2xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                      <div className="flex items-center gap-2 text-slate-900 font-black text-xs uppercase tracking-wider">
+                        <Landmark size={16} className="text-blue-700" />
+                        <span>Datos Bancarios para Transferencia SPEI</span>
+                      </div>
+                      <span className="text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-0.5 rounded-full">
+                        Acreditación el mismo día
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                      <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/80">
+                        <span className="block text-[11px] font-bold text-slate-500 uppercase">Entidad Bancaria</span>
+                        <span className="text-sm font-black text-slate-900">{BBVA_SPEI_ACCOUNT.banco}</span>
+                      </div>
+                      <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/80">
+                        <span className="block text-[11px] font-bold text-slate-500 uppercase">Nombre de Titular</span>
+                        <span className="text-sm font-black text-slate-900">{BBVA_SPEI_ACCOUNT.titular}</span>
+                      </div>
+                    </div>
+
+                    <div className="p-3 bg-cyan-50/60 rounded-xl border border-cyan-200 flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="block text-[11px] font-bold text-cyan-800 uppercase">CLABE Interbancaria (18 dígitos)</span>
+                        <span className="text-sm sm:text-base font-mono font-black text-slate-900 tracking-wide">
+                          {BBVA_SPEI_ACCOUNT.clabeDisplay}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(BBVA_SPEI_ACCOUNT.clabeRaw);
+                          toast.success('CLABE BBVA copiada al portapapeles.');
+                        }}
+                        className="px-3 py-1.5 bg-white hover:bg-cyan-100 text-cyan-800 border border-cyan-300 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs"
+                      >
+                        <Copy size={13} />
+                        <span>Copiar CLABE</span>
+                      </button>
+                    </div>
+
+                    <div className="p-2.5 bg-emerald-50/70 rounded-xl border border-emerald-200/80 text-[11px] text-emerald-950 flex flex-wrap items-center justify-between gap-2">
+                      <span>
+                        Envía tu comprobante de pago por WhatsApp al <strong>55 6969 3576</strong> o al correo <strong>coldway@hotmail.com</strong> para emitir tu clave de activación.
+                      </span>
+                      <a
+                        href="https://wa.me/525569693576?text=Hola%2C%20adjunto%20mi%20comprobante%20de%20transferencia%20SPEI%20para%20activar%20mi%20licencia%20KoneneKoh."
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold inline-flex items-center gap-1 shrink-0"
+                      >
+                        <ExternalLink size={12} />
+                        <span>Enviar por WhatsApp</span>
+                      </a>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                      <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200/80 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="block text-[11px] font-bold text-slate-500 uppercase">Concepto Sugerido</span>
+                          <span className="text-xs font-mono font-bold text-slate-800 truncate block">
+                            {licenciaStatus.codigo || 'KONENEKOH'}-{selectedPlan}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard.writeText(`${licenciaStatus.codigo || 'KONENEKOH'}-${selectedPlan}`);
+                            toast.info('Concepto copiado.');
+                          }}
+                          className="p-1.5 text-slate-500 hover:text-cyan-700 bg-white border border-slate-200 rounded-lg"
+                          title="Copiar concepto"
+                          aria-label="Copiar concepto de transferencia"
+                        >
+                          <Copy size={13} />
+                        </button>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                          Clave de Rastreo / Referencia SPEI (opcional)
+                        </label>
+                        <input
+                          type="text"
+                          value={speiReference}
+                          onChange={(e) => setSpeiReference(e.target.value)}
+                          placeholder="Ej. 2026122740012..."
+                          className="w-full text-xs font-mono p-2.5 bg-white border border-slate-300 rounded-xl"
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Expiración (MM/AA)</label>
-                    <input
-                      type="text"
-                      value={cardExp}
-                      onChange={(e) => setCardExp(e.target.value)}
-                      className="w-full text-xs font-mono p-2.5 bg-white border border-slate-300 rounded-xl"
-                    />
+                ) : (
+                  <div className="p-3.5 bg-white rounded-xl border border-slate-200 text-xs text-slate-600 flex items-start gap-2.5">
+                    <ShieldCheck size={17} className="text-emerald-600 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-bold text-slate-800">
+                        {paymentGateway === 'Mercado Pago'
+                          ? 'Pago protegido en Mercado Pago (Tarjeta de crédito/débito, SPEI o saldo Mercado Pago)'
+                          : 'Pago protegido en Stripe Checkout (Tarjeta de crédito o débito)'}
+                      </p>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Al confirmar serás redirigido al sitio oficial de {paymentGateway} y tu licencia se renovará automáticamente al acreditarse el cobro.
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">CVC / CVV</label>
-                    <input
-                      type="text"
-                      value={cardCvc}
-                      onChange={(e) => setCardCvc(e.target.value)}
-                      className="w-full text-xs font-mono p-2.5 bg-white border border-slate-300 rounded-xl"
-                    />
-                  </div>
-                </div>
+                )}
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
                   <div className="text-xs text-slate-500">
-                    Total a cobrar: <strong className="text-slate-900 text-sm">
-                      {selectedPlan === 'ANUAL' ? '$4,990 MXN' : (selectedPlan === 'PRUEBA_REAL' ? '$10 MXN' : '$499 MXN')}
+                    Total a pagar: <strong className="text-slate-900 text-sm">
+                      ${RENEWAL_PLAN_META[selectedPlan].price.toLocaleString('es-MX')} MXN
                     </strong>
-                    <span className="text-[10px] ml-1">
-                      ({selectedPlan === 'ANUAL' ? '12 meses' : (selectedPlan === 'PRUEBA_REAL' ? 'Prueba real de 7 días' : '1 mes')})
+                    <span className="text-[11px] ml-1.5">
+                      ({RENEWAL_PLAN_META[selectedPlan].durationLabel})
                     </span>
                   </div>
 
@@ -702,8 +976,14 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
                     disabled={processingPayment}
                     className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-xs rounded-xl shadow-md transition-all flex items-center space-x-2"
                   >
-                    <Zap size={15} />
-                    <span>{processingPayment ? 'Procesando pago...' : `Pagar con ${paymentGateway} y Activar`}</span>
+                    {paymentGateway === 'Transferencia SPEI' ? <Landmark size={15} /> : <Zap size={15} />}
+                    <span>
+                      {processingPayment
+                        ? 'Procesando...'
+                        : paymentGateway === 'Transferencia SPEI'
+                          ? 'Registrar Aviso de Transferencia'
+                          : `Continuar con ${paymentGateway}`}
+                    </span>
                   </button>
                 </div>
               </form>
@@ -854,12 +1134,15 @@ export const LicenciaAdminModal: React.FC<LicenciaAdminModalProps> = ({
                       onChange={(e) => {
                         const val = e.target.value as any;
                         setGenTipo(val);
-                        setGenDias(val === 'MENSUAL' ? 30 : val === 'DEMO' ? 14 : val === 'VITALICIA' ? 3650 : 365);
+                        setGenDias(
+                          val === 'MENSUAL' ? 30 : val === 'SEMESTRAL' ? 180 : val === 'DEMO' ? 14 : val === 'VITALICIA' ? 3650 : 365
+                        );
                       }}
                       className="w-full text-xs font-bold p-2.5 bg-white border border-slate-300 rounded-xl"
                     >
-                      <option value="ANUAL">ANUAL (Recomendado)</option>
-                      <option value="MENSUAL">MENSUAL</option>
+                      <option value="ANUAL">ANUAL (12 Meses · 25% dto.)</option>
+                      <option value="SEMESTRAL">SEMESTRAL (6 Meses · 15% dto.)</option>
+                      <option value="MENSUAL">MENSUAL (30 Días)</option>
                       <option value="DEMO">DEMO (14 Días)</option>
                       <option value="VITALICIA">VITALICIA (Sin vencimiento)</option>
                     </select>

@@ -11,6 +11,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+pages-dist
 *.local
 tsconfig.tsbuildinfo
 
@@ -21,7 +22,16 @@ tsconfig.tsbuildinfo
 *.sqlite
 *.sqlite3
 server/*.db
-server/konenekoh.db
+server/*.db-wal
+server/*.db-shm
+server/backups/
+server/uploads/
+keys/
+KoneneKoh-Windows-Kit/
+KoneneKoh-Windows-Kit.zip
+*.kkupdate
+releases/
+runtime/
 
 # OS / Editor files
 .DS_Store

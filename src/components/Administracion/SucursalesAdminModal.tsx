@@ -1,10 +1,72 @@
 import React, { useState, useEffect } from 'react';
 import { Location } from '../../types';
 import { api } from '../../services/api';
+import { toast, confirmAction } from '../UI/FeedbackProvider';
 import { 
   X, Building2, Plus, Edit2, Trash2, MapPin, Phone, Users, 
-  Calendar, Check, AlertCircle, ShieldAlert, Sparkles, RefreshCw
+  Calendar, Check, AlertCircle, ShieldAlert, Sparkles, RefreshCw, Clock
 } from 'lucide-react';
+
+type DayKey = 'lunes' | 'martes' | 'miercoles' | 'jueves' | 'viernes' | 'sabado' | 'domingo';
+
+interface DaySchedule {
+  activo: boolean;
+  inicio: string;
+  fin: string;
+}
+
+type BranchSchedule = Record<DayKey, DaySchedule>;
+
+const DAYS_META: { key: DayKey; label: string; short: string }[] = [
+  { key: 'lunes', label: 'Lunes', short: 'Lun' },
+  { key: 'martes', label: 'Martes', short: 'Mar' },
+  { key: 'miercoles', label: 'Miércoles', short: 'Mié' },
+  { key: 'jueves', label: 'Jueves', short: 'Jue' },
+  { key: 'viernes', label: 'Viernes', short: 'Vie' },
+  { key: 'sabado', label: 'Sábado', short: 'Sáb' },
+  { key: 'domingo', label: 'Domingo', short: 'Dom' },
+];
+
+const createDefaultSchedule = (): BranchSchedule => ({
+  lunes: { activo: true, inicio: '09:00', fin: '19:00' },
+  martes: { activo: true, inicio: '09:00', fin: '19:00' },
+  miercoles: { activo: true, inicio: '09:00', fin: '19:00' },
+  jueves: { activo: true, inicio: '09:00', fin: '19:00' },
+  viernes: { activo: true, inicio: '09:00', fin: '19:00' },
+  sabado: { activo: true, inicio: '09:00', fin: '14:00' },
+  domingo: { activo: false, inicio: '10:00', fin: '14:00' },
+});
+
+const parseBranchSchedule = (raw?: string): BranchSchedule => {
+  const fallback = createDefaultSchedule();
+  if (!raw) return fallback;
+  try {
+    const parsed = JSON.parse(raw);
+    const merged = { ...fallback };
+    DAYS_META.forEach(({ key }) => {
+      if (parsed && typeof parsed[key] === 'object' && parsed[key] !== null) {
+        merged[key] = {
+          activo: Boolean(parsed[key].activo),
+          inicio: parsed[key].inicio || fallback[key].inicio,
+          fin: parsed[key].fin || fallback[key].fin,
+        };
+      }
+    });
+    return merged;
+  } catch {
+    return fallback;
+  }
+};
+
+const summarizeBranchSchedule = (raw?: string): string => {
+  const schedule = parseBranchSchedule(raw);
+  const activeDays = DAYS_META.filter((d) => schedule[d.key].activo);
+  if (activeDays.length === 0) return 'Sin días activos';
+  return activeDays
+    .map((d) => `${d.short} ${schedule[d.key].inicio}-${schedule[d.key].fin}`)
+    .slice(0, 3)
+    .join(' · ') + (activeDays.length > 3 ? ` (+${activeDays.length - 3} días)` : '');
+};
 
 interface SucursalesAdminModalProps {
   isOpen: boolean;
@@ -29,6 +91,7 @@ export const SucursalesAdminModal: React.FC<SucursalesAdminModalProps> = ({
   const [telefono, setTelefono] = useState<string>('');
   const [color, setColor] = useState<string>('#06b6d4');
   const [activo, setActivo] = useState<boolean>(true);
+  const [horarios, setHorarios] = useState<BranchSchedule>(createDefaultSchedule);
   const [saving, setSaving] = useState<boolean>(false);
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'info' | 'error'; text: string } | null>(null);
 
@@ -73,6 +136,7 @@ export const SucursalesAdminModal: React.FC<SucursalesAdminModalProps> = ({
     setTelefono('');
     setColor('#06b6d4');
     setActivo(true);
+    setHorarios(createDefaultSchedule());
   };
 
   const handleStartCreate = () => {
@@ -89,12 +153,13 @@ export const SucursalesAdminModal: React.FC<SucursalesAdminModalProps> = ({
     setTelefono(loc.telefono || '');
     setColor(loc.color || '#06b6d4');
     setActivo(loc.activo === 1);
+    setHorarios(parseBranchSchedule(loc.horarios));
   };
 
   const handleSaveLocation = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!nombre || !codigo) {
-      alert('Ingresa el nombre y código de la sucursal');
+      toast.warning('Ingresa el nombre y código de la sucursal');
       return;
     }
 
@@ -109,6 +174,7 @@ export const SucursalesAdminModal: React.FC<SucursalesAdminModalProps> = ({
           telefono,
           color,
           activo: activo ? 1 : 0,
+          horarios: JSON.stringify(horarios),
         });
         setFeedbackMsg({ type: 'success', text: `Sucursal "${nombre}" actualizada correctamente.` });
       } else {
@@ -119,6 +185,7 @@ export const SucursalesAdminModal: React.FC<SucursalesAdminModalProps> = ({
           direccion,
           telefono,
           color,
+          horarios: JSON.stringify(horarios),
         });
         setFeedbackMsg({ type: 'success', text: `Sucursal "${nombre}" creada e inventario inicializado.` });
       }
@@ -139,7 +206,13 @@ export const SucursalesAdminModal: React.FC<SucursalesAdminModalProps> = ({
       ? `La sucursal "${loc.nombre}" tiene ${loc.total_pacientes} paciente(s) asociados. Al dar de baja, se desactivará para proteger el historial médico. ¿Deseas continuar?`
       : `¿Estás seguro de eliminar la sucursal "${loc.nombre}"?`;
 
-    if (!confirm(confirmText)) return;
+    const ok = await confirmAction({
+      title: loc.total_pacientes && loc.total_pacientes > 0 ? 'Desactivar sucursal' : 'Eliminar sucursal',
+      message: confirmText,
+      confirmLabel: loc.total_pacientes && loc.total_pacientes > 0 ? 'Desactivar' : 'Eliminar',
+      tone: 'danger',
+    });
+    if (!ok) return;
 
     try {
       const res = await api.deleteLocation(loc.id);
@@ -153,7 +226,7 @@ export const SucursalesAdminModal: React.FC<SucursalesAdminModalProps> = ({
       setTimeout(() => setFeedbackMsg(null), 4000);
     } catch (err) {
       console.error('Error al dar de baja sucursal:', err);
-      alert('No se pudo completar la operación.');
+      toast.error('No se pudo completar la operación.');
     }
   };
 
@@ -300,9 +373,96 @@ export const SucursalesAdminModal: React.FC<SucursalesAdminModalProps> = ({
                       type="text"
                       value={telefono}
                       onChange={(e) => setTelefono(e.target.value)}
-                      placeholder="442 123 4567"
+                      placeholder="55 6969 3576"
                       className="w-full text-xs px-3.5 py-2 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
                     />
+                  </div>
+                </div>
+
+                {/* Horarios de Atención por Sucursal */}
+                <div className="pt-3 border-t border-cyan-100 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="text-xs font-bold text-slate-700 flex items-center space-x-1.5">
+                      <Clock size={14} className="text-cyan-700" />
+                      <span>Horarios de Atención por Sucursal</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const lunes = horarios.lunes;
+                        setHorarios((prev) => ({
+                          ...prev,
+                          martes: { ...lunes },
+                          miercoles: { ...lunes },
+                          jueves: { ...lunes },
+                          viernes: { ...lunes },
+                        }));
+                      }}
+                      className="text-[11px] font-bold text-cyan-700 hover:text-cyan-900 bg-white border border-cyan-200 px-2.5 py-1 rounded-lg shadow-2xs"
+                    >
+                      Copiar Lunes a Lun-Vie
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {DAYS_META.map(({ key, label }) => {
+                      const day = horarios[key];
+                      return (
+                        <div
+                          key={key}
+                          className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs ${
+                            day.activo
+                              ? 'bg-white border-slate-200'
+                              : 'bg-slate-100/70 border-slate-200/70 opacity-70'
+                          }`}
+                        >
+                          <label className="flex items-center space-x-2 font-bold text-slate-700 cursor-pointer min-w-[92px]">
+                            <input
+                              type="checkbox"
+                              checked={day.activo}
+                              onChange={(e) =>
+                                setHorarios((prev) => ({
+                                  ...prev,
+                                  [key]: { ...prev[key], activo: e.target.checked },
+                                }))
+                              }
+                              className="rounded text-cyan-600 focus:ring-cyan-500"
+                            />
+                            <span>{label}</span>
+                          </label>
+
+                          {day.activo ? (
+                            <div className="flex items-center space-x-1.5">
+                              <input
+                                type="time"
+                                value={day.inicio}
+                                onChange={(e) =>
+                                  setHorarios((prev) => ({
+                                    ...prev,
+                                    [key]: { ...prev[key], inicio: e.target.value },
+                                  }))
+                                }
+                                className="text-[11px] font-mono font-bold border border-slate-300 rounded-lg px-1.5 py-1 bg-slate-50"
+                              />
+                              <span className="text-slate-400 text-[10px]">a</span>
+                              <input
+                                type="time"
+                                value={day.fin}
+                                onChange={(e) =>
+                                  setHorarios((prev) => ({
+                                    ...prev,
+                                    [key]: { ...prev[key], fin: e.target.value },
+                                  }))
+                                }
+                                className="text-[11px] font-mono font-bold border border-slate-300 rounded-lg px-1.5 py-1 bg-slate-50"
+                              />
+                            </div>
+                          ) : (
+                            <span className="text-[11px] font-semibold text-slate-400 italic">Cerrado</span>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -446,6 +606,10 @@ export const SucursalesAdminModal: React.FC<SucursalesAdminModalProps> = ({
                             <span>{loc.telefono}</span>
                           </div>
                         )}
+                        <div className="flex items-center space-x-2 text-cyan-700 font-semibold">
+                          <Clock size={13} className="text-cyan-500 flex-shrink-0" />
+                          <span className="truncate">{summarizeBranchSchedule(loc.horarios)}</span>
+                        </div>
                       </div>
                     </div>
 
