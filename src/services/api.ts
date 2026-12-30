@@ -9,6 +9,7 @@ import {
 } from '../types';
 
 import { mockStorage } from './mockStorage';
+import { version as APP_VERSION } from '../../package.json';
 
 export const isDemoHost = typeof window !== 'undefined' && (
   window.location.hostname.includes('github.io') ||
@@ -1155,13 +1156,39 @@ export const api = {
   async checkUpdates(channel?: 'estable' | 'pruebas'): Promise<SoftwareUpdateInfo> {
     if (isDemoHost) {
       const lic = mockStorage.getLicencia();
-      const ver = lic.version_instalada || '2.5.5';
+      const ver = APP_VERSION || lic.version_instalada || '2.5.8';
+      const selectedChannel = channel || 'estable';
+      let latestVersion = ver;
+      let releaseDate = new Date().toISOString().split('T')[0];
+      let changelog = [
+        'Personalización de mensajes WhatsApp con variables dinámicas y vista previa en vivo.',
+        'Catálogo oficial CIE-10 odontológico y pestaña Diagnóstico bajo NOM-004/013/024.',
+        'Anexos clínicos en Notas de Evolución ampliados hasta 50 MB y diseño 100% responsivo.',
+      ];
+
+      if (isLocalDemo && selectedChannel === 'pruebas') {
+        try {
+          const r = await fetch('/updates/pruebas/manifest.json', { cache: 'no-store' });
+          if (r.ok) {
+            const manifest = await r.json();
+            if (manifest?.version) latestVersion = String(manifest.version);
+            if (manifest?.releaseDate) releaseDate = String(manifest.releaseDate);
+            if (Array.isArray(manifest?.changelog) && manifest.changelog.length > 0) {
+              changelog = manifest.changelog;
+            }
+          }
+        } catch {
+          // Fallback local si el feed de pruebas no responde
+        }
+      }
+
       return {
         currentVersion: ver,
-        latestVersion: ver,
+        latestVersion,
         updateAvailable: false,
-        channel: channel || 'estable',
-        releaseDate: new Date().toISOString().split('T')[0],
+        channel: selectedChannel,
+        remoteReachable: true,
+        releaseDate,
         eligible: true,
         licenseStatus: {
           valid: lic.valid,
@@ -1169,8 +1196,8 @@ export const api = {
           daysRemaining: lic.daysRemaining,
           tipo: lic.tipo
         },
-        changelog: ['Versión Demo Interactiva actualizada.'],
-        message: 'Sistema al día (Modo Demostración).'
+        changelog,
+        message: 'Demo interactiva al día con la última compilación activa.'
       };
     }
     const qs = channel ? `?channel=${encodeURIComponent(channel)}` : '';

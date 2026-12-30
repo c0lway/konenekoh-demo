@@ -7,6 +7,7 @@ import {
   CatalogoCie10, PacienteDiagnostico
 } from '../types';
 import cie10SeedRaw from '../../server/seeds/cie10OdontologicoData.json';
+import { version as APP_VERSION } from '../../package.json';
 import {
   normalizeCie10Search,
   VALID_FDI_SET,
@@ -334,7 +335,7 @@ const DEFAULT_LICENCIA: LicenciaStatus = {
   fecha_expiracion: '2027-11-06',
   auto_renovacion: 1,
   sucursales_max: 5,
-  version_instalada: '2.5.5',
+  version_instalada: APP_VERSION,
   actualizaciones_habilitadas: true
 };
 
@@ -1555,7 +1556,11 @@ class LocalStorageMockDB {
 
   // Licencia
   getLicencia(): LicenciaStatus {
-    return this.getItem(STORAGE_KEYS.LICENCIA, DEFAULT_LICENCIA);
+    const lic = this.getItem(STORAGE_KEYS.LICENCIA, DEFAULT_LICENCIA);
+    return {
+      ...lic,
+      version_instalada: APP_VERSION,
+    };
   }
   updateLicencia(data: Partial<LicenciaStatus>): LicenciaStatus {
     const curr = this.getLicencia();
