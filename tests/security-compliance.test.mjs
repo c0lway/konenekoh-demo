@@ -140,6 +140,44 @@ test('Fase 2: Notas NOM-004 (sellado 24h y anulación lógica), archivos protegi
   });
   assert.equal(fakeUpload.status, 400);
 
+  // Valid clinical attachment > 3 MB (4 MB PDF) succeeds under 50 MB clinical limit
+  const bigPdf = Buffer.concat([
+    Buffer.from('%PDF-1.4\n'),
+    Buffer.alloc(4 * 1024 * 1024, 0x20),
+  ]);
+  const bigNoteUpload = await fetch(`${baseUrl}/api/uploads`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${medicoToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fileName: 'tomografia-4mb.pdf',
+      mimeType: 'application/pdf',
+      dataBase64: bigPdf.toString('base64'),
+      categoria: 'nota',
+    }),
+  });
+  assert.equal(bigNoteUpload.status, 201);
+  const bigNoteJson = await bigNoteUpload.json();
+  assert.equal(bigNoteJson.size_bytes, bigPdf.length);
+
+  // Clinic logo remains capped at 3 MB
+  const bigPng = Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    Buffer.alloc(4 * 1024 * 1024, 0x00),
+  ]);
+  const bigLogoUpload = await fetch(`${baseUrl}/api/uploads`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fileName: 'logo-pesado.png',
+      mimeType: 'image/png',
+      dataBase64: bigPng.toString('base64'),
+      categoria: 'clinica_logo',
+    }),
+  });
+  assert.equal(bigLogoUpload.status, 400);
+  const bigLogoErr = await bigLogoUpload.json();
+  assert.match(bigLogoErr.error, /3 MB/);
+
   // Valid backup via VACUUM INTO + SHA-256 + Audit chain verification
   const bakRes = await fetch(`${baseUrl}/api/admin/backups/run`, {
     method: 'POST',

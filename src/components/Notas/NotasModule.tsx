@@ -114,8 +114,8 @@ export const NotasModule: React.FC<NotasModuleProps> = ({
   const handleUploadAttachment = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 3 * 1024 * 1024) {
-      toast.warning('El archivo excede el límite permitido de 3 MB.');
+    if (file.size > 50 * 1024 * 1024) {
+      toast.warning('El archivo excede el límite permitido de 50 MB.');
       return;
     }
     try {
@@ -562,7 +562,7 @@ export const NotasModule: React.FC<NotasModuleProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-slate-700 flex items-center space-x-1.5">
                     <Paperclip size={14} className="text-cyan-600" />
-                    <span>Anexos Clínicos (Radiografías, Fotos, PDF · Máx 3MB)</span>
+                    <span>Anexos Clínicos (Radiografías, Fotos, PDF · Máx 50MB)</span>
                   </span>
                   <label className="px-3 py-1.5 bg-white hover:bg-cyan-50 border border-slate-300 rounded-xl font-bold text-cyan-800 cursor-pointer flex items-center space-x-1.5">
                     <Upload size={13} />

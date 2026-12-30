@@ -65,6 +65,8 @@ const PORT = process.env.PORT || 5001;
 
 app.use(securityHeadersMiddleware);
 app.use(cors(buildCorsOptions()));
+// Permitir hasta 50 MB binarios en Base64 (~67 MB JSON) exclusivamente para cargas de archivos clínicos
+app.use('/api/uploads', express.json({ limit: '75mb' }));
 app.use(express.json({
   limit: '15mb',
   verify: (req, res, buf) => {

@@ -14,7 +14,16 @@ export const UPLOADS_DIR = process.env.KONENEKOH_UPLOADS_DIR
   : path.resolve(__dirname, 'uploads');
 
 const NOTE_EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
-const MAX_UPLOAD_BYTES = 3 * 1024 * 1024; // 3 MB
+const MAX_CLINICAL_UPLOAD_BYTES = 50 * 1024 * 1024; // 50 MB (anexos clínicos, radiografías, consentimientos)
+const MAX_BRAND_UPLOAD_BYTES = 3 * 1024 * 1024; // 3 MB (logotipos y foto de perfil)
+
+function getMaxUploadBytes(categoria) {
+  const cat = String(categoria || 'general').trim().toLowerCase();
+  if (cat === 'clinica_logo' || cat === 'paciente_foto') {
+    return MAX_BRAND_UPLOAD_BYTES;
+  }
+  return MAX_CLINICAL_UPLOAD_BYTES;
+}
 
 const ALLOWED_UPLOAD_TYPES = new Map([
   ['image/png', 'png'],
@@ -328,8 +337,10 @@ export async function saveClinicalUpload({ fileName, mimeType, dataBase64, categ
   if (!buffer.length) {
     throw new Error('Archivo vacío o codificación Base64 inválida.');
   }
-  if (buffer.length > MAX_UPLOAD_BYTES) {
-    throw new Error('El archivo excede el límite máximo permitido de 3 MB.');
+  const maxBytes = getMaxUploadBytes(categoria);
+  const maxMb = Math.round(maxBytes / (1024 * 1024));
+  if (buffer.length > maxBytes) {
+    throw new Error(`El archivo excede el límite máximo permitido de ${maxMb} MB.`);
   }
   if (!matchesMagicBytes(buffer, ext)) {
     throw new Error('La firma binaria del archivo no coincide con el tipo MIME declarado.');
