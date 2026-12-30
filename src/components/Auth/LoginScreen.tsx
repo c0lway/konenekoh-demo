@@ -55,17 +55,17 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#e0f2fe] via-[#f0f9ff] to-[#ecfeff] flex flex-col justify-center items-center p-4 sm:p-6 select-none">
+    <div className="min-h-screen bg-gradient-to-br from-[#F4F9FA] via-[#E6F4F6] to-[#CCFBF1]/45 flex flex-col justify-center items-center p-4 sm:p-6 select-none">
       
       {/* Background Decorative Blur Orbs */}
-      <div className="fixed top-12 left-12 w-72 h-72 bg-cyan-300/30 rounded-full blur-3xl pointer-events-none" />
-      <div className="fixed bottom-12 right-12 w-96 h-96 bg-teal-300/30 rounded-full blur-3xl pointer-events-none" />
+      <div className="fixed top-12 left-12 w-72 h-72 bg-[#14B8A6]/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="fixed bottom-12 right-12 w-96 h-96 bg-[#0F3D4C]/15 rounded-full blur-3xl pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10 space-y-6">
         
         {/* Clinic Identity Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center p-2.5 bg-white rounded-3xl shadow-lg border border-cyan-100 mb-2">
+          <div className="inline-flex items-center justify-center p-2.5 bg-white rounded-3xl shadow-lg border border-[#D9E8EC] mb-2">
             {hasCustomClinicLogo(clinicaConfig.logotipo_url) ? (
               <img
                 src={clinicaConfig.logotipo_url}
@@ -77,17 +77,31 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 variant="badge"
                 primaryColor={clinicaConfig.color_primario}
                 className="w-16 h-16"
-                title={clinicaConfig.nombre_comercial || 'KoneneKoh Dental'}
+                title={clinicaConfig.nombre_comercial || 'KoneneKoh SmileMaker Dental Suite'}
               />
             )}
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            {clinicaConfig.nombre_comercial || 'KoneneKoh Dental'}
-          </h1>
-          <p className="text-xs sm:text-sm font-semibold text-cyan-700">
-            {clinicaConfig.eslogan || 'Sistema Odontológico Integral'}
-          </p>
+          {(!clinicaConfig.nombre_comercial || /^konenekoh/i.test(clinicaConfig.nombre_comercial)) ? (
+            <>
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
+                <span className="text-[#0F3D4C]">Konene</span>
+                <span className="text-[#0D9488]">Koh</span>
+              </h1>
+              <p className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.14em] text-[#0D9488]">
+                SmileMaker · Dental Suite
+              </p>
+            </>
+          ) : (
+            <>
+              <h1 className="text-2xl sm:text-3xl font-black text-[#0F3D4C] tracking-tight">
+                {clinicaConfig.nombre_comercial}
+              </h1>
+              <p className="text-xs sm:text-sm font-semibold text-[#0D9488]">
+                {clinicaConfig.eslogan || 'KoneneKoh SmileMaker · Dental Suite'}
+              </p>
+            </>
+          )}
         </div>
 
         {/* Login Card */}
@@ -157,7 +171,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 bg-gradient-to-r from-[#0077b6] via-[#0096c7] to-[#00b4d8] hover:from-[#023e8a] hover:to-[#0077b6] text-white font-black text-xs rounded-2xl shadow-lg shadow-cyan-900/20 flex items-center justify-center space-x-2 active:scale-[0.99] transition-all disabled:opacity-50"
+              className="w-full py-3 px-4 bg-gradient-to-r from-[#0F3D4C] via-[#0F4C5C] to-[#0D9488] hover:from-[#092732] hover:to-[#0F766E] text-white font-black text-xs rounded-2xl shadow-lg shadow-[#0F3D4C]/25 flex items-center justify-center space-x-2 active:scale-[0.99] transition-all disabled:opacity-50"
             >
               {loading ? (
                 <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
@@ -216,7 +230,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             <span>Acceso Seguro y Roles Clínicos Sanitarios</span>
           </p>
           <p className="text-[10px] text-slate-400">
-            KoneneKoh Smile Maker Pro • C+Tera Dental Cloud
+            KoneneKoh SmileMaker · Dental Suite
           </p>
         </div>
 

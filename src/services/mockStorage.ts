@@ -26,8 +26,8 @@ const STORAGE_KEYS = {
 
 // INITIAL SEED DATA FOR DEMO MODE
 const DEFAULT_CONFIG: ClinicaConfig = {
-  nombre_comercial: 'KoneneKoh Smile Maker',
-  eslogan: 'Odontopediatría & Ortodoncia Especializada',
+  nombre_comercial: 'KoneneKoh SmileMaker',
+  eslogan: 'Dental Suite · Gestión Odontológica',
   logotipo_url: '',
   direccion: 'Campos Elíseos 204, Piso 5, Consultorio 502, Polanco, CDMX',
   telefono: '55 6969 3576',
@@ -38,8 +38,8 @@ const DEFAULT_CONFIG: ClinicaConfig = {
   responsable_sanitario: 'Dra. Sofía Alarcón Valdés',
   cedula_profesional: 'CED-ODON-8849201',
   registro_ssa: 'COFEPRIS-24-09-CDMX-884',
-  color_primario: '#00b4d8',
-  color_secundario: '#2ec4b6',
+  color_primario: '#0D9488',
+  color_secundario: '#0F3D4C',
   nota_pie_presupuesto: 'Presupuesto válido por 30 días naturales. Los tratamientos se pagan conforme avanzan las citas.',
   nota_pie_receta: 'Favor de no automedicarse. Cualquier duda o reacción adversa comunicarse de inmediato al teléfono de urgencias 24/7.'
 };

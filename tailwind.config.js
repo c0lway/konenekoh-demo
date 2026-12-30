@@ -22,9 +22,9 @@ export default {
           darkPrimary: 'var(--brand-primary-dark)',
           soft: 'var(--brand-primary-soft)',
           ink: 'var(--brand-ink)',
-          teal: '#2ec4b6',
-          cyan: '#38bdf8',
-          dark: '#1e293b',
+          teal: '#14B8A6',
+          cyan: '#0D9488',
+          dark: '#0F3D4C',
         }
       }
     },

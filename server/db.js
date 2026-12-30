@@ -305,8 +305,8 @@ export function initDatabase() {
     db.run(`
       CREATE TABLE IF NOT EXISTS clinica_config (
         id INTEGER PRIMARY KEY CHECK (id = 1),
-        nombre_comercial TEXT NOT NULL DEFAULT 'KoneneKoh Smile Maker',
-        eslogan TEXT DEFAULT 'Odontopediatría & Ortodoncia Especializada',
+        nombre_comercial TEXT NOT NULL DEFAULT 'KoneneKoh SmileMaker',
+        eslogan TEXT DEFAULT 'Dental Suite · Gestión Odontológica',
         logotipo_url TEXT,
         direccion TEXT DEFAULT 'Av. Candiles 512, Col. Candiles, Corregidora, Qro. C.P. 76903',
         telefono TEXT DEFAULT '55 6969 3576',
@@ -319,8 +319,8 @@ export function initDatabase() {
         registro_ssa TEXT DEFAULT 'Reg. S.S.A. 20-045-QRO',
         nota_pie_presupuesto TEXT DEFAULT 'Este presupuesto tiene una vigencia de 30 días a partir de su emisión. Los costos y procedimientos pueden actualizarse según la evolución clínica del paciente.',
         nota_pie_receta TEXT DEFAULT 'En caso de reacción alérgica o efecto adverso, suspenda el medicamento y comuníquese inmediatamente al consultorio.',
-        color_primario TEXT DEFAULT '#06b6d4',
-        color_secundario TEXT DEFAULT '#2ec4b6',
+        color_primario TEXT DEFAULT '#0D9488',
+        color_secundario TEXT DEFAULT '#0F3D4C',
         google_calendar_sync_enabled INTEGER DEFAULT 1,
         google_calendar_default_reminder INTEGER DEFAULT 30,
         google_calendar_default_duration INTEGER DEFAULT 45,
@@ -347,8 +347,8 @@ export function initDatabase() {
           )
           VALUES (
             1,
-            'KoneneKoh Smile Maker',
-            'Odontopediatría & Ortodoncia Especializada',
+            'KoneneKoh SmileMaker',
+            'Dental Suite · Gestión Odontológica',
             '',
             'Av. Candiles 512, Col. Candiles, Corregidora, Qro. C.P. 76903',
             '55 6969 3576',

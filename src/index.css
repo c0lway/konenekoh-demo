@@ -3,13 +3,13 @@
 @tailwind utilities;
 
 :root {
-  --brand-primary: #06b6d4;
-  --brand-primary-dark: #0077b6;
-  --brand-primary-soft: #ecfeff;
-  --brand-primary-ring: rgba(6, 182, 212, 0.28);
-  --brand-teal: #2ec4b6;
-  --brand-ink: #0f4c5c;
-  --brand-surface: #f0f9fa;
+  --brand-primary: #0D9488;
+  --brand-primary-dark: #0F3D4C;
+  --brand-primary-soft: #F0FDFA;
+  --brand-primary-ring: rgba(13, 148, 136, 0.28);
+  --brand-teal: #14B8A6;
+  --brand-ink: #0F3D4C;
+  --brand-surface: #F4F9FA;
 }
 
 @layer base {

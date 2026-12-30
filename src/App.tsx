@@ -67,13 +67,13 @@ export function App() {
     isReadOnly: false,
     daysRemaining: 365,
     tipo: 'ANUAL',
-    titular: 'KoneneKoh Smile Maker',
+    titular: 'KoneneKoh SmileMaker',
     codigo: 'KK-2026-PRO',
     auto_renovacion: 1
   });
   const [clinicaConfig, setClinicaConfig] = useState<ClinicaConfig>({
-    nombre_comercial: 'KoneneKoh Smile Maker',
-    eslogan: 'Odontopediatría & Ortodoncia Especializada',
+    nombre_comercial: 'KoneneKoh SmileMaker',
+    eslogan: 'Dental Suite · Gestión Odontológica',
     logotipo_url: '',
     direccion: 'Av. Candiles 512, Col. Candiles, Corregidora, Qro. C.P. 76903',
     telefono: '55 6969 3576',
@@ -81,7 +81,7 @@ export function App() {
     email: 'coldway@hotmail.com',
     responsable_sanitario: 'Dra. Rebeca Aguilar Ramos',
     cedula_profesional: 'Céd. Prof. 8472910 UNAM',
-    color_primario: '#06b6d4',
+    color_primario: '#0D9488',
   });
 
   // Authentication & Role Session State
@@ -177,11 +177,11 @@ export function App() {
 
   // Sync dynamic brand tokens from clinic primary color
   useEffect(() => {
-    const rawColor = clinicaConfig.color_primario || '#06b6d4';
-    const primary = /^#[0-9a-f]{3,8}$/i.test(rawColor) ? rawColor : '#06b6d4';
+    const rawColor = clinicaConfig.color_primario || '#0D9488';
+    const primary = /^#[0-9a-f]{3,8}$/i.test(rawColor) ? rawColor : '#0D9488';
     const rootStyle = document.documentElement.style;
     rootStyle.setProperty('--brand-primary', primary);
-    rootStyle.setProperty('--brand-primary-dark', `color-mix(in srgb, ${primary} 78%, #0f172a)`);
+    rootStyle.setProperty('--brand-primary-dark', `color-mix(in srgb, ${primary} 50%, #0F3D4C)`);
     rootStyle.setProperty('--brand-primary-soft', `color-mix(in srgb, ${primary} 12%, #ffffff)`);
     rootStyle.setProperty('--brand-primary-ring', `color-mix(in srgb, ${primary} 30%, transparent)`);
   }, [clinicaConfig.color_primario]);
@@ -484,13 +484,13 @@ export function App() {
       )}
 
       {/* 1. TOP HEADER (Responsive, Clean & Uncluttered) */}
-      <header className="bg-white/95 backdrop-blur-md border-b border-cyan-100 shadow-2xs px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 sm:gap-3 sticky top-0 z-40">
+      <header className="bg-white/95 backdrop-blur-md border-b border-[#D9E8EC] shadow-2xs px-2.5 sm:px-5 py-2.5 flex items-center justify-between gap-1.5 sm:gap-3 sticky top-0 z-40">
         {/* Left: Mobile menu button & Brand (With guaranteed responsive truncation) */}
-        <div className="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
+        <div className="flex items-center space-x-2 sm:space-x-3 min-w-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-1.5 text-slate-600 hover:text-cyan-800 rounded-xl hover:bg-cyan-50"
+            className="md:hidden p-1.5 text-slate-600 hover:text-[#0F3D4C] rounded-xl hover:bg-[#F0FDFA] shrink-0"
             title="Abrir menú"
             aria-label="Abrir menú de navegación"
           >
@@ -498,7 +498,7 @@ export function App() {
           </button>
 
           <div
-            className="flex items-center space-x-2.5 cursor-pointer group shrink-0"
+            className="flex items-center space-x-2 sm:space-x-2.5 cursor-pointer group min-w-0"
             onClick={() => setActiveSection(isAssistant ? 'consultas' : 'dashboard')}
             title={isAssistant ? 'Ir a la Agenda y Recepción' : 'Ir al Dashboard Principal'}
           >
@@ -506,26 +506,40 @@ export function App() {
               <img
                 src={clinicaConfig.logotipo_url}
                 alt={clinicaConfig.nombre_comercial}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl object-contain bg-white p-1 border border-cyan-200 shadow-2xs group-hover:scale-105 transition-transform shrink-0"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl object-contain bg-white p-1 border border-[#D9E8EC] shadow-2xs group-hover:scale-105 transition-transform shrink-0"
               />
             ) : (
               <KonenekohIsotipo
                 variant="badge"
                 primaryColor={clinicaConfig.color_primario}
                 className="w-9 h-9 sm:w-10 sm:h-10 shadow-2xs group-hover:scale-105 transition-transform shrink-0"
-                title={clinicaConfig.nombre_comercial}
+                title={clinicaConfig.nombre_comercial || 'KoneneKoh SmileMaker Dental Suite'}
               />
             )}
-            <div className="hidden xs:block min-w-0 max-w-[120px] sm:max-w-[170px] md:max-w-[240px]">
-              <h1 className="text-sm sm:text-base md:text-lg font-black tracking-tight text-[#0f4c5c] leading-tight truncate">
-                {clinicaConfig.nombre_comercial}
-              </h1>
-              <p
-                className="text-[11px] font-bold tracking-wider uppercase truncate"
-                style={{ color: 'var(--brand-primary-dark)' }}
-              >
-                {clinicaConfig.eslogan || 'Smile Maker'}
-              </p>
+            <div className="min-w-0 max-w-[138px] sm:max-w-[230px] md:max-w-[280px]">
+              {(!clinicaConfig.nombre_comercial || /^konenekoh/i.test(clinicaConfig.nombre_comercial)) ? (
+                <>
+                  <h1 className="text-sm sm:text-base md:text-lg font-black tracking-tight leading-tight truncate">
+                    <span className="text-[#0F3D4C]">Konene</span>
+                    <span className="text-[#0D9488]">Koh</span>
+                  </h1>
+                  <p className="text-[10px] sm:text-[11px] font-extrabold tracking-wider uppercase text-[#0D9488] truncate">
+                    SmileMaker <span className="hidden sm:inline">· Dental Suite</span>
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h1 className="text-sm sm:text-base md:text-lg font-black tracking-tight text-[#0F3D4C] leading-tight truncate">
+                    {clinicaConfig.nombre_comercial}
+                  </h1>
+                  <p
+                    className="text-[10px] sm:text-[11px] font-bold tracking-wider uppercase truncate"
+                    style={{ color: 'var(--brand-primary-dark)' }}
+                  >
+                    {clinicaConfig.eslogan || 'KoneneKoh SmileMaker Dental Suite'}
+                  </p>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -553,23 +567,23 @@ export function App() {
         </div>
 
         {/* Center: Global Search Bar + Ctrl+K Quick Palette Trigger */}
-        <div className="flex-1 min-w-[110px] max-w-xs sm:max-w-md mx-1 sm:mx-2">
+        <div className="hidden sm:block flex-1 min-w-[140px] max-w-md mx-2">
           <div className="relative flex items-center">
-            <Search className="absolute left-3 text-cyan-600 pointer-events-none" size={15} />
+            <Search className="absolute left-3 text-[#0D9488] pointer-events-none" size={15} />
             <input
               type="text"
               placeholder="Buscar paciente por nombre o folio..."
               aria-label="Filtrar lista de pacientes"
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
-              className="w-full pl-9 pr-16 py-1.5 bg-[#f0f9fa] hover:bg-white focus:bg-white border border-cyan-200 rounded-full text-xs text-slate-800 focus:outline-none transition-all shadow-2xs truncate"
+              className="w-full pl-9 pr-16 py-1.5 bg-[#F4F9FA] hover:bg-white focus:bg-white border border-[#D9E8EC] focus:border-[#0D9488] rounded-full text-xs text-slate-800 focus:outline-none transition-all shadow-2xs truncate"
             />
             <button
               type="button"
               onClick={() => setShowQuickSearch(true)}
               aria-label="Abrir buscador rápido de pacientes (Ctrl+K)"
               title="Buscador rápido de pacientes (Ctrl+K / Cmd+K)"
-              className="hidden sm:inline-flex items-center gap-1 absolute right-1.5 px-2 py-0.5 text-[11px] font-bold text-slate-500 hover:text-cyan-800 bg-white border border-slate-200 rounded-full shadow-2xs transition-colors"
+              className="inline-flex items-center gap-1 absolute right-1.5 px-2 py-0.5 text-[11px] font-bold text-slate-500 hover:text-[#0F3D4C] bg-white border border-slate-200 rounded-full shadow-2xs transition-colors"
             >
               <span>Ctrl+K</span>
             </button>
@@ -577,7 +591,16 @@ export function App() {
         </div>
 
         {/* Right: Primary Action [+ Paciente] & User Profile Avatar Dropdown */}
-        <div className="flex items-center space-x-1.5 sm:space-x-2.5 shrink-0 relative">
+        <div className="flex items-center space-x-1 sm:space-x-2.5 shrink-0 relative">
+          <button
+            type="button"
+            onClick={() => setShowQuickSearch(true)}
+            aria-label="Buscar paciente"
+            title="Buscar paciente"
+            className="sm:hidden p-2 rounded-xl border border-[#D9E8EC] bg-[#F4F9FA] hover:bg-white text-[#0F3D4C] shrink-0"
+          >
+            <Search size={15} />
+          </button>
           {/* Read-Only mode alert badge (if expired) */}
           {licenciaStatus.isReadOnly && (
             <button
@@ -595,10 +618,10 @@ export function App() {
           <button
             type="button"
             onClick={() => setShowTourModal(true)}
-            className="px-2.5 sm:px-3 py-2 text-xs font-bold rounded-xl border border-cyan-200 bg-cyan-50/70 hover:bg-cyan-100 text-cyan-800 transition-all flex items-center space-x-1.5 shrink-0"
+            className="px-2.5 sm:px-3 py-2 text-xs font-bold rounded-xl border border-[#99F6E4] bg-[#F0FDFA] hover:bg-[#CCFBF1] text-[#0F3D4C] transition-all flex items-center space-x-1.5 shrink-0"
             title="Abrir Tour Guiado y Referencia Rápida"
           >
-            <HelpCircle size={15} className="text-cyan-600 shrink-0" />
+            <HelpCircle size={15} className="text-[#0D9488] shrink-0" />
             <span className="hidden sm:inline">Guía</span>
           </button>
 
@@ -625,8 +648,8 @@ export function App() {
             title={licenciaStatus.isReadOnly ? 'Requiere licencia activa para crear pacientes' : 'Registrar nuevo paciente'}
           >
             {licenciaStatus.isReadOnly ? <Lock size={14} className="text-amber-600" /> : <UserPlus size={15} />}
-            <span className="hidden xs:inline">+ Paciente</span>
-            <span className="xs:hidden">+</span>
+            <span className="hidden sm:inline">+ Paciente</span>
+            <span className="sm:hidden">+</span>
           </button>
 
           {/* User Profile Avatar with Floating Dropdown */}
@@ -639,9 +662,9 @@ export function App() {
             >
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white font-black text-xs shadow-2xs shrink-0 ${
                 currentUser.rol === 'admin' 
-                  ? 'bg-gradient-to-tr from-[#0f4c5c] to-teal-600' 
+                  ? 'bg-gradient-to-tr from-[#0F3D4C] to-[#0D9488]' 
                   : currentUser.rol === 'medico'
-                  ? 'bg-gradient-to-tr from-cyan-600 to-blue-600'
+                  ? 'bg-gradient-to-tr from-[#0D9488] to-[#14B8A6]'
                   : 'bg-gradient-to-tr from-purple-600 to-indigo-600'
               }`}>
                 {currentUser.rol === 'admin' ? 'AD' : currentUser.rol === 'medico' ? 'MD' : 'RC'}
