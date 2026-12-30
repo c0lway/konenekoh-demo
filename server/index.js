@@ -1475,6 +1475,18 @@ app.put('/api/config/clinica', requireRoles('admin'), (req, res) => {
     const registro_ssa = c.registro_ssa !== undefined ? c.registro_ssa : (cur.registro_ssa || 'Reg. S.S.A. 20-045-QRO');
     const nota_pie_presupuesto = c.nota_pie_presupuesto !== undefined ? c.nota_pie_presupuesto : (cur.nota_pie_presupuesto || 'Este presupuesto tiene una vigencia de 30 días a partir de su emisión. Los costos y procedimientos pueden actualizarse según la evolución clínica del paciente.');
     const nota_pie_receta = c.nota_pie_receta !== undefined ? c.nota_pie_receta : (cur.nota_pie_receta || 'En caso de reacción alérgica o efecto adverso, suspenda el medicamento y comuníquese inmediatamente al consultorio.');
+    const whatsapp_tpl_saludo = c.whatsapp_tpl_saludo !== undefined
+      ? String(c.whatsapp_tpl_saludo)
+      : (cur.whatsapp_tpl_saludo || 'Hola {paciente}, le saludamos de {clinica}.');
+    const whatsapp_tpl_cita_recordatorio = c.whatsapp_tpl_cita_recordatorio !== undefined
+      ? String(c.whatsapp_tpl_cita_recordatorio)
+      : (cur.whatsapp_tpl_cita_recordatorio || 'Hola {paciente}, le recordamos su cita hoy en {clinica} a las {hora} hrs con {doctor}.');
+    const whatsapp_tpl_cita_confirmacion = c.whatsapp_tpl_cita_confirmacion !== undefined
+      ? String(c.whatsapp_tpl_cita_confirmacion)
+      : (cur.whatsapp_tpl_cita_confirmacion || 'Hola {paciente}, le confirmamos su cita en {clinica} el {fecha} a las {hora} hrs con {doctor}.');
+    const whatsapp_tpl_presupuesto = c.whatsapp_tpl_presupuesto !== undefined
+      ? String(c.whatsapp_tpl_presupuesto)
+      : (cur.whatsapp_tpl_presupuesto || 'Hola {paciente}, le compartimos su presupuesto {folio} de {clinica} por un total de ${total} MXN.\n\n{detalle}\nPara dudas o agendar su cita, contáctenos al {telefono}.');
     const color_primario = c.color_primario !== undefined ? c.color_primario : (cur.color_primario || '#06b6d4');
     const color_secundario = c.color_secundario !== undefined ? c.color_secundario : (cur.color_secundario || '#2ec4b6');
     const google_calendar_sync_enabled = c.google_calendar_sync_enabled !== undefined ? (c.google_calendar_sync_enabled ? 1 : 0) : (cur.google_calendar_sync_enabled !== undefined ? cur.google_calendar_sync_enabled : 1);
@@ -1485,11 +1497,13 @@ app.put('/api/config/clinica', requireRoles('admin'), (req, res) => {
       INSERT INTO clinica_config (
         id, nombre_comercial, eslogan, logotipo_url, direccion, telefono, whatsapp, email,
         sitio_web, rfc, responsable_sanitario, cedula_profesional, registro_ssa,
-        nota_pie_presupuesto, nota_pie_receta, color_primario, color_secundario,
+        nota_pie_presupuesto, nota_pie_receta,
+        whatsapp_tpl_saludo, whatsapp_tpl_cita_recordatorio, whatsapp_tpl_cita_confirmacion, whatsapp_tpl_presupuesto,
+        color_primario, color_secundario,
         google_calendar_sync_enabled, google_calendar_default_reminder, google_calendar_default_duration,
         updated_at
       ) VALUES (
-        1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP
+        1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP
       )
       ON CONFLICT(id) DO UPDATE SET
         nombre_comercial = excluded.nombre_comercial,
@@ -1506,6 +1520,10 @@ app.put('/api/config/clinica', requireRoles('admin'), (req, res) => {
         registro_ssa = excluded.registro_ssa,
         nota_pie_presupuesto = excluded.nota_pie_presupuesto,
         nota_pie_receta = excluded.nota_pie_receta,
+        whatsapp_tpl_saludo = excluded.whatsapp_tpl_saludo,
+        whatsapp_tpl_cita_recordatorio = excluded.whatsapp_tpl_cita_recordatorio,
+        whatsapp_tpl_cita_confirmacion = excluded.whatsapp_tpl_cita_confirmacion,
+        whatsapp_tpl_presupuesto = excluded.whatsapp_tpl_presupuesto,
         color_primario = excluded.color_primario,
         color_secundario = excluded.color_secundario,
         google_calendar_sync_enabled = excluded.google_calendar_sync_enabled,
@@ -1517,7 +1535,9 @@ app.put('/api/config/clinica', requireRoles('admin'), (req, res) => {
     const params = [
       nombre_comercial, eslogan, logotipo_url, direccion, telefono, whatsapp, email,
       sitio_web, rfc, responsable_sanitario, cedula_profesional, registro_ssa,
-      nota_pie_presupuesto, nota_pie_receta, color_primario, color_secundario,
+      nota_pie_presupuesto, nota_pie_receta,
+      whatsapp_tpl_saludo, whatsapp_tpl_cita_recordatorio, whatsapp_tpl_cita_confirmacion, whatsapp_tpl_presupuesto,
+      color_primario, color_secundario,
       google_calendar_sync_enabled, google_calendar_default_reminder, google_calendar_default_duration
     ];
 

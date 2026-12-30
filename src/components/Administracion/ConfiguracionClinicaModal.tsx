@@ -3,11 +3,18 @@ import { ClinicaConfig, LicenciaStatus, Location, Doctor, UserAccount, UserRole 
 import { api } from '../../services/api';
 import { toast, confirmAction } from '../UI/FeedbackProvider';
 import { KonenekohIsotipo, hasCustomClinicLogo } from '../UI/KonenekohIsotipo';
+import {
+  DEFAULT_WHATSAPP_TEMPLATES,
+  WHATSAPP_TEMPLATE_DEFINITIONS,
+  renderWhatsAppTemplate,
+  WhatsAppTemplateKey,
+} from '../../utils/whatsappTemplates';
 import { 
   X, Building2, Image as ImageIcon, MapPin, Phone, Mail, Globe, 
   FileBadge, ShieldCheck, Check, Upload, Palette, AlertCircle, Eye, FileText,
   CalendarSync, Stethoscope, Copy, CheckCheck, ExternalLink, Download, Plus, 
-  Trash2, Edit2, Users, Award, Sparkles, Clock, Key, Lock, Power, Unlock
+  Trash2, Edit2, Users, Award, Sparkles, Clock, Key, Lock, Power, Unlock,
+  MessageSquare, RotateCcw
 } from 'lucide-react';
 
 interface ConfiguracionClinicaModalProps {
@@ -36,7 +43,7 @@ export const ConfiguracionClinicaModal: React.FC<ConfiguracionClinicaModalProps>
   onOpenTour,
 }) => {
   const [formData, setFormData] = useState<ClinicaConfig>(initialConfig);
-  const [activeTab, setActiveTab] = useState<'general' | 'contacto' | 'legal' | 'pie_notas' | 'calendar' | 'doctores' | 'usuarios' | 'preview'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'contacto' | 'legal' | 'pie_notas' | 'whatsapp' | 'calendar' | 'doctores' | 'usuarios' | 'preview'>('general');
   const [saving, setSaving] = useState<boolean>(false);
   const [savedSuccess, setSavedSuccess] = useState<boolean>(false);
   const [uploadingLogo, setUploadingLogo] = useState<boolean>(false);
@@ -488,11 +495,11 @@ export const ConfiguracionClinicaModal: React.FC<ConfiguracionClinicaModalProps>
         </div>
 
         {/* Tab navigation */}
-        <div className="flex border-b border-slate-200 bg-slate-50 px-6 gap-2 pt-3 overflow-x-auto text-xs font-bold">
+        <div className="flex shrink-0 border-b border-slate-200 bg-slate-50 px-4 sm:px-6 gap-1.5 sm:gap-2 pt-3 overflow-x-auto text-xs font-bold">
           <button
             type="button"
             onClick={() => setActiveTab('general')}
-            className={`flex items-center space-x-2 px-4 py-2.5 rounded-t-xl transition-all border-b-2 ${
+            className={`flex items-center space-x-2 px-3.5 sm:px-4 py-2.5 rounded-t-xl transition-all border-b-2 whitespace-nowrap shrink-0 ${
               activeTab === 'general'
                 ? 'bg-white text-cyan-700 border-cyan-600 shadow-sm'
                 : 'text-slate-500 hover:text-slate-800 border-transparent'
@@ -505,7 +512,7 @@ export const ConfiguracionClinicaModal: React.FC<ConfiguracionClinicaModalProps>
           <button
             type="button"
             onClick={() => setActiveTab('contacto')}
-            className={`flex items-center space-x-2 px-4 py-2.5 rounded-t-xl transition-all border-b-2 ${
+            className={`flex items-center space-x-2 px-3.5 sm:px-4 py-2.5 rounded-t-xl transition-all border-b-2 whitespace-nowrap shrink-0 ${
               activeTab === 'contacto'
                 ? 'bg-white text-cyan-700 border-cyan-600 shadow-sm'
                 : 'text-slate-500 hover:text-slate-800 border-transparent'
@@ -518,7 +525,7 @@ export const ConfiguracionClinicaModal: React.FC<ConfiguracionClinicaModalProps>
           <button
             type="button"
             onClick={() => setActiveTab('legal')}
-            className={`flex items-center space-x-2 px-4 py-2.5 rounded-t-xl transition-all border-b-2 ${
+            className={`flex items-center space-x-2 px-3.5 sm:px-4 py-2.5 rounded-t-xl transition-all border-b-2 whitespace-nowrap shrink-0 ${
               activeTab === 'legal'
                 ? 'bg-white text-cyan-700 border-cyan-600 shadow-sm'
                 : 'text-slate-500 hover:text-slate-800 border-transparent'
@@ -531,7 +538,7 @@ export const ConfiguracionClinicaModal: React.FC<ConfiguracionClinicaModalProps>
           <button
             type="button"
             onClick={() => setActiveTab('pie_notas')}
-            className={`flex items-center space-x-2 px-4 py-2.5 rounded-t-xl transition-all border-b-2 ${
+            className={`flex items-center space-x-2 px-3.5 sm:px-4 py-2.5 rounded-t-xl transition-all border-b-2 whitespace-nowrap shrink-0 ${
               activeTab === 'pie_notas'
                 ? 'bg-white text-cyan-700 border-cyan-600 shadow-sm'
                 : 'text-slate-500 hover:text-slate-800 border-transparent'
@@ -543,8 +550,21 @@ export const ConfiguracionClinicaModal: React.FC<ConfiguracionClinicaModalProps>
 
           <button
             type="button"
+            onClick={() => setActiveTab('whatsapp')}
+            className={`flex items-center space-x-2 px-3.5 sm:px-4 py-2.5 rounded-t-xl transition-all border-b-2 whitespace-nowrap shrink-0 ${
+              activeTab === 'whatsapp'
+                ? 'bg-white text-emerald-700 border-emerald-600 shadow-sm'
+                : 'text-slate-500 hover:text-slate-800 border-transparent'
+            }`}
+          >
+            <MessageSquare size={15} />
+            <span>Mensajes WhatsApp</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab('calendar')}
-            className={`flex items-center space-x-2 px-4 py-2.5 rounded-t-xl transition-all border-b-2 ${
+            className={`flex items-center space-x-2 px-3.5 sm:px-4 py-2.5 rounded-t-xl transition-all border-b-2 whitespace-nowrap shrink-0 ${
               activeTab === 'calendar'
                 ? 'bg-white text-cyan-700 border-cyan-600 shadow-sm'
                 : 'text-slate-500 hover:text-slate-800 border-transparent'
@@ -557,7 +577,7 @@ export const ConfiguracionClinicaModal: React.FC<ConfiguracionClinicaModalProps>
           <button
             type="button"
             onClick={() => setActiveTab('doctores')}
-            className={`flex items-center space-x-2 px-4 py-2.5 rounded-t-xl transition-all border-b-2 ${
+            className={`flex items-center space-x-2 px-3.5 sm:px-4 py-2.5 rounded-t-xl transition-all border-b-2 whitespace-nowrap shrink-0 ${
               activeTab === 'doctores'
                 ? 'bg-white text-cyan-700 border-cyan-600 shadow-sm'
                 : 'text-slate-500 hover:text-slate-800 border-transparent'
@@ -573,7 +593,7 @@ export const ConfiguracionClinicaModal: React.FC<ConfiguracionClinicaModalProps>
           <button
             type="button"
             onClick={() => setActiveTab('usuarios')}
-            className={`flex items-center space-x-2 px-4 py-2.5 rounded-t-xl transition-all border-b-2 ${
+            className={`flex items-center space-x-2 px-3.5 sm:px-4 py-2.5 rounded-t-xl transition-all border-b-2 whitespace-nowrap shrink-0 ${
               activeTab === 'usuarios'
                 ? 'bg-white text-cyan-700 border-cyan-600 shadow-sm'
                 : 'text-slate-500 hover:text-slate-800 border-transparent'
@@ -589,7 +609,7 @@ export const ConfiguracionClinicaModal: React.FC<ConfiguracionClinicaModalProps>
           <button
             type="button"
             onClick={() => setActiveTab('preview')}
-            className={`flex items-center space-x-2 px-4 py-2.5 rounded-t-xl transition-all border-b-2 ${
+            className={`flex items-center space-x-2 px-3.5 sm:px-4 py-2.5 rounded-t-xl transition-all border-b-2 whitespace-nowrap shrink-0 ${
               activeTab === 'preview'
                 ? 'bg-white text-cyan-700 border-cyan-600 shadow-sm'
                 : 'text-slate-500 hover:text-slate-800 border-transparent'
@@ -915,6 +935,107 @@ export const ConfiguracionClinicaModal: React.FC<ConfiguracionClinicaModalProps>
                 <p className="text-[11px] text-slate-400 mt-1">
                   Aparecerá impreso al pie de la receta médica oficial al lado de la firma y cédula profesional.
                 </p>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 4B: MENSAJES WHATSAPP PERSONALIZABLES */}
+          {activeTab === 'whatsapp' && (
+            <div className="space-y-5 animate-in fade-in">
+              <div className="bg-emerald-50/70 p-4 rounded-2xl border border-emerald-200 flex items-start space-x-3 text-emerald-950 text-xs">
+                <MessageSquare size={18} className="text-emerald-600 mt-0.5 shrink-0" />
+                <div className="space-y-1">
+                  <p className="font-bold">Personaliza los textos que tu clínica envía por WhatsApp</p>
+                  <p className="text-emerald-800 leading-relaxed">
+                    Haz clic en las etiquetas de variables (por ejemplo <code className="px-1.5 py-0.5 bg-white rounded border border-emerald-200 font-mono text-[11px]">{'{paciente}'}</code> o <code className="px-1.5 py-0.5 bg-white rounded border border-emerald-200 font-mono text-[11px]">{'{hora}'}</code>) para insertarlas automáticamente con los datos reales de cada paciente, cita o presupuesto.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-5">
+                {WHATSAPP_TEMPLATE_DEFINITIONS.map((def) => {
+                  const rawVal = formData[def.key] !== undefined && formData[def.key] !== null
+                    ? String(formData[def.key])
+                    : DEFAULT_WHATSAPP_TEMPLATES[def.key];
+
+                  const previewText = renderWhatsAppTemplate(rawVal, def.key, {
+                    ...def.sampleVars,
+                    clinica: formData.nombre_comercial || def.sampleVars.clinica,
+                    telefono: formData.telefono || def.sampleVars.telefono,
+                  });
+
+                  const appendVariable = (token: string) => {
+                    const base = rawVal;
+                    const sep = base.length > 0 && !base.endsWith(' ') && !base.endsWith('\n') ? ' ' : '';
+                    handleChange(def.key, `${base}${sep}${token}`);
+                  };
+
+                  const restoreDefault = () => {
+                    handleChange(def.key as WhatsAppTemplateKey, DEFAULT_WHATSAPP_TEMPLATES[def.key]);
+                  };
+
+                  return (
+                    <div
+                      key={def.key}
+                      className="bg-slate-50/75 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h4 className="text-sm font-black text-slate-800">{def.title}</h4>
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">
+                              {def.whereUsed}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-500 mt-0.5">{def.subtitle}</p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={restoreDefault}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 transition-colors shrink-0 self-start"
+                        >
+                          <RotateCcw size={12} />
+                          <span>Restaurar predeterminado</span>
+                        </button>
+                      </div>
+
+                      <textarea
+                        rows={def.key === 'whatsapp_tpl_presupuesto' ? 4 : 2}
+                        value={rawVal}
+                        onChange={(e) => handleChange(def.key, e.target.value)}
+                        placeholder={DEFAULT_WHATSAPP_TEMPLATES[def.key]}
+                        className="w-full text-xs sm:text-sm p-3 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                      />
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">
+                          Variables:
+                        </span>
+                        {def.placeholders.map((ph) => (
+                          <button
+                            key={ph}
+                            type="button"
+                            onClick={() => appendVariable(ph)}
+                            className="px-2 py-0.5 rounded-lg text-[11px] font-mono font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors"
+                            title={`Insertar ${ph}`}
+                          >
+                            + {ph}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="bg-[#e7f8ef] border border-emerald-200/80 rounded-xl p-3 space-y-1">
+                        <span className="block text-[10px] font-black uppercase tracking-wider text-emerald-700">
+                          Vista previa del mensaje
+                        </span>
+                        <p className="text-xs text-slate-800 whitespace-pre-wrap leading-relaxed">
+                          {previewText}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}

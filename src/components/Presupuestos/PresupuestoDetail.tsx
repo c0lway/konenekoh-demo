@@ -4,6 +4,7 @@ import { OdontogramaView } from '../Odontograma/OdontogramaView';
 import { api } from '../../services/api';
 import { toast } from '../UI/FeedbackProvider';
 import { PresupuestoPrintModal } from './PresupuestoPrintModal';
+import { renderWhatsAppTemplate, buildWhatsAppUrl } from '../../utils/whatsappTemplates';
 import { 
   ArrowLeft, Save, Printer, Plus, Trash2, CheckCircle, Clock, 
   AlertCircle, DollarSign, FileText, Check, ShieldCheck, MessageSquare, Lock 
@@ -171,21 +172,29 @@ export const PresupuestoDetail: React.FC<PresupuestoDetailProps> = ({
   };
 
   const handleSendWhatsApp = () => {
-    const phoneNum = (patient.celular || patient.telefono || '').replace(/\D/g, '');
-    if (!phoneNum) {
+    const totalVal = calculateTotal();
+    const detalle = (presupuesto?.items || [])
+      .map((it, i) => `${i + 1}. ${it.diente ? `[Pieza #${it.diente}] ` : ''}${it.descripcion} - $${it.total.toFixed(2)}`)
+      .join('\n');
+    const text = renderWhatsAppTemplate(
+      config.whatsapp_tpl_presupuesto,
+      'whatsapp_tpl_presupuesto',
+      {
+        paciente: patient.nombre,
+        expediente: patient.expediente,
+        clinica: config.nombre_comercial,
+        folio: presupuesto?.folio || '',
+        total: totalVal.toFixed(2),
+        telefono: config.telefono,
+        detalle,
+      }
+    );
+    const url = buildWhatsAppUrl(patient.celular || patient.telefono, text);
+    if (!url) {
       toast.warning('El paciente no tiene número de celular o teléfono registrado.');
       return;
     }
-    const formattedPhone = phoneNum.length === 10 ? `52${phoneNum}` : phoneNum;
-    const totalVal = calculateTotal();
-    const textLines = [
-      `*${config.nombre_comercial}*`,
-      `Presupuesto Odontológico: *${presupuesto?.folio || ''}*`,
-      `Paciente: ${patient.nombre} (Exp. ${patient.expediente})`,
-      `Total Presupuestado: *$${totalVal.toFixed(2)} MXN*`,
-      `Para consultar el desglose completo o agendar su cita, llámenos al ${config.telefono}.`
-    ];
-    window.open(`https://wa.me/${formattedPhone}?text=${encodeURIComponent(textLines.join('\n'))}`, '_blank');
+    window.open(url, '_blank');
   };
 
   if (loading) {

@@ -336,6 +336,10 @@ export interface ClinicaConfig {
   registro_ssa?: string;
   nota_pie_presupuesto?: string;
   nota_pie_receta?: string;
+  whatsapp_tpl_saludo?: string;
+  whatsapp_tpl_cita_recordatorio?: string;
+  whatsapp_tpl_cita_confirmacion?: string;
+  whatsapp_tpl_presupuesto?: string;
   color_primario?: string;
   color_secundario?: string;
   google_calendar_sync_enabled?: number | boolean;

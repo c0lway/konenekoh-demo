@@ -42,6 +42,7 @@ const ModuleLoadingFallback: React.FC = () => (
   </div>
 );
 import { buildEffectiveLetterhead } from './utils/letterhead';
+import { renderWhatsAppTemplate, buildWhatsAppUrl } from './utils/whatsappTemplates';
 import {
   Search, Plus, UserPlus, Users, User, Calendar, Clipboard, ClipboardList,
   Wallet, Banknote, MessageSquare, ShoppingBag, Info, Award, Crown, Baby, MapPin,
@@ -1431,6 +1432,7 @@ export function App() {
                 selectedPatient={selectedPatient}
                 locations={locations}
                 currentLocationId={activeLocationFilter}
+                clinicaConfig={clinicaConfig}
                 onSelectPatient={(id) => {
                   setSelectedPatientId(id);
                   setActiveSection(isAssistant ? 'generales' : 'presupuestos');
@@ -1551,9 +1553,18 @@ export function App() {
                           <button
                             type="button"
                             onClick={() => {
-                              const num = (selectedPatient.celular || selectedPatient.telefono || '').replace(/\D/g, '');
-                              const msg = `Hola ${selectedPatient.nombre}, le saludamos de KoneneKoh Smile Maker.`;
-                              window.open(`https://wa.me/52${num}?text=${encodeURIComponent(msg)}`, '_blank');
+                              const msg = renderWhatsAppTemplate(
+                                clinicaConfig.whatsapp_tpl_saludo,
+                                'whatsapp_tpl_saludo',
+                                {
+                                  paciente: selectedPatient.nombre,
+                                  clinica: clinicaConfig.nombre_comercial,
+                                  telefono: clinicaConfig.telefono,
+                                  expediente: selectedPatient.expediente,
+                                }
+                              );
+                              const url = buildWhatsAppUrl(selectedPatient.celular || selectedPatient.telefono, msg);
+                              if (url) window.open(url, '_blank');
                             }}
                             className="w-8 h-8 rounded-full bg-[#00b4d8] hover:bg-[#0096c7] text-white flex items-center justify-center shadow-xs transition-transform hover:scale-110"
                             title="Enviar mensaje por WhatsApp"
@@ -1710,6 +1721,7 @@ export function App() {
                     patient={selectedPatient}
                     locations={locations}
                     doctors={doctors}
+                    clinicaConfig={clinicaConfig}
                     onUpdatePatient={(upd) => {
                       setPatients(patients.map(p => p.id === upd.id ? upd : p));
                     }}

@@ -3,6 +3,7 @@ import { Presupuesto, PresupuestoItem, Patient, ClinicaConfig } from '../../type
 import { api } from '../../services/api';
 import { toast, promptAction } from '../UI/FeedbackProvider';
 import { KonenekohIsotipo, hasCustomClinicLogo } from '../UI/KonenekohIsotipo';
+import { renderWhatsAppTemplate, buildWhatsAppUrl } from '../../utils/whatsappTemplates';
 import { X, Printer, ShieldCheck, CheckCircle2, MessageSquare, Mail, Download } from 'lucide-react';
 
 interface PresupuestoPrintModalProps {
@@ -69,14 +70,28 @@ export const PresupuestoPrintModal: React.FC<PresupuestoPrintModalProps> = ({
   };
 
   const handleSendWhatsApp = () => {
-    const phoneNum = (patient.celular || patient.telefono || '').replace(/\D/g, '');
-    if (!phoneNum) {
+    const detalle = items
+      .map((it, i) => `${i + 1}. ${it.diente ? `[Pieza #${it.diente}] ` : ''}${it.descripcion} - $${it.total.toFixed(2)}`)
+      .join('\n');
+    const text = renderWhatsAppTemplate(
+      clinicaConfig.whatsapp_tpl_presupuesto,
+      'whatsapp_tpl_presupuesto',
+      {
+        paciente: patient.nombre,
+        expediente: patient.expediente,
+        clinica: clinicaConfig.nombre_comercial,
+        folio: presupuesto.folio,
+        total: calculateTotal().toFixed(2),
+        telefono: clinicaConfig.telefono,
+        detalle,
+      }
+    );
+    const url = buildWhatsAppUrl(patient.celular || patient.telefono, text);
+    if (!url) {
       toast.warning('El paciente no tiene número de celular o teléfono registrado.');
       return;
     }
-    const text = buildShareText();
-    const formattedPhone = phoneNum.length === 10 ? `52${phoneNum}` : phoneNum;
-    window.open(`https://wa.me/${formattedPhone}?text=${encodeURIComponent(text)}`, '_blank');
+    window.open(url, '_blank');
   };
 
   const handleSendEmail = async () => {

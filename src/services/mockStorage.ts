@@ -48,7 +48,11 @@ const DEFAULT_CONFIG: ClinicaConfig = {
   color_primario: '#0D9488',
   color_secundario: '#0F3D4C',
   nota_pie_presupuesto: 'Presupuesto válido por 30 días naturales. Los tratamientos se pagan conforme avanzan las citas.',
-  nota_pie_receta: 'Favor de no automedicarse. Cualquier duda o reacción adversa comunicarse de inmediato al teléfono de urgencias 24/7.'
+  nota_pie_receta: 'Favor de no automedicarse. Cualquier duda o reacción adversa comunicarse de inmediato al teléfono de urgencias 24/7.',
+  whatsapp_tpl_saludo: 'Hola {paciente}, le saludamos de {clinica}.',
+  whatsapp_tpl_cita_recordatorio: 'Hola {paciente}, le recordamos su cita hoy en {clinica} a las {hora} hrs con {doctor}.',
+  whatsapp_tpl_cita_confirmacion: 'Hola {paciente}, le confirmamos su cita en {clinica} el {fecha} a las {hora} hrs con {doctor}.',
+  whatsapp_tpl_presupuesto: 'Hola {paciente}, le compartimos su presupuesto {folio} de {clinica} por un total de ${total} MXN.\n\n{detalle}\nPara dudas o agendar su cita, contáctenos al {telefono}.',
 };
 
 const DEFAULT_LOCATIONS: Location[] = [

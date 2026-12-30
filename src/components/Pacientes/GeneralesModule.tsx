@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Patient, Location, Doctor } from '../../types';
+import { Patient, Location, Doctor, ClinicaConfig } from '../../types';
 import { api } from '../../services/api';
 import { toast } from '../UI/FeedbackProvider';
 import { getPatientAvatarUrl } from '../../utils/patientAvatar';
+import { renderWhatsAppTemplate, buildWhatsAppUrl } from '../../utils/whatsappTemplates';
 import { 
   Edit2, Save, X, Phone, Mail, MapPin, Calendar, 
   User, FileText, Check, Users, ShieldCheck, Building2, 
@@ -14,6 +15,7 @@ interface GeneralesModuleProps {
   patient: Patient;
   locations?: Location[];
   doctors?: Doctor[];
+  clinicaConfig?: ClinicaConfig;
   onUpdatePatient: (updated: Patient) => void;
 }
 
@@ -21,6 +23,7 @@ export const GeneralesModule: React.FC<GeneralesModuleProps> = ({
   patient, 
   locations = [], 
   doctors: doctorsProp,
+  clinicaConfig,
   onUpdatePatient 
 }) => {
   const [doctorsList, setDoctorsList] = useState<Doctor[]>(doctorsProp || []);
@@ -763,8 +766,18 @@ export const GeneralesModule: React.FC<GeneralesModuleProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        const msg = `Hola ${formData.nombre}, le saludamos de KoneneKoh Dental.`;
-                        window.open(`https://wa.me/52${(formData.celular || '').replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');
+                        const msg = renderWhatsAppTemplate(
+                          clinicaConfig?.whatsapp_tpl_saludo,
+                          'whatsapp_tpl_saludo',
+                          {
+                            paciente: formData.nombre,
+                            clinica: clinicaConfig?.nombre_comercial,
+                            telefono: clinicaConfig?.telefono,
+                            expediente: patient.expediente,
+                          }
+                        );
+                        const url = buildWhatsAppUrl(formData.celular, msg);
+                        if (url) window.open(url, '_blank');
                       }}
                       className="text-[11px] text-emerald-700 hover:text-emerald-900 font-bold underline"
                     >

@@ -320,6 +320,10 @@ export function initDatabase() {
         registro_ssa TEXT DEFAULT 'Reg. S.S.A. 20-045-QRO',
         nota_pie_presupuesto TEXT DEFAULT 'Este presupuesto tiene una vigencia de 30 días a partir de su emisión. Los costos y procedimientos pueden actualizarse según la evolución clínica del paciente.',
         nota_pie_receta TEXT DEFAULT 'En caso de reacción alérgica o efecto adverso, suspenda el medicamento y comuníquese inmediatamente al consultorio.',
+        whatsapp_tpl_saludo TEXT DEFAULT 'Hola {paciente}, le saludamos de {clinica}.',
+        whatsapp_tpl_cita_recordatorio TEXT DEFAULT 'Hola {paciente}, le recordamos su cita hoy en {clinica} a las {hora} hrs con {doctor}.',
+        whatsapp_tpl_cita_confirmacion TEXT DEFAULT 'Hola {paciente}, le confirmamos su cita en {clinica} el {fecha} a las {hora} hrs con {doctor}.',
+        whatsapp_tpl_presupuesto TEXT DEFAULT 'Hola {paciente}, le compartimos su presupuesto {folio} de {clinica} por un total de \${total} MXN.',
         color_primario TEXT DEFAULT '#0D9488',
         color_secundario TEXT DEFAULT '#0F3D4C',
         google_calendar_sync_enabled INTEGER DEFAULT 1,
@@ -333,6 +337,10 @@ export function initDatabase() {
     db.run(`ALTER TABLE clinica_config ADD COLUMN google_calendar_default_reminder INTEGER DEFAULT 30`, () => {});
     db.run(`ALTER TABLE clinica_config ADD COLUMN google_calendar_default_duration INTEGER DEFAULT 45`, () => {});
     db.run(`ALTER TABLE clinica_config ADD COLUMN calendar_feed_token TEXT`, () => {});
+    db.run(`ALTER TABLE clinica_config ADD COLUMN whatsapp_tpl_saludo TEXT DEFAULT 'Hola {paciente}, le saludamos de {clinica}.'`, () => {});
+    db.run(`ALTER TABLE clinica_config ADD COLUMN whatsapp_tpl_cita_recordatorio TEXT DEFAULT 'Hola {paciente}, le recordamos su cita hoy en {clinica} a las {hora} hrs con {doctor}.'`, () => {});
+    db.run(`ALTER TABLE clinica_config ADD COLUMN whatsapp_tpl_cita_confirmacion TEXT DEFAULT 'Hola {paciente}, le confirmamos su cita en {clinica} el {fecha} a las {hora} hrs con {doctor}.'`, () => {});
+    db.run(`ALTER TABLE clinica_config ADD COLUMN whatsapp_tpl_presupuesto TEXT DEFAULT 'Hola {paciente}, le compartimos su presupuesto {folio} de {clinica} por un total de \${total} MXN.'`, () => {});
 
     // Seed default clinic config (and ensure calendar_feed_token exists)
     db.get('SELECT id, calendar_feed_token FROM clinica_config WHERE id = 1', (err, row) => {

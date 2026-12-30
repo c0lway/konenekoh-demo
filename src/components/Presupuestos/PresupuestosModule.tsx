@@ -4,6 +4,7 @@ import { api } from '../../services/api';
 import { toast, confirmAction } from '../UI/FeedbackProvider';
 import { PresupuestoDetail } from './PresupuestoDetail';
 import { PresupuestoPrintModal } from './PresupuestoPrintModal';
+import { renderWhatsAppTemplate, buildWhatsAppUrl } from '../../utils/whatsappTemplates';
 import { 
   Plus, FileText, Mail, Trash2, Edit3, Eye, Printer,
   CheckSquare, Activity, Calendar, FileCheck, MessageSquare, Lock 
@@ -323,14 +324,25 @@ export const PresupuestosModule: React.FC<PresupuestosModuleProps> = ({
                         <button
                           type="button"
                           onClick={() => {
-                            const num = (patient.celular || patient.telefono || '').replace(/\D/g, '');
-                            if (!num) {
+                            const text = renderWhatsAppTemplate(
+                              defaultConfig.whatsapp_tpl_presupuesto,
+                              'whatsapp_tpl_presupuesto',
+                              {
+                                paciente: patient.nombre,
+                                expediente: patient.expediente,
+                                clinica: defaultConfig.nombre_comercial,
+                                folio: p.folio,
+                                total: p.total.toFixed(2),
+                                telefono: defaultConfig.telefono,
+                                detalle: '',
+                              }
+                            );
+                            const url = buildWhatsAppUrl(patient.celular || patient.telefono, text);
+                            if (!url) {
                               toast.warning('El paciente no tiene teléfono o celular registrado.');
                               return;
                             }
-                            const phone = num.length === 10 ? `52${num}` : num;
-                            const text = `Hola ${patient.nombre}, le compartimos su presupuesto ${p.folio} de ${defaultConfig.nombre_comercial} por un total de $${p.total.toFixed(2)} MXN.`;
-                            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
+                            window.open(url, '_blank');
                           }}
                           className="px-2 py-1 text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-all flex items-center space-x-1 font-bold text-[11px]"
                           title="Enviar por WhatsApp"

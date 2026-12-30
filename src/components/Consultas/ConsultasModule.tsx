@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Consulta, Patient, Location, Doctor } from '../../types';
+import { Consulta, Patient, Location, Doctor, ClinicaConfig } from '../../types';
 import { api } from '../../services/api';
 import { toast, confirmAction } from '../UI/FeedbackProvider';
+import { renderWhatsAppTemplate, buildWhatsAppUrl } from '../../utils/whatsappTemplates';
 import { 
   Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock, 
   User, Users, Plus, CheckCircle, AlertCircle, Phone, 
@@ -16,6 +17,7 @@ interface ConsultasModuleProps {
   onSelectPatient?: (patientId: number) => void;
   locations?: Location[];
   currentLocationId?: number | 'all';
+  clinicaConfig?: ClinicaConfig;
 }
 
 export interface DoctorSpecialist {
@@ -150,6 +152,7 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
   onSelectPatient,
   locations = [],
   currentLocationId = 'all',
+  clinicaConfig,
 }) => {
   const [consultas, setConsultas] = useState<Consulta[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -762,7 +765,8 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => {
-                                    const msg = `Hola ${doc.nombre}, te contacto desde KoneneKoh Dental Cloud para consultar horarios disponibles.`;
+                                    const clinicaNombre = clinicaConfig?.nombre_comercial || 'KoneneKoh SmileMaker';
+                                    const msg = `Hola ${doc.nombre}, te contacto desde ${clinicaNombre} para consultar horarios disponibles.`;
                                     window.open(`https://wa.me/${doc.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank');
                                   }}
                                   className="w-8 h-8 rounded-full bg-[#00b4d8] hover:bg-[#0096c7] text-white flex items-center justify-center shadow-xs transition-transform hover:scale-110"
@@ -1383,8 +1387,21 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                           <button
                             type="button"
                             onClick={() => {
-                              const msg = `Hola ${c.paciente_nombre}, le recordamos su cita hoy en KoneneKoh Dental a las ${c.hora_inicio} hrs.`;
-                              window.open(`https://wa.me/52${c.paciente_celular}?text=${encodeURIComponent(msg)}`, '_blank');
+                              const msg = renderWhatsAppTemplate(
+                                clinicaConfig?.whatsapp_tpl_cita_recordatorio,
+                                'whatsapp_tpl_cita_recordatorio',
+                                {
+                                  paciente: c.paciente_nombre,
+                                  clinica: clinicaConfig?.nombre_comercial,
+                                  fecha: c.fecha,
+                                  hora: c.hora_inicio,
+                                  doctor: c.doctor,
+                                  telefono: clinicaConfig?.telefono,
+                                  expediente: c.paciente_expediente,
+                                }
+                              );
+                              const url = buildWhatsAppUrl(c.paciente_celular, msg);
+                              if (url) window.open(url, '_blank');
                             }}
                             className="p-2 text-emerald-600 hover:bg-emerald-100 rounded-xl transition-colors"
                             title="Enviar recordatorio por WhatsApp"
@@ -1527,8 +1544,21 @@ export const ConsultasModule: React.FC<ConsultasModuleProps> = ({
                           <button
                             type="button"
                             onClick={() => {
-                              const msg = `Hola ${c.paciente_nombre}, le confirmamos su cita en KoneneKoh Dental el ${c.fecha} a las ${c.hora_inicio}.`;
-                              window.open(`https://wa.me/52${c.paciente_celular}?text=${encodeURIComponent(msg)}`, '_blank');
+                              const msg = renderWhatsAppTemplate(
+                                clinicaConfig?.whatsapp_tpl_cita_confirmacion,
+                                'whatsapp_tpl_cita_confirmacion',
+                                {
+                                  paciente: c.paciente_nombre,
+                                  clinica: clinicaConfig?.nombre_comercial,
+                                  fecha: c.fecha,
+                                  hora: c.hora_inicio,
+                                  doctor: c.doctor,
+                                  telefono: clinicaConfig?.telefono,
+                                  expediente: c.paciente_expediente,
+                                }
+                              );
+                              const url = buildWhatsAppUrl(c.paciente_celular, msg);
+                              if (url) window.open(url, '_blank');
                             }}
                             className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg"
                             title="Enviar WhatsApp"

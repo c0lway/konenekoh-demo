@@ -333,3 +333,34 @@ test('Fase 4: Creación de pacientes sin número de expediente genera código ú
   const updated = await putRes.json();
   assert.equal(updated.expediente, p1.expediente);
 });
+
+test('Fase 5: Personalización persiste plantillas de WhatsApp y las conserva en actualizaciones parciales', async () => {
+  const customSaludo = 'Buen día {paciente}, te saludamos con cariño desde {clinica}.';
+  const customRec = 'Hola {paciente}, te recordamos tu cita hoy a las {hora} con {doctor} en {clinica}.';
+
+  const saveRes = await fetch(`${baseUrl}/api/config/clinica`, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      nombre_comercial: 'Clínica Dental Prueba',
+      whatsapp_tpl_saludo: customSaludo,
+      whatsapp_tpl_cita_recordatorio: customRec,
+    }),
+  });
+  assert.equal(saveRes.status, 200);
+  const saved = await saveRes.json();
+  assert.equal(saved.whatsapp_tpl_saludo, customSaludo);
+  assert.equal(saved.whatsapp_tpl_cita_recordatorio, customRec);
+
+  // Actualización parcial sin enviar campos whatsapp_tpl_* debe conservarlos
+  const partialRes = await fetch(`${baseUrl}/api/config/clinica`, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ eslogan: 'Nuevo Eslogan' }),
+  });
+  assert.equal(partialRes.status, 200);
+  const partial = await partialRes.json();
+  assert.equal(partial.eslogan, 'Nuevo Eslogan');
+  assert.equal(partial.whatsapp_tpl_saludo, customSaludo);
+  assert.equal(partial.whatsapp_tpl_cita_recordatorio, customRec);
+});
