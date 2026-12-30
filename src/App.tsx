@@ -1769,13 +1769,13 @@ export function App() {
       </div>
 
       {/* 3. FOOTER */}
-      <footer className="bg-white/80 backdrop-blur-md border-t border-slate-200 px-4 sm:px-6 py-2 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
+      <footer className="bg-white/85 backdrop-blur-md border-t border-[#D9E8EC] px-4 sm:px-6 py-2 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center space-x-2">
           <span className="text-base">🦉</span>
-          <span className="font-bold text-slate-700">C+Tera</span>
-          <span>• KoneneKoh Smile Maker Web 2.0 Pro</span>
+          <span className="font-extrabold text-[#0F3D4C]">Byterah</span>
+          <span>• KoneneKoh SmileMaker Dental Suite Web 2.0 Pro</span>
         </div>
-        <div className="flex items-center space-x-3 text-cyan-700 font-semibold text-[11px]">
+        <div className="flex items-center space-x-3 text-[#0D9488] font-semibold text-[11px]">
           <span>Notación FDI (Adulto & Pediátrico)</span>
           <span>•</span>
           <span>Base de Datos SQLite Sincronizada</span>
