@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { RecetaMedica, Patient, ClinicaConfig } from '../../types';
 import { X, Printer, ShieldCheck, Pill, AlertTriangle, FileText } from 'lucide-react';
+import { KonenekohIsotipo, hasCustomClinicLogo } from '../UI/KonenekohIsotipo';
 
 interface RecetaPrintModalProps {
   isOpen: boolean;
@@ -120,19 +121,19 @@ export const RecetaPrintModal: React.FC<RecetaPrintModalProps> = ({
             style={{ borderColor: clinicaConfig.color_primario || '#06b6d4' }}
           >
             <div className="flex items-start space-x-3.5">
-              {clinicaConfig.logotipo_url ? (
+              {hasCustomClinicLogo(clinicaConfig.logotipo_url) ? (
                 <img
                   src={clinicaConfig.logotipo_url}
                   alt={clinicaConfig.nombre_comercial}
                   className={`${isLandscape ? 'h-12 w-12' : 'h-16 w-16'} object-contain rounded-xl p-1 border border-slate-200`}
                 />
               ) : (
-                <div
-                  className={`${isLandscape ? 'h-12 w-12 text-base' : 'h-16 w-16 text-xl'} rounded-xl flex items-center justify-center font-black text-white shadow-sm`}
-                  style={{ backgroundColor: clinicaConfig.color_primario || '#06b6d4' }}
-                >
-                  KK
-                </div>
+                <KonenekohIsotipo
+                  variant="badge"
+                  primaryColor={clinicaConfig.color_primario}
+                  className={isLandscape ? 'h-12 w-12' : 'h-16 w-16'}
+                  title={clinicaConfig.nombre_comercial}
+                />
               )}
               <div className="space-y-0.5">
                 <h1

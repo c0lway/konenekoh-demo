@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="/sitio/demo/favicon.svg" />
   <title>KoneneKoh — CRM Comercial, Prospección y Licencias</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -21,8 +22,14 @@
   <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#0f4c5c] via-teal-800 to-[#0077b6]">
     <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md p-7 space-y-6">
       <div class="flex items-center space-x-3">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#0077b6] to-[#2ec4b6] flex items-center justify-center font-black text-white text-lg shadow-md">
-          KK
+        <div class="w-12 h-12 shrink-0 flex items-center justify-center">
+          <svg viewBox="0 0 64 64" class="w-12 h-12 drop-shadow-sm" aria-hidden="true">
+            <rect x="2" y="2" width="60" height="60" rx="15" fill="#0F3D4C"/>
+            <path fill="#FFFFFF" d="M 15 14 L 23.5 14 L 23.5 29.5 L 39.5 14 L 49.5 14 L 29 34 L 23.5 39 L 23.5 50 L 15 50 Z"/>
+            <path fill="#0D9488" d="M 23.5 36.2 C 28.5 48.8, 42.5 52.5, 51.5 40.8 C 43.8 46.8, 33 44.2, 28.5 33.8 Z"/>
+            <path fill="#14B8A6" d="M 24.5 35.8 C 29.2 47.4, 42 50.6, 51.5 40.8 C 43.8 45.2, 33.8 42.8, 29.2 33.2 Z"/>
+            <rect x="41.5" y="26.5" width="6.2" height="6.2" rx="1.6" fill="#14B8A6"/>
+          </svg>
         </div>
         <div>
           <span class="text-[10px] font-black uppercase tracking-wider text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded-full border border-cyan-200">
@@ -62,8 +69,12 @@
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center space-x-2.5 min-w-0">
-            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center font-black text-cyan-200 shadow-xs shrink-0">
-              KK
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-[#0F3D4C]/80 border border-white/25 flex items-center justify-center shadow-xs shrink-0 p-1">
+              <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+                <path fill="#FFFFFF" d="M 15 14 L 23.5 14 L 23.5 29.5 L 39.5 14 L 49.5 14 L 29 34 L 23.5 39 L 23.5 50 L 15 50 Z"/>
+                <path fill="#14B8A6" d="M 24.5 35.8 C 29.2 47.4, 42 50.6, 51.5 40.8 C 43.8 45.2, 33.8 42.8, 29.2 33.2 Z"/>
+                <rect x="41.5" y="26.5" width="6.2" height="6.2" rx="1.6" fill="#14B8A6"/>
+              </svg>
             </div>
             <div class="min-w-0">
               <h1 class="text-sm sm:text-base font-black tracking-tight truncate">KoneneKoh — CRM &amp; Licencias</h1>
@@ -110,11 +121,15 @@
           </a>
           <a href="/presentacion/" target="_blank" rel="noopener noreferrer"
             class="px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 text-amber-100 border border-amber-300/30 font-bold transition-colors shrink-0">
-            Presentación PDF
+            Presentación (Local)
           </a>
           <a href="https://c0lway.github.io/konenekoh-demo/" target="_blank" rel="noopener noreferrer"
             class="px-2.5 py-1 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 text-sky-100 border border-sky-300/30 font-bold transition-colors shrink-0">
             Página Web (GitHub)
+          </a>
+          <a href="https://c0lway.github.io/konenekoh-demo/presentacion/" target="_blank" rel="noopener noreferrer"
+            class="px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 text-amber-100 border border-amber-300/30 font-bold transition-colors shrink-0">
+            Presentación (GitHub)
           </a>
           <a href="https://c0lway.github.io/konenekoh-demo/demo/?demo=true" target="_blank" rel="noopener noreferrer"
             class="px-2.5 py-1 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 text-emerald-100 border border-emerald-300/30 font-bold transition-colors shrink-0">

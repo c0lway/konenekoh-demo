@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ClinicaConfig, UserAccount } from '../../types';
 import { api, isDemoHost, isLocalDemo } from '../../services/api';
+import { KonenekohIsotipo, hasCustomClinicLogo } from '../UI/KonenekohIsotipo';
 import { 
   Lock, User, Eye, EyeOff, ShieldCheck, ArrowRight, 
   Sparkles, Stethoscope, Calendar, DollarSign, Printer
@@ -64,20 +65,20 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         
         {/* Clinic Identity Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center p-3 bg-white rounded-3xl shadow-lg border border-cyan-100 mb-2">
-            {clinicaConfig.logotipo_url ? (
+          <div className="inline-flex items-center justify-center p-2.5 bg-white rounded-3xl shadow-lg border border-cyan-100 mb-2">
+            {hasCustomClinicLogo(clinicaConfig.logotipo_url) ? (
               <img
                 src={clinicaConfig.logotipo_url}
                 alt={clinicaConfig.nombre_comercial}
                 className="w-16 h-16 object-contain rounded-2xl"
               />
             ) : (
-              <div 
-                className="w-16 h-16 rounded-2xl flex items-center justify-center font-black text-2xl text-white shadow-md"
-                style={{ backgroundColor: clinicaConfig.color_primario || '#00b4d8' }}
-              >
-                KK
-              </div>
+              <KonenekohIsotipo
+                variant="badge"
+                primaryColor={clinicaConfig.color_primario}
+                className="w-16 h-16"
+                title={clinicaConfig.nombre_comercial || 'KoneneKoh Dental'}
+              />
             )}
           </div>
 

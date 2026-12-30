@@ -519,6 +519,12 @@ if (fs.existsSync(DOCS_DIR)) {
     res.sendFile(path.join(DOCS_DIR, 'presentacion_konenekoh.html'));
   });
   app.use('/presentacion', express.static(DOCS_DIR));
+
+  app.use('/sitio/presentacion', redirectIfExactNoSlash('/sitio/presentacion', '/sitio/presentacion/'));
+  app.get('/sitio/presentacion/', (req, res) => {
+    res.sendFile(path.join(DOCS_DIR, 'presentacion_konenekoh.html'));
+  });
+  app.use('/sitio/presentacion', express.static(DOCS_DIR));
 }
 
 // Resumen KPI + Listado completo

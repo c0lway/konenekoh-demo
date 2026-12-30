@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Presupuesto, PresupuestoItem, Patient, ClinicaConfig } from '../../types';
 import { api } from '../../services/api';
 import { toast, promptAction } from '../UI/FeedbackProvider';
+import { KonenekohIsotipo, hasCustomClinicLogo } from '../UI/KonenekohIsotipo';
 import { X, Printer, ShieldCheck, CheckCircle2, MessageSquare, Mail, Download } from 'lucide-react';
 
 interface PresupuestoPrintModalProps {
@@ -162,19 +163,19 @@ export const PresupuestoPrintModal: React.FC<PresupuestoPrintModalProps> = ({
           {/* 1. CLINIC LETTERHEAD HEADER */}
           <div className="flex items-start justify-between border-b-2 pb-5" style={{ borderColor: clinicaConfig.color_primario || '#06b6d4' }}>
             <div className="flex items-start space-x-4">
-              {clinicaConfig.logotipo_url ? (
+              {hasCustomClinicLogo(clinicaConfig.logotipo_url) ? (
                 <img
                   src={clinicaConfig.logotipo_url}
                   alt={clinicaConfig.nombre_comercial}
                   className="h-20 w-20 object-contain rounded-xl p-1 border border-slate-200"
                 />
               ) : (
-                <div
-                  className="h-20 w-20 rounded-xl flex items-center justify-center font-black text-2xl text-white shadow-sm"
-                  style={{ backgroundColor: clinicaConfig.color_primario || '#06b6d4' }}
-                >
-                  KK
-                </div>
+                <KonenekohIsotipo
+                  variant="badge"
+                  primaryColor={clinicaConfig.color_primario}
+                  className="h-20 w-20"
+                  title={clinicaConfig.nombre_comercial}
+                />
               )}
               <div className="space-y-0.5">
                 <h1 className="text-xl font-black tracking-tight" style={{ color: clinicaConfig.color_primario || '#06b6d4' }}>

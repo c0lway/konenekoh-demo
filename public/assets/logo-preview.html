@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KoneneKoh Smile Maker — Historial &amp; Brand Logo Kit</title>
+  <link rel="icon" type="image/svg+xml" href="./konenekoh-logo-mark.svg" />
+  <style>
+    :root {
+      --teal: #0D9488;
+      --navy: #0F3D4C;
+      --bg: #F4F9FA;
+      --border: #D9E8EC;
+      --text: #0F172A;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 28px 20px 72px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1140px; margin: 0 auto; display: grid; gap: 28px; }
+    .hero {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .hero h1 { font-size: 22px; font-weight: 800; color: var(--navy); }
+    .hero p { font-size: 14px; color: var(--muted); max-width: 650px; margin-top: 6px; }
+    .swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+    .swatch {
+      display: flex; align-items: center; gap: 8px;
+      background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 12px; font-size: 12px; font-weight: 700;
+    }
+    .dot { width: 18px; height: 18px; border-radius: 6px; border: 1px solid rgba(15, 23, 42, 0.12); }
+
+    .section-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+    }
+    .section-bar h2 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .section-bar p { font-size: 13px; color: var(--muted); }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .filter-btn.is-active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 768px) {
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .card.is-fav {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.16);
+    }
+    .card.is-winner {
+      border-color: #D97706;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.24), 0 12px 28px rgba(15, 61, 76, 0.10);
+    }
+    .card.is-hidden { display: none; }
+    .card { min-width: 0; }
+    .hero > *, .section-bar > * { min-width: 0; }
+    .card-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .head-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .badge-new { background: #CCFBF1; color: #0F766E; }
+    .badge-finalist { background: #FEF3C7; color: #B45309; }
+    .badge-hist { background: #E2E8F0; color: #334155; }
+    .card-head code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--teal);
+      background: #F0FDFA;
+      border: 1px solid #CCFBF1;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .fav-btn {
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .card.is-fav .fav-btn {
+      background: #0D9488;
+      border-color: #0D9488;
+      color: #ffffff;
+    }
+
+    .stage {
+      padding: 28px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 152px;
+      flex: 1;
+    }
+    .stage-light { background: #FFFFFF; }
+    .stage-tint { background: #F0F9FA; }
+    .stage-dark { background: #0F3D4C; }
+    .stage img { max-width: 100%; height: auto; display: block; }
+
+    .opt-showcase {
+      padding: 22px 20px;
+      background: #FFFFFF;
+      display: grid;
+      gap: 18px;
+      flex: 1;
+    }
+    .opt-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .opt-horiz {
+      flex: 1 1 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FAFDFD;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 14px 12px;
+    }
+    .opt-horiz img { max-width: 100%; height: auto; display: block; }
+    .opt-marks {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      padding: 10px 14px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .size-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .sizes-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 24px;
+      padding: 28px 20px;
+      background: #ffffff;
+      flex: 1;
+    }
+    .note-box {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+      background: #FAFDFD;
+    }
+
+    /* Panel superior de Votación y Finalista Ganadora */
+    .decision-panel {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 900px) {
+      .decision-panel {
+        grid-template-columns: 1.05fr 1fr;
+        align-items: stretch;
+      }
+    }
+    .decision-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .decision-box.has-winner {
+      border-color: #D97706;
+      background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 42%);
+    }
+    .decision-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .decision-head h2 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .decision-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .winner-preview {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      background: #FFFFFF;
+      border: 1px solid #FDE68A;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .winner-thumb-mark {
+      width: 56px;
+      height: 56px;
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+    }
+    .winner-thumb-horiz {
+      flex: 1 1 180px;
+      min-width: 0;
+      background: #FAFDFD;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .winner-thumb-horiz img { max-width: 100%; max-height: 52px; height: auto; display: block; }
+    .winner-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .winner-title { font-size: 15px; font-weight: 800; color: var(--navy); }
+    .winner-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #0F766E;
+      background: #F0FDFA;
+      border: 1px solid #CCFBF1;
+      padding: 3px 8px;
+      border-radius: 999px;
+      word-break: break-all;
+    }
+    .winner-empty {
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 18px 14px;
+      font-size: 13px;
+      color: var(--muted);
+      background: #FAFDFD;
+    }
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .mini-btn:hover { background: #F0FDFA; border-color: var(--teal); }
+    .mini-btn.is-primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #FFFFFF;
+    }
+    .mini-btn.is-primary:hover { background: #0F766E; }
+    .mini-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .leaderboard-list {
+      display: grid;
+      gap: 10px;
+    }
+    .lb-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #FAFDFD;
+    }
+    .lb-row.is-winner {
+      border-color: #D97706;
+      background: #FFFBEB;
+    }
+    .lb-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 180px;
+    }
+    .lb-info img {
+      width: 32px;
+      height: 32px;
+      flex: 0 0 auto;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      padding: 3px;
+    }
+    .lb-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.25;
+    }
+    .lb-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .lb-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Barra de votación y selección en cada tarjeta */
+    .vote-bar {
+      padding: 12px 18px 14px;
+      border-top: 1px solid var(--border);
+      background: #FFFFFF;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card.is-winner .vote-bar {
+      background: #FFFBEB;
+      border-top-color: #FDE68A;
+    }
+    .vote-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .vote-btn {
+      border: 1px solid #99F6E4;
+      background: #F0FDFA;
+      color: #0F766E;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .vote-btn:hover { background: #CCFBF1; }
+    .vote-dec-btn {
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .vote-dec-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .vote-count {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+      background: #F1F5F9;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .select-winner-btn {
+      border: 1px solid #0F3D4C;
+      background: #0F3D4C;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .select-winner-btn:hover { background: #0D9488; border-color: #0D9488; }
+    .card.is-winner .select-winner-btn,
+    .select-winner-btn.is-selected {
+      background: #D97706;
+      border-color: #D97706;
+      color: #FFFFFF;
+    }
+    .finalist-toggle-btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .card[data-finalist="true"] .finalist-toggle-btn {
+      background: #FEF3C7;
+      border-color: #FCD34D;
+      color: #92400E;
+    }
+    .winner-pill {
+      display: none;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #D97706;
+      color: #FFFFFF;
+    }
+    .card.is-winner .winner-pill { display: inline-flex; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <h1>KoneneKoh Smile Maker — Archivo y Laboratorio de Marca</h1>
+        <p>
+          Historial acumulado de todas tus propuestas (10 opciones en total), destacando tus finalistas actuales con votación en vivo y selección única de ganadora.
+        </p>
+      </div>
+      <div class="swatches">
+        <div class="swatch"><span class="dot" style="background:#0D9488"></span>#0D9488 Teal Clínico</div>
+        <div class="swatch"><span class="dot" style="background:#0F3D4C"></span>#0F3D4C Azul Petróleo</div>
+        <div class="swatch"><span class="dot" style="background:#FFFFFF"></span>#FFFFFF Blanco Puro</div>
+      </div>
+    </section>
+
+    <!-- PANEL DE VOTACIÓN Y FINALISTA GANADORA -->
+    <section id="decision-panel" class="decision-panel" aria-label="Votación y selección de finalista">
+      <div id="winner-box" class="decision-box">
+        <div class="decision-head">
+          <h2>🏆 Finalista Ganadora Seleccionada</h2>
+          <div class="action-row">
+            <button type="button" id="copy-winner-btn" class="mini-btn is-primary" disabled>📋 Copiar selección</button>
+            <button type="button" id="clear-winner-btn" class="mini-btn" disabled>Quitar</button>
+          </div>
+        </div>
+        <div id="winner-content" class="winner-empty">
+          Aún no has seleccionado una finalista definitiva. Vota por tus favoritas y pulsa <strong>«🏆 Seleccionar Finalista»</strong> en la ganadora.
+        </div>
+      </div>
+
+      <div class="decision-box">
+        <div class="decision-head">
+          <div>
+            <h2>🗳️ Votación de Finalistas</h2>
+            <p class="decision-sub">Suma votos para comparar tus finalistas y elige una sola ganadora.</p>
+          </div>
+          <div class="action-row">
+            <button type="button" id="jump-finalists-btn" class="mini-btn">Ver finalistas</button>
+            <button type="button" id="reset-votes-btn" class="mini-btn">Reiniciar votos</button>
+          </div>
+        </div>
+        <div id="leaderboard-list" class="leaderboard-list"></div>
+      </div>
+    </section>
+
+    <!-- HISTORIAL + NUEVAS OPCIONES -->
+    <section class="section-bar">
+      <div>
+        <h2>Catálogo de Propuestas (#01 – #10)</h2>
+        <p>Cada tarjeta incluye el isotipo a 64 px, 32 px y 16 px, versión horizontal, votación y selección de finalista.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filtrar propuestas">
+        <button type="button" class="filter-btn is-active" data-filter="all">Todas (10)</button>
+        <button type="button" class="filter-btn" data-filter="finalist" id="filter-finalist-btn">Finalistas (3)</button>
+        <button type="button" class="filter-btn" data-filter="new">4 Nuevas (#07–#10)</button>
+        <button type="button" class="filter-btn" data-filter="history">Historial (#01–#06)</button>
+        <button type="button" class="filter-btn" data-filter="fav" id="filter-fav-btn">Favoritas (0)</button>
+      </div>
+    </section>
+
+    <div class="grid-2" id="proposals-grid">
+      <!-- NUEVA #07 -->
+      <article class="card" data-category="new" data-id="opt-07">
+        <div class="card-head">
+          <div class="head-meta">
+            <span class="badge badge-new">Nueva #07</span>
+            <span>Corona + Sonrisa + Nodo</span>
+          </div>
+          <button type="button" class="fav-btn" onclick="toggleFav('opt-07')">☆ Favorita</button>
+        </div>
+        <div class="opt-showcase">
+          <div class="opt-row">
+            <div class="opt-horiz">
+              <img src="./history/v7-corona-sonrisa-nodo-horizontal.svg" alt="Opción 07 Horizontal" />
+            </div>
+            <div class="opt-marks">
+              <div class="size-item"><img src="./history/v7-corona-sonrisa-nodo-mark.svg" width="64" height="64" alt="64px" /><span>64px</span></div>
+              <div class="size-item"><img src="./history/v7-corona-sonrisa-nodo-mark.svg" width="32" height="32" alt="32px" /><span>32px</span></div>
+              <div class="size-item"><img src="./history/v7-corona-sonrisa-nodo-mark.svg" width="16" height="16" alt="16px" /><span>16px</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="note-box">
+          <strong>Fusión directa de tus 3 finalistas:</strong> pilares de corona dental (#03), sonrisa ascendente (#02) y nodo oclusal limpio.
+        </div>
+      </article>
+
+      <!-- NUEVA #08 -->
+      <article class="card" data-category="new" data-id="opt-08">
+        <div class="card-head">
+          <div class="head-meta">
+            <span class="badge badge-new">Nueva #08</span>
+            <span>Diente Suizo Facetado Pro</span>
+          </div>
+          <button type="button" class="fav-btn" onclick="toggleFav('opt-08')">☆ Favorita</button>
+        </div>
+        <div class="opt-showcase">
+          <div class="opt-row">
+            <div class="opt-horiz">
+              <img src="./history/v8-diente-suizo-pro-horizontal.svg" alt="Opción 08 Horizontal" />
+            </div>
+            <div class="opt-marks">
+              <div class="size-item"><img src="./history/v8-diente-suizo-pro-mark.svg" width="64" height="64" alt="64px" /><span>64px</span></div>
+              <div class="size-item"><img src="./history/v8-diente-suizo-pro-mark.svg" width="32" height="32" alt="32px" /><span>32px</span></div>
+              <div class="size-item"><img src="./history/v8-diente-suizo-pro-mark.svg" width="16" height="16" alt="16px" /><span>16px</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="note-box">
+          <strong>Evolución de #05:</strong> canal interior más ceñido y biseles más definidos para unir con mayor fuerza la silueta molar y la letra K.
+        </div>
+      </article>
+
+      <!-- NUEVA #09 -->
+      <article class="card" data-category="new" data-id="opt-09">
+        <div class="card-head">
+          <div class="head-meta">
+            <span class="badge badge-new">Nueva #09</span>
+            <span>K Cortada por Onda Sonrisa</span>
+          </div>
+          <button type="button" class="fav-btn" onclick="toggleFav('opt-09')">☆ Favorita</button>
+        </div>
+        <div class="opt-showcase">
+          <div class="opt-row">
+            <div class="opt-horiz">
+              <img src="./history/v9-k-corte-sonrisa-horizontal.svg" alt="Opción 09 Horizontal" />
+            </div>
+            <div class="opt-marks">
+              <div class="size-item"><img src="./history/v9-k-corte-sonrisa-mark.svg" width="64" height="64" alt="64px" /><span>64px</span></div>
+              <div class="size-item"><img src="./history/v9-k-corte-sonrisa-mark.svg" width="32" height="32" alt="32px" /><span>32px</span></div>
+              <div class="size-item"><img src="./history/v9-k-corte-sonrisa-mark.svg" width="16" height="16" alt="16px" /><span>16px</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="note-box">
+          <strong>Estilo Smile-Tech:</strong> K sólida atravesada por una cinta curva continua que simboliza sonrisa y alineador dental.
+        </div>
+      </article>
+
+      <!-- NUEVA #10 -->
+      <article class="card" data-category="new" data-id="opt-10">
+        <div class="card-head">
+          <div class="head-meta">
+            <span class="badge badge-new">Nueva #10</span>
+            <span>Síntesis 3 Cápsulas (Molar + K)</span>
+          </div>
+          <button type="button" class="fav-btn" onclick="toggleFav('opt-10')">☆ Favorita</button>
+        </div>
+        <div class="opt-showcase">
+          <div class="opt-row">
+            <div class="opt-horiz">
+              <img src="./history/v10-sintesis-capsulas-horizontal.svg" alt="Opción 10 Horizontal" />
+            </div>
+            <div class="opt-marks">
+              <div class="size-item"><img src="./history/v10-sintesis-capsulas-mark.svg" width="64" height="64" alt="64px" /><span>64px</span></div>
+              <div class="size-item"><img src="./history/v10-sintesis-capsulas-mark.svg" width="32" height="32" alt="32px" /><span>32px</span></div>
+              <div class="size-item"><img src="./history/v10-sintesis-capsulas-mark.svg" width="16" height="16" alt="16px" /><span>16px</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="note-box">
+          <strong>Minimalismo geométrico:</strong> tres trazos encapsulados en equilibrio formando una K abierta con lectura de cúspide y raíz dental.
+        </div>
+      </article>
+
+      <!-- FINALISTA #03 -->
+      <article class="card" data-category="history" data-finalist="true" data-id="opt-03">
+        <div class="card-head">
+          <div class="head-meta">
+            <span class="badge badge-finalist">★ Finalista #03</span>
+            <span>Corona Dental &amp; Pulso K</span>
+          </div>
+          <button type="button" class="fav-btn" onclick="toggleFav('opt-03')">☆ Favorita</button>
+        </div>
+        <div class="opt-showcase">
+          <div class="opt-row">
+            <div class="opt-horiz">
+              <img src="./history/v3-corona-pulso-horizontal.svg" alt="Opción 03 Horizontal" />
+            </div>
+            <div class="opt-marks">
+              <div class="size-item"><img src="./history/v3-corona-pulso-mark.svg" width="64" height="64" alt="64px" /><span>64px</span></div>
+              <div class="size-item"><img src="./history/v3-corona-pulso-mark.svg" width="32" height="32" alt="32px" /><span>32px</span></div>
+              <div class="size-item"><img src="./history/v3-corona-pulso-mark.svg" width="16" height="16" alt="16px" /><span>16px</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="note-box">
+          <strong>Finalista actual:</strong> dos pilares sugiriendo corona dental con punto oclusal digital y trazo K ascendente.
+        </div>
+      </article>
+
+      <!-- FINALISTA #05 -->
+      <article class="card" data-category="history" data-finalist="true" data-id="opt-05">
+        <div class="card-head">
+          <div class="head-meta">
+            <span class="badge badge-finalist">★ Finalista #05</span>
+            <span>Diente Suizo Bicolor</span>
+          </div>
+          <button type="button" class="fav-btn" onclick="toggleFav('opt-05')">☆ Favorita</button>
+        </div>
+        <div class="opt-showcase">
+          <div class="opt-row">
+            <div class="opt-horiz">
+              <img src="./history/v5-diente-k-suizo-horizontal.svg" alt="Opción 05 Horizontal" />
+            </div>
+            <div class="opt-marks">
+              <div class="size-item"><img src="./history/v5-diente-k-suizo-mark.svg" width="64" height="64" alt="64px" /><span>64px</span></div>
+              <div class="size-item"><img src="./history/v5-diente-k-suizo-mark.svg" width="32" height="32" alt="32px" /><span>32px</span></div>
+              <div class="size-item"><img src="./history/v5-diente-k-suizo-mark.svg" width="16" height="16" alt="16px" /><span>16px</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="note-box">
+          <strong>Finalista actual:</strong> molar directo formado por dos piezas sólidas limpias en petróleo y teal.
+        </div>
+      </article>
+
+      <!-- FINALISTA #02 -->
+      <article class="card" data-category="history" data-finalist="true" data-id="opt-02">
+        <div class="card-head">
+          <div class="head-meta">
+            <span class="badge badge-finalist">★ Finalista #02</span>
+            <span>K + Sonrisa + Nodo Digital</span>
+          </div>
+          <button type="button" class="fav-btn" onclick="toggleFav('opt-02')">☆ Favorita</button>
+        </div>
+        <div class="opt-showcase">
+          <div class="opt-row">
+            <div class="opt-horiz">
+              <img src="./history/v2-k-sonrisa-nodo-horizontal.svg" alt="Opción 02 Horizontal" />
+            </div>
+            <div class="opt-marks">
+              <div class="size-item"><img src="./history/v2-k-sonrisa-nodo-mark.svg" width="64" height="64" alt="64px" /><span>64px</span></div>
+              <div class="size-item"><img src="./history/v2-k-sonrisa-nodo-mark.svg" width="32" height="32" alt="32px" /><span>32px</span></div>
+              <div class="size-item"><img src="./history/v2-k-sonrisa-nodo-mark.svg" width="16" height="16" alt="16px" /><span>16px</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="note-box">
+          <strong>Finalista actual:</strong> monograma K con pierna convertida en sonrisa ascendente y micro nodo digital.
+        </div>
+      </article>
+
+      <!-- HISTORIAL #04 -->
+      <article class="card" data-category="history" data-id="opt-04">
+        <div class="card-head">
+          <div class="head-meta">
+            <span class="badge badge-hist">Historial #04</span>
+            <span>Escaneo 3D Hexagonal CAD-CAM</span>
+          </div>
+          <button type="button" class="fav-btn" onclick="toggleFav('opt-04')">☆ Favorita</button>
+        </div>
+        <div class="opt-showcase">
+          <div class="opt-row">
+            <div class="opt-horiz">
+              <img src="./history/v4-hex-cadcam-horizontal.svg" alt="Opción 04 Horizontal" />
+            </div>
+            <div class="opt-marks">
+              <div class="size-item"><img src="./history/v4-hex-cadcam-mark.svg" width="64" height="64" alt="64px" /><span>64px</span></div>
+              <div class="size-item"><img src="./history/v4-hex-cadcam-mark.svg" width="32" height="32" alt="32px" /><span>32px</span></div>
+              <div class="size-item"><img src="./history/v4-hex-cadcam-mark.svg" width="16" height="16" alt="16px" /><span>16px</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="note-box">
+          <strong>Historial:</strong> marco hexagonal de ingeniería CAD-CAM con monograma K y vértices luminosos.
+        </div>
+      </article>
+
+      <!-- HISTORIAL #06 -->
+      <article class="card" data-category="history" data-id="opt-06">
+        <div class="card-head">
+          <div class="head-meta">
+            <span class="badge badge-hist">Historial #06</span>
+            <span>Espejo Clínico &amp; K Editorial</span>
+          </div>
+          <button type="button" class="fav-btn" onclick="toggleFav('opt-06')">☆ Favorita</button>
+        </div>
+        <div class="opt-showcase">
+          <div class="opt-row">
+            <div class="opt-horiz">
+              <img src="./history/v6-espejo-clinico-horizontal.svg" alt="Opción 06 Horizontal" />
+            </div>
+            <div class="opt-marks">
+              <div class="size-item"><img src="./history/v6-espejo-clinico-mark.svg" width="64" height="64" alt="64px" /><span>64px</span></div>
+              <div class="size-item"><img src="./history/v6-espejo-clinico-mark.svg" width="32" height="32" alt="32px" /><span>32px</span></div>
+              <div class="size-item"><img src="./history/v6-espejo-clinico-mark.svg" width="16" height="16" alt="16px" /><span>16px</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="note-box">
+          <strong>Historial:</strong> emblema de espejo clínico de diagnóstico con letra K centrada.
+        </div>
+      </article>
+
+      <!-- HISTORIAL #01 -->
+      <article class="card" data-category="history" data-id="opt-01">
+        <div class="card-head">
+          <div class="head-meta">
+            <span class="badge badge-hist">Historial #01</span>
+            <span>Molar + Circuito K</span>
+          </div>
+          <button type="button" class="fav-btn" onclick="toggleFav('opt-01')">☆ Favorita</button>
+        </div>
+        <div class="opt-showcase">
+          <div class="opt-row">
+            <div class="opt-horiz">
+              <img src="./history/v1-molar-circuito-horizontal.svg" alt="Opción 01 Horizontal" />
+            </div>
+            <div class="opt-marks">
+              <div class="size-item"><img src="./history/v1-molar-circuito-mark.svg" width="64" height="64" alt="64px" /><span>64px</span></div>
+              <div class="size-item"><img src="./history/v1-molar-circuito-mark.svg" width="32" height="32" alt="32px" /><span>32px</span></div>
+              <div class="size-item"><img src="./history/v1-molar-circuito-mark.svg" width="16" height="16" alt="16px" /><span>16px</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="note-box">
+          <strong>Historial inicial:</strong> silueta de molar blanco con circuito K calado al interior.
+        </div>
+      </article>
+    </div>
+
+    <!-- ARCHIVOS BASE DEL KIT VECTORIAL -->
+    <section class="section-bar">
+      <div>
+        <h2>Variantes Base Activas en <code>public/assets/</code></h2>
+        <p>Ganadora definitiva aplicada: Finalista #02 — K + Sonrisa + Nodo Digital.</p>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-head">
+          <span>Logotipo Horizontal</span>
+          <code>konenekoh-logo-horizontal.svg</code>
+        </div>
+        <div class="stage stage-light">
+          <img src="./konenekoh-logo-horizontal.svg" alt="KoneneKoh Horizontal Logo" />
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span>Prueba de Escala Isotipo</span>
+          <code>konenekoh-logo-mark.svg</code>
+        </div>
+        <div class="sizes-row">
+          <div class="size-item"><img src="./konenekoh-logo-mark.svg" width="16" height="16" alt="16px" /><span>16px</span></div>
+          <div class="size-item"><img src="./konenekoh-logo-mark.svg" width="24" height="24" alt="24px" /><span>24px</span></div>
+          <div class="size-item"><img src="./konenekoh-logo-mark.svg" width="32" height="32" alt="32px" /><span>32px</span></div>
+          <div class="size-item"><img src="./konenekoh-logo-mark.svg" width="48" height="48" alt="48px" /><span>48px</span></div>
+          <div class="size-item"><img src="./konenekoh-logo-mark.svg" width="64" height="64" alt="64px" /><span>64px</span></div>
+          <div class="size-item"><img src="./konenekoh-logo-mark.svg" width="96" height="96" alt="96px" /><span>96px</span></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span>Monocromático Oscuro</span>
+          <code>konenekoh-logo-mono-dark.svg</code>
+        </div>
+        <div class="stage stage-tint">
+          <img src="./konenekoh-logo-mono-dark.svg" alt="KoneneKoh Monochrome Dark" />
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span>Monocromático Claro</span>
+          <code>konenekoh-logo-mono-light.svg</code>
+        </div>
+        <div class="stage stage-dark">
+          <img src="./konenekoh-logo-mono-light.svg" alt="KoneneKoh Monochrome Light" />
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <script>
+    const FAV_KEY = 'konenekoh_logo_favorites_v1';
+    const FINALISTS_KEY = 'konenekoh_logo_finalists_v1';
+    const VOTES_KEY = 'konenekoh_logo_votes_v1';
+    const WINNER_KEY = 'konenekoh_logo_winner_v1';
+    const DEFAULT_FINALISTS = ['opt-03', 'opt-05', 'opt-02'];
+    let currentFilter = 'all';
+
+    function readJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {}
+    }
+
+    function getFavs() {
+      const list = readJson(FAV_KEY, []);
+      return new Set(Array.isArray(list) ? list : []);
+    }
+
+    function getFinalists() {
+      const raw = readJson(FINALISTS_KEY, null);
+      if (Array.isArray(raw)) return new Set(raw);
+      return new Set(DEFAULT_FINALISTS);
+    }
+
+    function getVotes() {
+      const obj = readJson(VOTES_KEY, {});
+      return obj && typeof obj === 'object' ? obj : {};
+    }
+
+    function getWinner() {
+      try {
+        return localStorage.getItem(WINNER_KEY) || '';
+      } catch {
+        return '';
+      }
+    }
+
+    function setWinnerStorage(id) {
+      try {
+        if (id) localStorage.setItem(WINNER_KEY, id);
+        else localStorage.removeItem(WINNER_KEY);
+      } catch {}
+    }
+
+    function getProposalCatalog() {
+      const items = [];
+      document.querySelectorAll('#proposals-grid .card').forEach((card) => {
+        const id = card.getAttribute('data-id');
+        const headMeta = card.querySelector('.head-meta');
+        const badgeEl = headMeta ? headMeta.querySelector('.badge') : null;
+        const titleEl = headMeta ? headMeta.querySelectorAll('span')[1] : null;
+        const horizImg = card.querySelector('.opt-horiz img');
+        const markImg = card.querySelector('.opt-marks img');
+        items.push({
+          id,
+          card,
+          cat: card.getAttribute('data-category') || 'history',
+          badgeText: badgeEl ? badgeEl.textContent.trim() : id,
+          title: titleEl ? titleEl.textContent.trim() : id,
+          horizSrc: horizImg ? horizImg.getAttribute('src') : '',
+          markSrc: markImg ? markImg.getAttribute('src') : '',
+        });
+      });
+      return items;
+    }
+
+    function ensureCardControls() {
+      getProposalCatalog().forEach(({ id, card }) => {
+        const headMeta = card.querySelector('.head-meta');
+        if (headMeta && !headMeta.querySelector('.winner-pill')) {
+          const pill = document.createElement('span');
+          pill.className = 'winner-pill';
+          pill.textContent = '🏆 Ganadora';
+          headMeta.appendChild(pill);
+        }
+        if (!card.querySelector('.vote-bar')) {
+          const bar = document.createElement('div');
+          bar.className = 'vote-bar';
+          bar.innerHTML = `
+            <div class="vote-group">
+              <button type="button" class="vote-btn" data-action="vote" data-id="${id}">👍 Votar</button>
+              <span class="vote-count" data-role="vote-count">0 votos</span>
+              <button type="button" class="vote-dec-btn" data-action="unvote" data-id="${id}" title="Restar 1 voto" aria-label="Restar 1 voto">−1</button>
+            </div>
+            <div class="vote-group">
+              <button type="button" class="finalist-toggle-btn" data-action="toggle-finalist" data-id="${id}">Finalista</button>
+              <button type="button" class="select-winner-btn" data-action="select-winner" data-id="${id}">🏆 Seleccionar Finalista</button>
+            </div>
+          `;
+          card.appendChild(bar);
+        }
+      });
+    }
+
+    function formatVotes(n) {
+      return n === 1 ? '1 voto' : `${n} votos`;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderDecisionPanel(catalog, finalists, votes, winnerId) {
+      const winnerBox = document.getElementById('winner-box');
+      const winnerContent = document.getElementById('winner-content');
+      const copyBtn = document.getElementById('copy-winner-btn');
+      const clearBtn = document.getElementById('clear-winner-btn');
+      const lbList = document.getElementById('leaderboard-list');
+
+      const winnerItem = catalog.find((item) => item.id === winnerId);
+      if (winnerBox) winnerBox.classList.toggle('has-winner', Boolean(winnerItem));
+      if (copyBtn) copyBtn.disabled = !winnerItem;
+      if (clearBtn) clearBtn.disabled = !winnerItem;
+
+      if (winnerContent) {
+        if (!winnerItem) {
+          winnerContent.className = 'winner-empty';
+          winnerContent.innerHTML = 'Aún no has seleccionado una finalista definitiva. Vota por tus favoritas y pulsa <strong>«🏆 Seleccionar Finalista»</strong> en la ganadora.';
+        } else {
+          const wVotes = Number(votes[winnerItem.id] || 0);
+          winnerContent.className = 'winner-preview';
+          winnerContent.innerHTML = `
+            <div class="winner-thumb-mark"><img src="${escapeHtml(winnerItem.markSrc)}" width="42" height="42" alt="${escapeHtml(winnerItem.title)}" /></div>
+            <div class="winner-thumb-horiz"><img src="${escapeHtml(winnerItem.horizSrc)}" alt="${escapeHtml(winnerItem.title)} horizontal" /></div>
+            <div style="flex: 1 1 220px; min-width: 0; display: grid; gap: 6px;">
+              <div class="winner-meta">
+                <span class="winner-title">${escapeHtml(winnerItem.title)}</span>
+                <span class="vote-count">${formatVotes(wVotes)}</span>
+              </div>
+              <div class="action-row">
+                <span class="badge badge-finalist">${escapeHtml(winnerItem.badgeText)}</span>
+                <span class="winner-code">${escapeHtml(winnerItem.horizSrc)}</span>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      if (lbList) {
+        const finalistItems = catalog
+          .filter((item) => finalists.has(item.id))
+          .sort((a, b) => {
+            if (a.id === winnerId) return -1;
+            if (b.id === winnerId) return 1;
+            return Number(votes[b.id] || 0) - Number(votes[a.id] || 0);
+          });
+
+        if (finalistItems.length === 0) {
+          lbList.innerHTML = '<div class="winner-empty">No hay finalistas marcadas. Usa «☆ Pasar a Finalistas» en cualquier tarjeta.</div>';
+        } else {
+          lbList.innerHTML = finalistItems.map((item) => {
+            const count = Number(votes[item.id] || 0);
+            const isWin = item.id === winnerId;
+            return `
+              <div class="lb-row ${isWin ? 'is-winner' : ''}">
+                <div class="lb-info">
+                  <img src="${escapeHtml(item.markSrc)}" alt="${escapeHtml(item.title)}" />
+                  <div style="min-width:0;">
+                    <div class="lb-name">${isWin ? '🏆 ' : ''}${escapeHtml(item.title)}</div>
+                    <div class="lb-sub">${escapeHtml(item.badgeText)} · ${formatVotes(count)}</div>
+                  </div>
+                </div>
+                <div class="lb-controls">
+                  <button type="button" class="vote-btn" data-action="vote" data-id="${escapeHtml(item.id)}">👍 +1</button>
+                  <button type="button" class="vote-dec-btn" data-action="unvote" data-id="${escapeHtml(item.id)}" ${count <= 0 ? 'disabled' : ''}>−1</button>
+                  <button type="button" class="select-winner-btn ${isWin ? 'is-selected' : ''}" data-action="select-winner" data-id="${escapeHtml(item.id)}">${isWin ? '🏆 Ganadora' : '🏆 Elegir'}</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    function applyState() {
+      const favs = getFavs();
+      const finalists = getFinalists();
+      const votes = getVotes();
+      const winnerId = getWinner();
+      const catalog = getProposalCatalog();
+
+      catalog.forEach(({ id, card, cat }) => {
+        const isFav = favs.has(id);
+        const isFinalist = finalists.has(id);
+        const isWinner = winnerId === id;
+        const voteCount = Number(votes[id] || 0);
+
+        card.setAttribute('data-finalist', isFinalist ? 'true' : 'false');
+        card.classList.toggle('is-fav', isFav);
+        card.classList.toggle('is-winner', isWinner);
+
+        const favBtn = card.querySelector('.fav-btn');
+        if (favBtn) favBtn.textContent = isFav ? '★ Favorita' : '☆ Favorita';
+
+        const countEl = card.querySelector('[data-role="vote-count"]');
+        if (countEl) countEl.textContent = formatVotes(voteCount);
+
+        const decBtn = card.querySelector('[data-action="unvote"]');
+        if (decBtn) decBtn.disabled = voteCount <= 0;
+
+        const finBtn = card.querySelector('[data-action="toggle-finalist"]');
+        if (finBtn) {
+          finBtn.textContent = isFinalist ? '★ Finalista' : '☆ Pasar a Finalistas';
+        }
+
+        const winBtn = card.querySelector('[data-action="select-winner"]');
+        if (winBtn) {
+          winBtn.textContent = isWinner ? '🏆 Ganadora Seleccionada' : '🏆 Seleccionar Finalista';
+          winBtn.classList.toggle('is-selected', isWinner);
+        }
+
+        const badgeEl = card.querySelector('.head-meta .badge');
+        if (badgeEl && !badgeEl.dataset.originalText) {
+          badgeEl.dataset.originalText = badgeEl.textContent.trim();
+          badgeEl.dataset.originalClass = badgeEl.className;
+        }
+        if (badgeEl) {
+          if (isFinalist) {
+            badgeEl.className = 'badge badge-finalist';
+            const num = id.replace('opt-', '#');
+            badgeEl.textContent = `Finalista ${num}`;
+          } else {
+            badgeEl.className = badgeEl.dataset.originalClass || 'badge badge-hist';
+            badgeEl.textContent = badgeEl.dataset.originalText || id;
+          }
+        }
+
+        const visible =
+          currentFilter === 'all' ||
+          (currentFilter === 'fav' && isFav) ||
+          (currentFilter === 'finalist' && isFinalist) ||
+          currentFilter === cat;
+        card.classList.toggle('is-hidden', !visible);
+      });
+
+      const finFilterBtn = document.getElementById('filter-finalist-btn');
+      if (finFilterBtn) finFilterBtn.textContent = `Finalistas (${finalists.size})`;
+      const favFilterBtn = document.getElementById('filter-fav-btn');
+      if (favFilterBtn) favFilterBtn.textContent = `Favoritas (${favs.size})`;
+
+      renderDecisionPanel(catalog, finalists, votes, winnerId);
+    }
+
+    function toggleFav(id) {
+      const favs = getFavs();
+      if (favs.has(id)) favs.delete(id);
+      else favs.add(id);
+      writeJson(FAV_KEY, [...favs]);
+      applyState();
+    }
+
+    function changeVote(id, delta) {
+      const votes = getVotes();
+      const next = Math.max(0, Number(votes[id] || 0) + delta);
+      votes[id] = next;
+      writeJson(VOTES_KEY, votes);
+      applyState();
+    }
+
+    function toggleFinalist(id) {
+      const finalists = getFinalists();
+      if (finalists.has(id)) {
+        finalists.delete(id);
+        if (getWinner() === id) setWinnerStorage('');
+      } else {
+        finalists.add(id);
+      }
+      writeJson(FINALISTS_KEY, [...finalists]);
+      applyState();
+    }
+
+    function selectWinner(id) {
+      const current = getWinner();
+      if (current === id) {
+        setWinnerStorage('');
+      } else {
+        const finalists = getFinalists();
+        if (!finalists.has(id)) {
+          finalists.add(id);
+          writeJson(FINALISTS_KEY, [...finalists]);
+        }
+        setWinnerStorage(id);
+      }
+      applyState();
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter || 'all';
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.getAttribute('data-filter') === currentFilter);
+      });
+      applyState();
+    }
+
+    document.addEventListener('click', (event) => {
+      const actionBtn = event.target.closest('[data-action]');
+      if (!actionBtn) return;
+      const action = actionBtn.getAttribute('data-action');
+      const id = actionBtn.getAttribute('data-id');
+      if (!id) return;
+      if (action === 'vote') changeVote(id, 1);
+      else if (action === 'unvote') changeVote(id, -1);
+      else if (action === 'toggle-finalist') toggleFinalist(id);
+      else if (action === 'select-winner') selectWinner(id);
+    });
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setFilter(btn.getAttribute('data-filter') || 'all');
+      });
+    });
+
+    document.getElementById('jump-finalists-btn')?.addEventListener('click', () => {
+      setFilter('finalist');
+      document.getElementById('proposals-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    document.getElementById('reset-votes-btn')?.addEventListener('click', () => {
+      writeJson(VOTES_KEY, {});
+      applyState();
+    });
+
+    document.getElementById('clear-winner-btn')?.addEventListener('click', () => {
+      setWinnerStorage('');
+      applyState();
+    });
+
+    document.getElementById('copy-winner-btn')?.addEventListener('click', async () => {
+      const winnerId = getWinner();
+      const item = getProposalCatalog().find((c) => c.id === winnerId);
+      if (!item) return;
+      const text = `Ganadora KoneneKoh Smile Maker: ${item.badgeText} — ${item.title} (${item.id}) | Archivo: ${item.horizSrc}`;
+      const btn = document.getElementById('copy-winner-btn');
+      try {
+        await navigator.clipboard.writeText(text);
+        if (btn) {
+          btn.textContent = '✓ Selección copiada';
+          setTimeout(() => { btn.textContent = '📋 Copiar selección'; }, 1800);
+        }
+      } catch {
+        window.prompt('Copia tu selección ganadora:', text);
+      }
+    });
+
+    ensureCardControls();
+    applyState();
+  </script>
+</body>
+</html>

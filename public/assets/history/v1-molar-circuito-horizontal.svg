@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 96" width="348" height="96" role="img" aria-label="Opción Histórica 01 Horizontal">
+  <g transform="translate(8, 12)">
+    <rect x="2" y="2" width="68" height="68" rx="17" fill="#0D9488"/>
+    <path fill="#FFFFFF" d="M 23.2 14.5 C 15.8 14.5, 12.4 22, 13.5 30.5 C 14.4 37.2, 16.9 41.8, 18 49.2 C 19.2 56, 22 60, 26 60 C 29.4 60, 31.2 54.8, 32.8 50.2 C 34.2 46.5, 35 45.2, 36 45.2 C 37 45.2, 37.8 46.5, 39.2 50.2 C 40.8 54.8, 42.6 60, 46 60 C 50 60, 52.8 56, 54 49.2 C 55.1 41.8, 57.6 37.2, 58.5 30.5 C 59.6 22, 56.2 14.5, 48.8 14.5 C 43.2 14.5, 39.5 18.5, 36 18.5 C 32.5 18.5, 28.8 14.5, 23.2 14.5 Z"/>
+    <g fill="none" stroke="#0F3D4C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="26.5" y1="25.2" x2="26.5" y2="46.8"/>
+      <polyline points="42.5,25.2 28.2,35.5 42.5,45.8"/>
+    </g>
+    <g fill="#0F3D4C">
+      <circle cx="26.5" cy="25.2" r="3"/><circle cx="26.5" cy="46.8" r="3"/>
+      <circle cx="43.5" cy="25.2" r="3"/><circle cx="43.5" cy="45.8" r="3"/>
+    </g>
+    <circle cx="28.2" cy="35.5" r="2.4" fill="#0D9488"/>
+  </g>
+  <line x1="94" y1="20" x2="94" y2="76" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="110" y="46" font-family="'Plus Jakarta Sans', 'Inter', 'Montserrat', 'Segoe UI', system-ui, sans-serif" font-size="31" font-weight="800" letter-spacing="-0.6">
+    <tspan fill="#0F3D4C">Konene</tspan><tspan fill="#0D9488">Koh</tspan>
+  </text>
+  <text x="111" y="65" font-family="'Plus Jakarta Sans', 'Inter', 'Montserrat', 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="800" letter-spacing="4.2" fill="#0D9488">SMILE MAKER</text>
+  <text x="111" y="81" font-family="'Plus Jakarta Sans', 'Inter', 'Montserrat', 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.8" fill="#475569">Dental Software &amp; Technology</text>
+</svg>

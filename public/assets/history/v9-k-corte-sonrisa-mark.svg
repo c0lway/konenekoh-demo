@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Opción 09 — K Cortada por Onda Sonrisa">
+  <!-- #09: K Geométrica atravesada por curva de sonrisa/alineador en espacio negativo -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#0F3D4C"/>
+  <!-- Parte superior de la K -->
+  <path fill="#FFFFFF" d="M 16 14 L 24.5 14 L 24.5 28.5 L 40 14 L 50 14 L 31.5 31.5 C 25.5 31, 20 29.8, 16 28 Z"/>
+  <!-- Parte inferior de la K separada por una sonrisa limpia -->
+  <path fill="#FFFFFF" d="M 16 33.5 C 20 35.2, 24.5 36.2, 29 36.5 L 49.5 50 L 39 50 L 24.5 40 L 24.5 50 L 16 50 Z"/>
+  <!-- Cinta de Sonrisa Teal brillando en el corte central -->
+  <path fill="none" stroke="#14B8A6" stroke-width="4.2" stroke-linecap="round" d="M 13 30.5 C 24 36.8, 40 36.8, 51 30.5"/>
+</svg>

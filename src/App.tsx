@@ -11,6 +11,7 @@ import { useFeedback } from './components/UI/FeedbackProvider';
 import { ReadOnlyBanner } from './components/Licencia/ReadOnlyBanner';
 import { LoginScreen } from './components/Auth/LoginScreen';
 import { PatientQuickSearchModal } from './components/UI/PatientQuickSearchModal';
+import { KonenekohIsotipo, hasCustomClinicLogo } from './components/UI/KonenekohIsotipo';
 
 function lazyNamed<K extends string, T extends Record<K, React.ComponentType<any>>>(
   loader: () => Promise<T>,
@@ -73,7 +74,7 @@ export function App() {
   const [clinicaConfig, setClinicaConfig] = useState<ClinicaConfig>({
     nombre_comercial: 'KoneneKoh Smile Maker',
     eslogan: 'Odontopediatría & Ortodoncia Especializada',
-    logotipo_url: 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&q=80&w=250',
+    logotipo_url: '',
     direccion: 'Av. Candiles 512, Col. Candiles, Corregidora, Qro. C.P. 76903',
     telefono: '55 6969 3576',
     whatsapp: '55 6969 3576',
@@ -501,19 +502,19 @@ export function App() {
             onClick={() => setActiveSection(isAssistant ? 'consultas' : 'dashboard')}
             title={isAssistant ? 'Ir a la Agenda y Recepción' : 'Ir al Dashboard Principal'}
           >
-            {clinicaConfig.logotipo_url ? (
+            {hasCustomClinicLogo(clinicaConfig.logotipo_url) ? (
               <img
                 src={clinicaConfig.logotipo_url}
                 alt={clinicaConfig.nombre_comercial}
                 className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl object-contain bg-white p-1 border border-cyan-200 shadow-2xs group-hover:scale-105 transition-transform shrink-0"
               />
             ) : (
-              <div
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center text-white shadow-2xs group-hover:scale-105 transition-transform shrink-0"
-                style={{ backgroundColor: 'var(--brand-primary)' }}
-              >
-                <Sparkles size={18} />
-              </div>
+              <KonenekohIsotipo
+                variant="badge"
+                primaryColor={clinicaConfig.color_primario}
+                className="w-9 h-9 sm:w-10 sm:h-10 shadow-2xs group-hover:scale-105 transition-transform shrink-0"
+                title={clinicaConfig.nombre_comercial}
+              />
             )}
             <div className="hidden xs:block min-w-0 max-w-[120px] sm:max-w-[170px] md:max-w-[240px]">
               <h1 className="text-sm sm:text-base md:text-lg font-black tracking-tight text-[#0f4c5c] leading-tight truncate">

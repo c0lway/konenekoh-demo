@@ -349,7 +349,7 @@ export function initDatabase() {
             1,
             'KoneneKoh Smile Maker',
             'Odontopediatría & Ortodoncia Especializada',
-            'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&q=80&w=250',
+            '',
             'Av. Candiles 512, Col. Candiles, Corregidora, Qro. C.P. 76903',
             '55 6969 3576',
             '55 6969 3576',

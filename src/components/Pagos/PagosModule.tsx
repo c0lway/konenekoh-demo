@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Patient, PagosSummary, Pago, ClinicaConfig } from '../../types';
 import { api } from '../../services/api';
 import { toast, confirmAction, promptAction } from '../UI/FeedbackProvider';
+import { KonenekohIsotipo, hasCustomClinicLogo } from '../UI/KonenekohIsotipo';
 import { 
   Plus, CreditCard, Banknote, DollarSign, Calendar, Trash2, 
   ArrowDownCircle, CheckCircle2, AlertCircle, FileText, Wallet, Printer, X, Building2, User, Mail
@@ -437,16 +438,19 @@ export const PagosModule: React.FC<PagosModuleProps> = ({ patient }) => {
               {/* Letterhead */}
               <div className="flex items-start justify-between border-b-2 border-cyan-500 pb-4">
                 <div className="flex items-center space-x-3.5">
-                  {clinicaConfig?.logotipo_url ? (
+                  {hasCustomClinicLogo(clinicaConfig?.logotipo_url) ? (
                     <img
-                      src={clinicaConfig.logotipo_url}
+                      src={clinicaConfig!.logotipo_url}
                       alt="Logo"
                       className="h-14 w-14 object-contain rounded-lg"
                     />
                   ) : (
-                    <div className="h-14 w-14 bg-cyan-100 text-cyan-800 rounded-lg flex items-center justify-center font-black text-xl">
-                      KK
-                    </div>
+                    <KonenekohIsotipo
+                      variant="badge"
+                      primaryColor={clinicaConfig?.color_primario}
+                      className="h-14 w-14"
+                      title={clinicaConfig?.nombre_comercial || 'KoneneKoh Smile Maker'}
+                    />
                   )}
                   <div>
                     <h1 className="text-base font-black tracking-tight text-cyan-900">

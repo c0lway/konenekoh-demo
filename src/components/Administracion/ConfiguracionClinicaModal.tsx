@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ClinicaConfig, LicenciaStatus, Location, Doctor, UserAccount, UserRole } from '../../types';
 import { api } from '../../services/api';
 import { toast, confirmAction } from '../UI/FeedbackProvider';
+import { KonenekohIsotipo, hasCustomClinicLogo } from '../UI/KonenekohIsotipo';
 import { 
   X, Building2, Image as ImageIcon, MapPin, Phone, Mail, Globe, 
   FileBadge, ShieldCheck, Check, Upload, Palette, AlertCircle, Eye, FileText,
@@ -612,17 +613,19 @@ export const ConfiguracionClinicaModal: React.FC<ConfiguracionClinicaModalProps>
                   <span className="text-xs font-black uppercase text-slate-500 tracking-wider">Logotipo Actual</span>
                   
                   <div className="w-36 h-36 rounded-2xl bg-white border-2 border-dashed border-cyan-300 p-2 flex items-center justify-center overflow-hidden shadow-inner group relative">
-                    {formData.logotipo_url ? (
+                    {hasCustomClinicLogo(formData.logotipo_url) ? (
                       <img
                         src={formData.logotipo_url}
                         alt="Logotipo de la clínica"
                         className="max-h-full max-w-full object-contain"
                       />
                     ) : (
-                      <div className="text-slate-400 flex flex-col items-center">
-                        <ImageIcon size={36} className="mb-1" />
-                        <span className="text-[10px]">Sin logotipo</span>
-                      </div>
+                      <KonenekohIsotipo
+                        variant="badge"
+                        primaryColor={formData.color_primario}
+                        className="w-24 h-24"
+                        title="Isotipo KoneneKoh"
+                      />
                     )}
                   </div>
 
@@ -1264,16 +1267,19 @@ export const ConfiguracionClinicaModal: React.FC<ConfiguracionClinicaModalProps>
                   {/* Letterhead Header */}
                   <div className="flex items-start justify-between border-b-2 pb-4" style={{ borderColor: formData.color_primario || '#06b6d4' }}>
                     <div className="flex items-center space-x-3">
-                      {formData.logotipo_url ? (
+                      {hasCustomClinicLogo(formData.logotipo_url) ? (
                         <img
                           src={formData.logotipo_url}
                           alt="Logo"
                           className="h-14 w-14 object-contain rounded-lg"
                         />
                       ) : (
-                        <div className="h-14 w-14 bg-cyan-100 text-cyan-800 rounded-lg flex items-center justify-center font-black text-xl">
-                          KK
-                        </div>
+                        <KonenekohIsotipo
+                          variant="badge"
+                          primaryColor={formData.color_primario}
+                          className="h-14 w-14"
+                          title={formData.nombre_comercial || 'KoneneKoh'}
+                        />
                       )}
                       <div>
                         <h1 className="text-base font-black tracking-tight" style={{ color: formData.color_primario || '#06b6d4' }}>

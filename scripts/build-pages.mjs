@@ -47,6 +47,27 @@ if (fs.existsSync(capturesSrc)) {
   }
 }
 
+// Presentación comercial responsive en /presentacion/
+const presSrc = path.join(ROOT_DIR, 'docs', 'presentacion_konenekoh.html');
+const presDestDir = path.join(PAGES_OUT, 'presentacion');
+if (fs.existsSync(presSrc)) {
+  fs.mkdirSync(presDestDir, { recursive: true });
+  fs.copyFileSync(presSrc, path.join(presDestDir, 'index.html'));
+  const docsFavicon = path.join(ROOT_DIR, 'docs', 'favicon.svg');
+  if (fs.existsSync(docsFavicon)) {
+    fs.copyFileSync(docsFavicon, path.join(presDestDir, 'favicon.svg'));
+  }
+  if (fs.existsSync(capturesSrc)) {
+    const presCaptures = path.join(presDestDir, 'capturas');
+    fs.mkdirSync(presCaptures, { recursive: true });
+    for (const file of fs.readdirSync(capturesSrc)) {
+      if (/\.(png|jpe?g|webp|svg)$/i.test(file)) {
+        fs.copyFileSync(path.join(capturesSrc, file), path.join(presCaptures, file));
+      }
+    }
+  }
+}
+
 // App interactiva en modo demo bajo /demo/
 copyRecursive(DIST_DIR, path.join(PAGES_OUT, 'demo'));
 
@@ -55,4 +76,5 @@ fs.writeFileSync(path.join(PAGES_OUT, '.nojekyll'), '');
 
 console.log(`✔ Sitio público armado en: ${PAGES_OUT}`);
 console.log('  -> Raíz (/): Página comercial de KoneneKoh (website/index.html)');
+console.log('  -> /presentacion/: Presentación comercial responsive (docs/presentacion_konenekoh.html)');
 console.log('  -> /demo/: Demo interactiva compilada (dist/)');

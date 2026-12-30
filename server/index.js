@@ -1329,7 +1329,7 @@ app.get('/api/config/clinica', (req, res) => {
         id: 1,
         nombre_comercial: 'KoneneKoh Smile Maker',
         eslogan: 'Odontopediatría & Ortodoncia Especializada',
-        logotipo_url: 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&q=80&w=250',
+        logotipo_url: '',
         direccion: 'Av. Candiles 512, Col. Candiles, Corregidora, Qro. C.P. 76903',
         telefono: '55 6969 3576',
         whatsapp: '55 6969 3576',
@@ -1460,7 +1460,7 @@ app.put('/api/config/clinica', requireRoles('admin'), (req, res) => {
 
     const nombre_comercial = c.nombre_comercial !== undefined ? c.nombre_comercial : (cur.nombre_comercial || 'KoneneKoh Smile Maker');
     const eslogan = c.eslogan !== undefined ? c.eslogan : (cur.eslogan || 'Odontopediatría & Ortodoncia Especializada');
-    const logotipo_url = c.logotipo_url !== undefined ? c.logotipo_url : (cur.logotipo_url || 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&q=80&w=250');
+    const logotipo_url = c.logotipo_url !== undefined ? c.logotipo_url : (cur.logotipo_url || '');
     const direccion = c.direccion !== undefined ? c.direccion : (cur.direccion || 'Av. Candiles 512, Col. Candiles, Corregidora, Qro. C.P. 76903');
     const telefono = c.telefono !== undefined ? c.telefono : (cur.telefono || '55 6969 3576');
     const whatsapp = c.whatsapp !== undefined ? c.whatsapp : (cur.whatsapp || '55 6969 3576');

@@ -28,7 +28,7 @@ const STORAGE_KEYS = {
 const DEFAULT_CONFIG: ClinicaConfig = {
   nombre_comercial: 'KoneneKoh Smile Maker',
   eslogan: 'Odontopediatría & Ortodoncia Especializada',
-  logotipo_url: 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&q=80&w=250',
+  logotipo_url: '',
   direccion: 'Campos Elíseos 204, Piso 5, Consultorio 502, Polanco, CDMX',
   telefono: '55 6969 3576',
   whatsapp: '55 6969 3576',

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KoneneKoh Dental Suite — Presentación Comercial</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <style>
     :root {
       --ink: #0f4c5c;
@@ -29,8 +30,96 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
       background: #0b1f27;
       color: var(--slate-900);
+      overflow-x: clip;
+      scroll-behavior: smooth;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
+    }
+
+    /* Barra de navegación superior responsiva (oculta al imprimir PDF) */
+    .deck-nav {
+      position: sticky;
+      top: 0;
+      z-index: 950;
+      background: rgba(8, 47, 58, 0.92);
+      border-bottom: 1px solid rgba(46, 196, 182, 0.25);
+      backdrop-filter: blur(10px);
+    }
+
+    .deck-nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 14px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      min-width: 0;
+      padding: 2px 0;
+    }
+
+    .nav-links::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-links a.is-active {
+      color: #062129;
+      background: #2ec4b6;
+      border-color: #5eead4;
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      background: linear-gradient(135deg, #2ec4b6, #059669);
+      color: #062129;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 7px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* Toolbar flotante oculta al imprimir */
@@ -99,6 +188,15 @@
       justify-content: space-between;
       gap: 20px;
       padding: 40px 50px 30px;
+      scroll-margin-top: 72px;
+    }
+
+    .slide > *,
+    .cover-grid > *,
+    .two-col > *,
+    .feature-layout > *,
+    .pricing-grid > * {
+      min-width: 0;
     }
 
     .slide-dark {
@@ -479,12 +577,14 @@
       border-radius: 8px;
       font-size: 12px;
       font-weight: 700;
+      word-break: break-word;
+      max-width: 100%;
     }
 
     /* Pricing Slide 6 */
     .pricing-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 18px;
       z-index: 2;
       margin-top: 8px;
@@ -565,8 +665,8 @@
 
     @media screen and (max-width: 1080px) {
       .deck {
-        padding: 16px 12px 92px;
-        gap: 18px;
+        padding: 18px 14px 92px;
+        gap: 20px;
       }
 
       .slide {
@@ -583,10 +683,23 @@
         gap: 20px;
       }
 
+      .price-card.featured {
+        transform: none;
+      }
+
       .shot-frame,
       .shot-frame-sm {
         height: auto;
-        aspect-ratio: 16 / 10;
+      }
+
+      .shot-body {
+        padding: 8px;
+      }
+
+      .shot-body img {
+        width: 100%;
+        max-height: 540px;
+        height: auto;
       }
 
       .cta-banner {
@@ -596,8 +709,62 @@
     }
 
     @media screen and (max-width: 640px) {
+      .deck-nav-inner {
+        padding: 8px 12px;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .nav-links {
+        order: 3;
+        flex: 1 0 100%;
+        width: 100%;
+      }
+
+      .deck {
+        padding: 14px 10px 84px;
+        gap: 16px;
+      }
+
       .slide {
         padding: 20px 16px 18px;
+        border-radius: 16px;
+        gap: 16px;
+      }
+
+      .problem-card,
+      .solution-card,
+      .cover-card,
+      .price-card {
+        padding: 18px 16px;
+        border-radius: 16px;
+      }
+
+      .bullet-list li {
+        font-size: 14px;
+      }
+
+      .hero-pill {
+        font-size: 12px;
+        padding: 7px 11px;
+      }
+
+      .price-amount {
+        font-size: 28px;
+      }
+
+      .cta-banner {
+        padding: 16px;
+      }
+
+      .cta-btn {
+        width: 100%;
+        text-align: center;
+      }
+
+      .slide-header {
+        flex-wrap: wrap;
+        gap: 8px;
       }
 
       .slide-footer {
@@ -611,6 +778,7 @@
         right: 12px;
         bottom: 12px;
         justify-content: space-between;
+        padding: 8px 12px;
       }
 
       .print-toolbar span {
@@ -630,6 +798,7 @@
         padding: 0 !important;
       }
 
+      .deck-nav,
       .print-toolbar {
         display: none !important;
       }
@@ -637,6 +806,30 @@
       .deck {
         padding: 0 !important;
         gap: 0 !important;
+      }
+
+      .cover-grid {
+        grid-template-columns: 1.35fr 0.9fr !important;
+      }
+
+      .two-col {
+        grid-template-columns: 1fr 1fr !important;
+      }
+
+      .feature-layout {
+        grid-template-columns: 0.92fr 1.28fr !important;
+      }
+
+      .pricing-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+      }
+
+      .shot-frame {
+        height: 410px !important;
+      }
+
+      .shot-frame-sm {
+        height: 215px !important;
       }
 
       .slide {
@@ -663,8 +856,39 @@
 </head>
 <body>
 
+  <header class="deck-nav" aria-label="Navegación de presentación">
+    <div class="deck-nav-inner">
+      <a href="#slide-portada" class="nav-brand">
+        <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="15" fill="#0F3D4C" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+          <path fill="#FFFFFF" d="M 15 14 L 23.5 14 L 23.5 29.5 L 39.5 14 L 49.5 14 L 29 34 L 23.5 39 L 23.5 50 L 15 50 Z"/>
+          <path fill="#0D9488" d="M 23.5 36.2 C 28.5 48.8, 42.5 52.5, 51.5 40.8 C 43.8 46.8, 33 44.2, 28.5 33.8 Z"/>
+          <path fill="#14B8A6" d="M 24.5 35.8 C 29.2 47.4, 42 50.6, 51.5 40.8 C 43.8 45.2, 33.8 42.8, 29.2 33.2 Z"/>
+          <rect x="41.5" y="26.5" width="6.2" height="6.2" rx="1.6" fill="#14B8A6"/>
+        </svg>
+        <span>KoneneKoh</span>
+      </a>
+      <nav class="nav-links" aria-label="Secciones de diapositivas">
+        <a href="#slide-portada" class="is-active">1. Portada</a>
+        <a href="#slide-beneficios">2. Beneficios</a>
+        <a href="#slide-agenda">3. Agenda</a>
+        <a href="#slide-odontograma">4. Odontograma</a>
+        <a href="#slide-finanzas">5. Finanzas</a>
+        <a href="#slide-precios">6. Precios</a>
+      </nav>
+      <a
+        href="https://wa.me/525569693576?text=Hola%20Rub%C3%A9n%2C%20vi%20la%20presentaci%C3%B3n%20de%20KoneneKoh%20Dental%20Suite%20y%20me%20gustar%C3%ADa%20agendar%20una%20demo%20de%2010%20minutos."
+        target="_blank"
+        rel="noopener noreferrer"
+        class="nav-cta"
+      >
+        WhatsApp Demo
+      </a>
+    </div>
+  </header>
+
   <div class="print-toolbar">
-    <span>Vista 16:9 lista para PDF</span>
+    <span>Vista 16:9 y Móvil</span>
     <button type="button" class="btn-print" onclick="window.print()">
       Exportar / Guardar PDF (Cmd+P)
     </button>
@@ -673,7 +897,7 @@
   <main class="deck">
 
     <!-- SLIDE 1: PORTADA -->
-    <section class="slide slide-dark">
+    <section id="slide-portada" class="slide slide-dark">
       <div class="orb-1"></div>
       <div class="orb-2"></div>
 
@@ -702,9 +926,13 @@
 
         <div class="cover-card">
           <div class="logo-slot">
-            <div class="logo-badge">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0891b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M7 3C4.5 3 3 5 3 8c0 2.5 1 4.5 1.5 7 .5 2.5 1 6 2.5 6s2-3.5 3-3.5 1.5 3.5 3 3.5 2-3.5 2.5-6C16 12.5 17 10.5 17 8c0-3-1.5-5-4-5-1.5 0-2.5.8-3 .8S8.5 3 7 3z" transform="translate(2, 0)" />
+            <div class="logo-badge" style="background:none;">
+              <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+                <rect x="2" y="2" width="60" height="60" rx="15" fill="#0F3D4C" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+                <path fill="#FFFFFF" d="M 15 14 L 23.5 14 L 23.5 29.5 L 39.5 14 L 49.5 14 L 29 34 L 23.5 39 L 23.5 50 L 15 50 Z"/>
+                <path fill="#0D9488" d="M 23.5 36.2 C 28.5 48.8, 42.5 52.5, 51.5 40.8 C 43.8 46.8, 33 44.2, 28.5 33.8 Z"/>
+                <path fill="#14B8A6" d="M 24.5 35.8 C 29.2 47.4, 42 50.6, 51.5 40.8 C 43.8 45.2, 33.8 42.8, 29.2 33.2 Z"/>
+                <rect x="41.5" y="26.5" width="6.2" height="6.2" rx="1.6" fill="#14B8A6"/>
               </svg>
             </div>
             <div>
@@ -731,7 +959,7 @@
     </section>
 
     <!-- SLIDE 2: PROBLEMA VS SOLUCIÓN -->
-    <section class="slide slide-soft">
+    <section id="slide-beneficios" class="slide slide-soft">
       <div class="slide-header">
         <div class="brand-chip">Por qué modernizar tu consultorio</div>
         <span class="slide-num">02 / 06</span>
@@ -775,7 +1003,7 @@
     </section>
 
     <!-- SLIDE 3: AGENDA INTELIGENTE -->
-    <section class="slide slide-soft">
+    <section id="slide-agenda" class="slide slide-soft">
       <div class="slide-header">
         <div class="brand-chip">Módulo 01 · Agenda &amp; Recepción</div>
         <span class="slide-num">03 / 06</span>
@@ -822,7 +1050,7 @@
     </section>
 
     <!-- SLIDE 4: ODONTOGRAMA Y EXPEDIENTE -->
-    <section class="slide slide-soft">
+    <section id="slide-odontograma" class="slide slide-soft">
       <div class="slide-header">
         <div class="brand-chip">Módulo 02 · Clínica &amp; Expediente</div>
         <span class="slide-num">04 / 06</span>
@@ -888,7 +1116,7 @@
     </section>
 
     <!-- SLIDE 5: CAJA, INVENTARIO Y DASHBOARD -->
-    <section class="slide slide-soft">
+    <section id="slide-finanzas" class="slide slide-soft">
       <div class="slide-header">
         <div class="brand-chip">Módulo 03 · Control Financiero &amp; Stock</div>
         <span class="slide-num">05 / 06</span>
@@ -935,7 +1163,7 @@
     </section>
 
     <!-- SLIDE 6: INVERSIÓN Y SIGUIENTE PASO -->
-    <section class="slide slide-dark">
+    <section id="slide-precios" class="slide slide-dark">
       <div class="orb-1"></div>
       <div class="orb-2"></div>
 
@@ -1036,6 +1264,30 @@
     </section>
 
   </main>
+
+  <script>
+    (function () {
+      const links = Array.from(document.querySelectorAll('.nav-links a'));
+      const slides = Array.from(document.querySelectorAll('section.slide[id]'));
+      if (!('IntersectionObserver' in window) || links.length === 0 || slides.length === 0) return;
+
+      const byId = new Map(links.map((a) => [a.getAttribute('href')?.slice(1), a]));
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const targetLink = byId.get(entry.target.id);
+            if (!targetLink) return;
+            links.forEach((l) => l.classList.remove('is-active'));
+            targetLink.classList.add('is-active');
+            targetLink.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          });
+        },
+        { threshold: 0.35 }
+      );
+      slides.forEach((slide) => obs.observe(slide));
+    })();
+  </script>
 
 </body>
 </html>
