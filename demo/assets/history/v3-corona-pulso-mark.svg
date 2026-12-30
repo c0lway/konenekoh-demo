@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Opción 03 — Corona Dental &amp; Pulso Digital">
+  <!-- Opción 03: Corona Geométrica Minimalista + Pulso K -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#0F3D4C"/>
+  <!-- Dos pilares de corona dental en Blanco Puro -->
+  <path fill="#FFFFFF" d="M 15 17 C 15 13.5, 19.5 13, 22 15.5 L 25 18.5 L 25 46 C 25 48.5, 22.5 50, 20 50 C 17 50, 15 47.5, 15 43 Z"/>
+  <path fill="#FFFFFF" d="M 49 17 C 49 13.5, 44.5 13, 42 15.5 L 39 18.5 L 39 30 L 49 23 Z"/>
+  <!-- Puente / Pulso de Sonrisa y Brazo K en Teal Clínico -->
+  <path fill="#14B8A6" d="M 27 31 L 47.5 16.5 C 49 15.5, 49.5 19.5, 49 23.5 L 34 33.5 L 48.5 45.5 C 49.5 47, 48 50, 44.5 50 C 41.5 50, 39.5 48, 37.5 45.5 L 27 34 Z"/>
+  <!-- Micro nodo de software en cúspide superior central -->
+  <circle cx="32" cy="18" r="2.8" fill="#14B8A6"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Opción 10 — Síntesis 3 Trazos Molar K">
+  <!-- #10: Síntesis Ultra Minimalista en 3 Cápsulas Geométricas formando Molar + K + Nodo -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#0D9488"/>
+  <!-- Trazo vertical izquierdo (Cúspide izq -> Raíz izq) -->
+  <rect x="15.5" y="13.5" width="9" height="37" rx="4.5" fill="#FFFFFF"/>
+  <!-- Trazo diagonal superior (Cúspide derecha -> Centro K) -->
+  <path fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" d="M 45.5 18 L 28.5 32"/>
+  <!-- Trazo diagonal inferior (Centro K -> Raíz derecha) en Azul Petróleo -->
+  <path fill="none" stroke="#0F3D4C" stroke-width="9" stroke-linecap="round" d="M 30 33 L 45.5 46"/>
+  <!-- Punto focal digital en la intersección -->
+  <circle cx="28.5" cy="32" r="3" fill="#0F3D4C"/>
+</svg>

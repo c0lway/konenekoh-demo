@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Opción 04 — Escaneo 3D Hexagonal &amp; K">
+  <!-- Opción 04: Hexágono CAD-CAM Dental + Cinta K Continua -->
+  <polygon points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" fill="#0F3D4C"/>
+  <!-- Marco hexágono interior sutil en Teal Clínico -->
+  <polygon points="32,7.5 53,19.6 53,44.4 32,56.5 11,44.4 11,19.6" fill="none" stroke="#0D9488" stroke-width="2.2"/>
+  <!-- Cinta K continua con quiebre central de sonrisa/alineador -->
+  <path fill="#FFFFFF" d="M 20 18 L 26.5 18 L 26.5 46 L 20 46 Z"/>
+  <path fill="#14B8A6" d="M 27.5 31.5 L 41.5 18 L 48.5 18 L 32.5 33.5 L 48 46 L 40.5 46 L 27.5 34.5 Z"/>
+  <!-- Puntos de escaneo / vértice CAD -->
+  <circle cx="23.2" cy="18" r="2.2" fill="#14B8A6"/>
+  <circle cx="44.8" cy="18" r="2.2" fill="#FFFFFF"/>
+</svg>

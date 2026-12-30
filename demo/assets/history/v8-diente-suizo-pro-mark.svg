@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Opción 08 — Diente Suizo Facetado">
+  <!-- #08: Evolución Pro del Diente Suizo Bicolor (#05) — Canal estrecho y ángulos de alta precisión -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <!-- Pilar izquierdo (Molar izq + asta K) con corona superior continua -->
+  <path fill="#0F3D4C" d="M 21.5 13 C 14.5 13, 12 19.5, 13.2 27.5 C 14.2 34, 16.5 38, 17.5 44.5 C 18.2 49, 20.5 51.5, 23.5 51.5 C 26 51.5, 27.2 48.5, 27.2 44.5 L 27.2 16.5 C 27.2 14.2, 24.8 13, 21.5 13 Z"/>
+  <!-- Chevrón K derecho en Teal ceñido (canal de 3.2px) con cúspide derecha afilada y raíz simétrica -->
+  <path fill="#0D9488" d="M 43 13 C 47.5 13, 50.8 16.5, 50.5 22 L 38 32.5 L 49.5 42.5 C 49.8 48, 46.5 51.5, 42 51.5 C 38.8 51.5, 36.8 48.5, 34.8 44 L 30.2 34 C 29.6 32.8, 29.6 31.2, 30.2 30 L 38.2 16 C 39.4 14, 41 13, 43 13 Z"/>
+</svg>

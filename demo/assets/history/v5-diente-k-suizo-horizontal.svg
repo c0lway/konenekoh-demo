@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 88" width="340" height="88" role="img" aria-label="Opción 05 Horizontal — Diente Suizo 2 Piezas">
+  <g transform="translate(8, 10) scale(1.06)">
+    <path fill="#0F3D4C" d="M 22 14 C 15.5 14, 13 20, 14 27.5 C 14.8 33.5, 17 37.5, 17.8 43.5 C 18.5 48.5, 20.5 51, 23.5 51 C 26 51, 27 48, 27 44 L 27 17 C 27 15, 25 14, 22 14 Z"/>
+    <path fill="#0D9488" d="M 43 14 C 46.5 14, 48.5 16.5, 50.5 20 L 37.5 32.5 L 48.5 44 C 47.5 48.5, 45 51, 41.5 51 C 38.5 51, 36.5 48, 34.5 43.5 L 29.5 33.5 C 29 32.5, 29 31.5, 29.5 30.5 L 39 16.5 C 40 15, 41.2 14, 43 14 Z"/>
+  </g>
+  <line x1="80" y1="18" x2="80" y2="70" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="96" y="42" font-family="'Plus Jakarta Sans', 'Inter', 'Montserrat', 'Segoe UI', system-ui, sans-serif" font-size="30" font-weight="800" letter-spacing="-0.6">
+    <tspan fill="#0F3D4C">Konene</tspan><tspan fill="#0D9488">Koh</tspan>
+  </text>
+  <text x="97" y="59" font-family="'Plus Jakarta Sans', 'Inter', 'Montserrat', 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="800" letter-spacing="4.3" fill="#0D9488">SMILE MAKER</text>
+  <text x="97" y="75" font-family="'Plus Jakarta Sans', 'Inter', 'Montserrat', 'Segoe UI', system-ui, sans-serif" font-size="10.2" font-weight="600" letter-spacing="0.7" fill="#475569">Dental Software &amp; Technology</text>
+</svg>
