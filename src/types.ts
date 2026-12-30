@@ -515,3 +515,38 @@ export interface SoftwareUpdateInfo {
   downloadUrl?: string | null;
   message: string;
 }
+
+export type TipoDiagnostico = 'Presuntivo' | 'Definitivo';
+
+export interface CatalogoCie10 {
+  id: number;
+  codigo: string;
+  descripcion: string;
+  categoria: string;
+  sexo_aplicable: 'AMBOS' | 'H' | 'M' | string;
+  edad_minima: number;
+  edad_maxima: number;
+  edad_minima_meses?: number;
+  activo: number | boolean;
+}
+
+export interface PacienteDiagnostico {
+  id: number;
+  paciente_id: number;
+  catalogo_cie10_id: number;
+  codigo: string;
+  descripcion: string;
+  categoria: string;
+  sexo_aplicable: string;
+  edad_minima: number;
+  edad_maxima: number;
+  edad_minima_meses?: number;
+  organo_dentario_fdi?: string | null;
+  notas_clinicas: string;
+  tipo_diagnostico: TipoDiagnostico | string;
+  fecha_registro: string;
+  odontologo_id?: number | null;
+  odontologo_nombre?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}

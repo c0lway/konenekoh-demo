@@ -5,6 +5,7 @@ import fs from 'fs';
 import crypto from 'crypto';
 import { hashPassword, isPasswordHashed } from './security.js';
 import { computeNoteIntegrityHash } from './compliance.js';
+import { CIE10_ODONTOLOGICO_SEED } from './seeds/cie10OdontologicoSeed.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -489,7 +490,46 @@ export function initDatabase() {
       [3, 'v3_audit_logs_and_soft_cancel'],
       [4, 'v4_clinical_files_and_foreign_keys'],
       [5, 'v5_calendar_feed_token_and_integrations'],
+      [6, 'v6_cie10_diagnosticos'],
     ];
+
+    // 24. Catálogo Oficial CIE-10 Odontológico (SIRES / NOM-024 / DGIS México)
+    db.run(`
+      CREATE TABLE IF NOT EXISTS catalogo_cie10 (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        codigo TEXT UNIQUE NOT NULL,
+        descripcion TEXT NOT NULL,
+        categoria TEXT NOT NULL,
+        sexo_aplicable TEXT NOT NULL DEFAULT 'AMBOS',
+        edad_minima INTEGER NOT NULL DEFAULT 0,
+        edad_maxima INTEGER NOT NULL DEFAULT 120,
+        edad_minima_meses INTEGER NOT NULL DEFAULT 0,
+        activo INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    db.run(`ALTER TABLE catalogo_cie10 ADD COLUMN edad_minima_meses INTEGER NOT NULL DEFAULT 0`, () => {});
+    db.run(`CREATE INDEX IF NOT EXISTS idx_cie10_codigo_cat ON catalogo_cie10(codigo, categoria)`, () => {});
+
+    // 25. Diagnósticos CIE-10 del Paciente (NOM-004 / NOM-013 / NOM-024)
+    db.run(`
+      CREATE TABLE IF NOT EXISTS paciente_diagnosticos (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        paciente_id INTEGER NOT NULL,
+        catalogo_cie10_id INTEGER NOT NULL,
+        organo_dentario_fdi TEXT DEFAULT NULL,
+        notas_clinicas TEXT NOT NULL,
+        tipo_diagnostico TEXT NOT NULL DEFAULT 'Presuntivo',
+        fecha_registro TEXT NOT NULL,
+        odontologo_id INTEGER,
+        odontologo_nombre TEXT,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (paciente_id) REFERENCES patients(id) ON DELETE CASCADE,
+        FOREIGN KEY (catalogo_cie10_id) REFERENCES catalogo_cie10(id)
+      )
+    `);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_pac_diag_paciente ON paciente_diagnosticos(paciente_id, fecha_registro DESC, id DESC)`, () => {});
 
     // 22. Registro de Idempotencia de Webhooks Stripe / Mercado Pago
     db.run(`
@@ -860,6 +900,53 @@ export function initDatabase() {
     db.run(`UPDATE patients SET doctor_id = 1 WHERE (doctor_id IS NULL OR doctor_id = 1) AND id IN (1, 4, 6)`, () => {});
     db.run(`UPDATE patients SET doctor_id = 2 WHERE id IN (2, 3) AND (doctor_id IS NULL OR doctor_id = 1)`, () => {});
     db.run(`UPDATE patients SET doctor_id = 3 WHERE id = 5 AND (doctor_id IS NULL OR doctor_id = 1)`, () => {});
+
+    // Seed idempotente del Catálogo CIE-10 Odontológico (114 códigos DGIS SIRES)
+    const stmtCie10 = db.prepare(`
+      INSERT OR IGNORE INTO catalogo_cie10 (
+        codigo, descripcion, categoria, sexo_aplicable, edad_minima, edad_maxima, edad_minima_meses, activo
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    CIE10_ODONTOLOGICO_SEED.forEach((item) => {
+      stmtCie10.run([
+        item.codigo,
+        item.descripcion,
+        item.categoria,
+        item.sexo_aplicable || 'AMBOS',
+        Number(item.edad_minima ?? 0),
+        Number(item.edad_maxima ?? 120),
+        Number(item.edad_minima_meses ?? 0),
+        item.activo ? 1 : 0,
+      ]);
+    });
+    stmtCie10.finalize(() => {
+      // Sembrar un diagnóstico CIE-10 de ejemplo únicamente en el Paciente de Prueba si aún no tiene ninguno
+      db.get("SELECT id FROM patients WHERE expediente = 'EXP-GUIA-001'", (errG, guidePat) => {
+        if (errG || !guidePat) return;
+        db.get('SELECT COUNT(*) as count FROM paciente_diagnosticos WHERE paciente_id = ?', [guidePat.id], (errCnt, rowCnt) => {
+          if (errCnt || !rowCnt || rowCnt.count > 0) return;
+          db.get("SELECT id FROM catalogo_cie10 WHERE codigo = 'K02.1' LIMIT 1", (errC, cieRow) => {
+            if (errC || !cieRow) return;
+            const todayStr = new Date().toISOString().split('T')[0];
+            db.run(
+              `
+              INSERT INTO paciente_diagnosticos (
+                paciente_id, catalogo_cie10_id, organo_dentario_fdi, notas_clinicas,
+                tipo_diagnostico, fecha_registro, odontologo_id, odontologo_nombre
+              ) VALUES (?, ?, '16', ?, 'Definitivo', ?, 1, 'Dra. Rebeca Aguilar Ramos')
+              `,
+              [
+                guidePat.id,
+                cieRow.id,
+                'Ejemplo NOM-024: Lesión cariosa dentinaria en fosa oclusal de pieza 16 sin afectación pulpar aparente; respuesta vital positiva al frío.',
+                todayStr,
+              ],
+              () => {}
+            );
+          });
+        });
+      });
+    });
   });
 }
 

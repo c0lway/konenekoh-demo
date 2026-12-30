@@ -3,8 +3,15 @@ import {
   PagosSummary, Pago, Producto, MovimientoInventario, 
   Tratamiento, Consentimiento, OdontogramState, Consulta,
   Location, DashboardData, ClinicaConfig, RecetaMedica,
-  NotaEvolucion, Doctor, UserAccount, LicenciaStatus
+  NotaEvolucion, Doctor, UserAccount, LicenciaStatus,
+  CatalogoCie10, PacienteDiagnostico
 } from '../types';
+import cie10SeedRaw from '../../server/seeds/cie10OdontologicoData.json';
+import {
+  normalizeCie10Search,
+  VALID_FDI_SET,
+  validarCompatibilidadCie10Frontend,
+} from '../utils/cie10';
 
 const STORAGE_KEYS = {
   CONFIG: 'konenekoh_demo_config',
@@ -493,6 +500,46 @@ const DEFAULT_SEED_NOTAS_P1: NotaEvolucion[] = [
     created_at: new Date().toISOString()
   }
 ];
+
+const DEFAULT_CIE10_CATALOGO: CatalogoCie10[] = (cie10SeedRaw as Omit<CatalogoCie10, 'id'>[]).map(
+  (item, idx) => ({
+    id: idx + 1,
+    codigo: item.codigo,
+    descripcion: item.descripcion,
+    categoria: item.categoria,
+    sexo_aplicable: item.sexo_aplicable || 'AMBOS',
+    edad_minima: Number(item.edad_minima ?? 0),
+    edad_maxima: Number(item.edad_maxima ?? 120),
+    edad_minima_meses: Number(item.edad_minima_meses ?? 0),
+    activo: item.activo ?? 1,
+  })
+);
+
+const DEFAULT_SEED_DIAGNOSTICOS_P1: PacienteDiagnostico[] = (() => {
+  const k021 = DEFAULT_CIE10_CATALOGO.find((c) => c.codigo === 'K02.1') || DEFAULT_CIE10_CATALOGO[0];
+  return [
+    {
+      id: 701,
+      paciente_id: 1,
+      catalogo_cie10_id: k021.id,
+      codigo: k021.codigo,
+      descripcion: k021.descripcion,
+      categoria: k021.categoria,
+      sexo_aplicable: k021.sexo_aplicable,
+      edad_minima: k021.edad_minima,
+      edad_maxima: k021.edad_maxima,
+      edad_minima_meses: k021.edad_minima_meses,
+      organo_dentario_fdi: '65',
+      notas_clinicas: 'Lesión cariosa dentinaria en surco oclusal de molar temporal 65, sin compromiso pulpar aparente.',
+      tipo_diagnostico: 'Definitivo',
+      fecha_registro: todayStr,
+      odontologo_id: 1,
+      odontologo_nombre: 'Dra. Rebeca Aguilar',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    },
+  ];
+})();
 
 class LocalStorageMockDB {
   private getItem<T>(key: string, defaultVal: T): T {
@@ -1120,6 +1167,192 @@ class LocalStorageMockDB {
     };
     this.setItem(key, notas);
     return notas[idx];
+  }
+
+  // Catálogo CIE-10 Odontológico & Diagnósticos (NOM-004 / NOM-024)
+  searchCie10(q?: string, limit = 150): CatalogoCie10[] {
+    let rows = DEFAULT_CIE10_CATALOGO.filter((r) => Boolean(r.activo));
+    if (q && q.trim()) {
+      const qNorm = normalizeCie10Search(q);
+      const qNoDot = qNorm.replace(/\./g, '');
+      rows = rows.filter((r) => {
+        const cNorm = normalizeCie10Search(r.codigo);
+        const cNoDot = cNorm.replace(/\./g, '');
+        return (
+          cNorm.includes(qNorm) ||
+          cNoDot.includes(qNoDot) ||
+          normalizeCie10Search(r.descripcion).includes(qNorm) ||
+          normalizeCie10Search(r.categoria).includes(qNorm)
+        );
+      });
+    }
+    return rows.slice(0, limit);
+  }
+
+  getPatientDiagnosticos(patientId: number): PacienteDiagnostico[] {
+    const key = `kk_demo_diagnosticos_${patientId}`;
+    const defaultVal = patientId === 1 ? DEFAULT_SEED_DIAGNOSTICOS_P1 : [];
+    const list = this.getItem<PacienteDiagnostico[]>(key, defaultVal);
+    return [...list].sort((a, b) => {
+      if (a.fecha_registro !== b.fecha_registro) {
+        return a.fecha_registro < b.fecha_registro ? 1 : -1;
+      }
+      return b.id - a.id;
+    });
+  }
+
+  createPatientDiagnostico(
+    patientId: number,
+    payload: {
+      catalogo_cie10_id?: number;
+      codigo?: string;
+      organo_dentario_fdi?: string | null;
+      notas_clinicas: string;
+      tipo_diagnostico: string;
+      fecha_registro?: string;
+      odontologo_id?: number | null;
+      odontologo_nombre?: string;
+    }
+  ): PacienteDiagnostico {
+    const patient = this.getPatients().find((p) => p.id === patientId);
+    if (!patient) throw new Error('Paciente no encontrado.');
+
+    const cie10 = payload.catalogo_cie10_id
+      ? DEFAULT_CIE10_CATALOGO.find((c) => c.id === Number(payload.catalogo_cie10_id))
+      : DEFAULT_CIE10_CATALOGO.find((c) => c.codigo.toUpperCase() === String(payload.codigo || '').trim().toUpperCase());
+    if (!cie10) throw new Error('Debes seleccionar un diagnóstico válido del catálogo oficial CIE-10.');
+
+    const tipo = String(payload.tipo_diagnostico || 'Presuntivo').trim();
+    if (tipo !== 'Presuntivo' && tipo !== 'Definitivo') {
+      throw new Error('El tipo de diagnóstico debe ser Presuntivo o Definitivo.');
+    }
+
+    const notas = String(payload.notas_clinicas || '').trim();
+    if (notas.length < 3) {
+      throw new Error('La descripción clínica / evolución es obligatoria conforme a la NOM-024.');
+    }
+
+    const fdi = payload.organo_dentario_fdi ? String(payload.organo_dentario_fdi).trim() : '';
+    if (fdi && !VALID_FDI_SET.has(fdi)) {
+      throw new Error(`Órgano dentario FDI inválido ("${fdi}").`);
+    }
+
+    const compat = validarCompatibilidadCie10Frontend(cie10, patient);
+    if (!compat.valid) {
+      throw new Error(compat.errors.join(' '));
+    }
+
+    const nowIso = new Date().toISOString();
+    const list = this.getPatientDiagnosticos(patientId);
+    const created: PacienteDiagnostico = {
+      id: Date.now(),
+      paciente_id: patientId,
+      catalogo_cie10_id: cie10.id,
+      codigo: cie10.codigo,
+      descripcion: cie10.descripcion,
+      categoria: cie10.categoria,
+      sexo_aplicable: cie10.sexo_aplicable,
+      edad_minima: cie10.edad_minima,
+      edad_maxima: cie10.edad_maxima,
+      edad_minima_meses: cie10.edad_minima_meses,
+      organo_dentario_fdi: fdi || null,
+      notas_clinicas: notas,
+      tipo_diagnostico: tipo,
+      fecha_registro: payload.fecha_registro || nowIso.split('T')[0],
+      odontologo_id: payload.odontologo_id ?? 1,
+      odontologo_nombre: payload.odontologo_nombre || 'Dra. Rebeca Aguilar',
+      created_at: nowIso,
+      updated_at: nowIso,
+    };
+    list.unshift(created);
+    this.setItem(`kk_demo_diagnosticos_${patientId}`, list);
+    return created;
+  }
+
+  private findDiagnosticoLocation(id: number): { key: string; list: PacienteDiagnostico[]; idx: number } {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('kk_demo_diagnosticos_')) {
+        const list = this.getItem<PacienteDiagnostico[]>(k, []);
+        const idx = list.findIndex((d) => d.id === id);
+        if (idx !== -1) return { key: k, list, idx };
+      }
+    }
+    throw new Error('Diagnóstico no encontrado.');
+  }
+
+  updateDiagnostico(
+    id: number,
+    payload: Partial<{
+      catalogo_cie10_id: number;
+      codigo: string;
+      organo_dentario_fdi: string | null;
+      notas_clinicas: string;
+      tipo_diagnostico: string;
+      fecha_registro: string;
+    }>
+  ): PacienteDiagnostico {
+    const { key, list, idx } = this.findDiagnosticoLocation(id);
+    const existing = list[idx];
+    const patient = this.getPatients().find((p) => p.id === existing.paciente_id);
+    if (!patient) throw new Error('Paciente no encontrado.');
+
+    const nextCie10 = payload.catalogo_cie10_id !== undefined
+      ? DEFAULT_CIE10_CATALOGO.find((c) => c.id === Number(payload.catalogo_cie10_id))
+      : payload.codigo
+        ? DEFAULT_CIE10_CATALOGO.find((c) => c.codigo.toUpperCase() === String(payload.codigo).trim().toUpperCase())
+        : DEFAULT_CIE10_CATALOGO.find((c) => c.id === existing.catalogo_cie10_id);
+    if (!nextCie10) throw new Error('Código CIE-10 inválido o inactivo.');
+
+    const nextTipo = payload.tipo_diagnostico !== undefined ? String(payload.tipo_diagnostico).trim() : existing.tipo_diagnostico;
+    if (nextTipo !== 'Presuntivo' && nextTipo !== 'Definitivo') {
+      throw new Error('El tipo de diagnóstico debe ser Presuntivo o Definitivo.');
+    }
+
+    const nextNotas = payload.notas_clinicas !== undefined ? String(payload.notas_clinicas).trim() : existing.notas_clinicas;
+    if (nextNotas.length < 3) {
+      throw new Error('La descripción clínica / evolución es obligatoria conforme a la NOM-024.');
+    }
+
+    let nextFdi = existing.organo_dentario_fdi ?? null;
+    if (payload.organo_dentario_fdi !== undefined) {
+      const fdiTrim = payload.organo_dentario_fdi ? String(payload.organo_dentario_fdi).trim() : '';
+      if (fdiTrim && !VALID_FDI_SET.has(fdiTrim)) {
+        throw new Error(`Órgano dentario FDI inválido ("${fdiTrim}").`);
+      }
+      nextFdi = fdiTrim || null;
+    }
+
+    const compat = validarCompatibilidadCie10Frontend(nextCie10, patient);
+    if (!compat.valid) {
+      throw new Error(compat.errors.join(' '));
+    }
+
+    list[idx] = {
+      ...existing,
+      catalogo_cie10_id: nextCie10.id,
+      codigo: nextCie10.codigo,
+      descripcion: nextCie10.descripcion,
+      categoria: nextCie10.categoria,
+      sexo_aplicable: nextCie10.sexo_aplicable,
+      edad_minima: nextCie10.edad_minima,
+      edad_maxima: nextCie10.edad_maxima,
+      edad_minima_meses: nextCie10.edad_minima_meses,
+      organo_dentario_fdi: nextFdi,
+      notas_clinicas: nextNotas,
+      tipo_diagnostico: nextTipo,
+      fecha_registro: payload.fecha_registro !== undefined ? payload.fecha_registro : existing.fecha_registro,
+      updated_at: new Date().toISOString(),
+    };
+    this.setItem(key, list);
+    return list[idx];
+  }
+
+  deleteDiagnostico(id: number): { success: boolean; id: number } {
+    const { key, list, idx } = this.findDiagnosticoLocation(id);
+    list.splice(idx, 1);
+    this.setItem(key, list);
+    return { success: true, id };
   }
 
   // Productos & Inventarios

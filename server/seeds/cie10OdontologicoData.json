@@ -1,0 +1,1142 @@
+[
+  {
+    "codigo": "K00.0",
+    "descripcion": "Anodoncia",
+    "categoria": "Trastornos del desarrollo y de la erupción de los dientes",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K00.1",
+    "descripcion": "Dientes supernumerarios",
+    "categoria": "Trastornos del desarrollo y de la erupción de los dientes",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K00.2",
+    "descripcion": "Anomalías del tamaño y de la forma del diente",
+    "categoria": "Trastornos del desarrollo y de la erupción de los dientes",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K00.3",
+    "descripcion": "Dientes moteados",
+    "categoria": "Trastornos del desarrollo y de la erupción de los dientes",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K00.4",
+    "descripcion": "Alteraciones en la formación dentaria",
+    "categoria": "Trastornos del desarrollo y de la erupción de los dientes",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 25,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K00.5",
+    "descripcion": "Alteraciones hereditarias de la estructura dentaria, no clasificadas en otra parte",
+    "categoria": "Trastornos del desarrollo y de la erupción de los dientes",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K00.6",
+    "descripcion": "Alteraciones en la erupción dentaria",
+    "categoria": "Trastornos del desarrollo y de la erupción de los dientes",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 25,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K00.7",
+    "descripcion": "Síndrome de la erupción dentaria",
+    "categoria": "Trastornos del desarrollo y de la erupción de los dientes",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 25,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K00.8",
+    "descripcion": "Otros trastornos del desarrollo de los dientes",
+    "categoria": "Trastornos del desarrollo y de la erupción de los dientes",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 25,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K00.9",
+    "descripcion": "Trastorno del desarrollo de los dientes, no especificado",
+    "categoria": "Trastornos del desarrollo y de la erupción de los dientes",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 25,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K01.0",
+    "descripcion": "Dientes incluidos",
+    "categoria": "Dientes incluidos e impactados",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K01.1",
+    "descripcion": "Dientes impactados",
+    "categoria": "Dientes incluidos e impactados",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K02.0",
+    "descripcion": "Caries limitada al esmalte",
+    "categoria": "Caries dental",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K02.1",
+    "descripcion": "Caries de la dentina",
+    "categoria": "Caries dental",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K02.2",
+    "descripcion": "Caries del cemento",
+    "categoria": "Caries dental",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K02.3",
+    "descripcion": "Caries dentaria detenida",
+    "categoria": "Caries dental",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K02.4",
+    "descripcion": "Odontoclasia",
+    "categoria": "Caries dental",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K02.5",
+    "descripcion": "Caries con exposición pulpar",
+    "categoria": "Caries dental",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K02.8",
+    "descripcion": "Otras caries dentales",
+    "categoria": "Caries dental",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K02.9",
+    "descripcion": "Caries dental, no especificada",
+    "categoria": "Caries dental",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K03.0",
+    "descripcion": "Atrición excesiva de los dientes",
+    "categoria": "Otras enfermedades de los tejidos duros de los dientes",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K03.1",
+    "descripcion": "Abrasión de los dientes",
+    "categoria": "Otras enfermedades de los tejidos duros de los dientes",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K03.2",
+    "descripcion": "Erosión de los dientes",
+    "categoria": "Otras enfermedades de los tejidos duros de los dientes",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K03.3",
+    "descripcion": "Reabsorción patológica de los dientes",
+    "categoria": "Otras enfermedades de los tejidos duros de los dientes",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K03.4",
+    "descripcion": "Hipercementosis",
+    "categoria": "Otras enfermedades de los tejidos duros de los dientes",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K03.5",
+    "descripcion": "Anquilosis dental",
+    "categoria": "Otras enfermedades de los tejidos duros de los dientes",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K03.6",
+    "descripcion": "Depósitos [acreciones] en los dientes",
+    "categoria": "Otras enfermedades de los tejidos duros de los dientes",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K03.7",
+    "descripcion": "Cambios posteruptivos del color de los tejidos dentales duros",
+    "categoria": "Otras enfermedades de los tejidos duros de los dientes",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K03.8",
+    "descripcion": "Otras enfermedades especificadas de los tejidos duros de los dientes",
+    "categoria": "Otras enfermedades de los tejidos duros de los dientes",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K03.9",
+    "descripcion": "Enfermedad no especificada de los tejidos dentales duros",
+    "categoria": "Otras enfermedades de los tejidos duros de los dientes",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K04.0",
+    "descripcion": "Pulpitis",
+    "categoria": "Enfermedades de la pulpa y de los tejidos periapicales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K04.1",
+    "descripcion": "Necrosis de la pulpa",
+    "categoria": "Enfermedades de la pulpa y de los tejidos periapicales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K04.2",
+    "descripcion": "Degeneración de la pulpa",
+    "categoria": "Enfermedades de la pulpa y de los tejidos periapicales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K04.3",
+    "descripcion": "Formación anormal de tejido duro en la pulpa",
+    "categoria": "Enfermedades de la pulpa y de los tejidos periapicales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K04.4",
+    "descripcion": "Periodontitis apical aguda originada en la pulpa",
+    "categoria": "Enfermedades de la pulpa y de los tejidos periapicales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K04.5",
+    "descripcion": "Periodontitis apical crónica",
+    "categoria": "Enfermedades de la pulpa y de los tejidos periapicales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K04.6",
+    "descripcion": "Absceso periapical con fístula",
+    "categoria": "Enfermedades de la pulpa y de los tejidos periapicales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K04.7",
+    "descripcion": "Absceso periapical sin fístula",
+    "categoria": "Enfermedades de la pulpa y de los tejidos periapicales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K04.8",
+    "descripcion": "Quiste radicular",
+    "categoria": "Enfermedades de la pulpa y de los tejidos periapicales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K04.9",
+    "descripcion": "Otras enfermedades y las no especificadas de la pulpa y del tejido periapical",
+    "categoria": "Enfermedades de la pulpa y de los tejidos periapicales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K05.0",
+    "descripcion": "Gingivitis aguda",
+    "categoria": "Gingivitis y enfermedades periodontales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K05.1",
+    "descripcion": "Gingivitis crónica",
+    "categoria": "Gingivitis y enfermedades periodontales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K05.2",
+    "descripcion": "Periodontitis aguda",
+    "categoria": "Gingivitis y enfermedades periodontales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 2,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K05.3",
+    "descripcion": "Periodontitis crónica",
+    "categoria": "Gingivitis y enfermedades periodontales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 2,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K05.4",
+    "descripcion": "Periodontosis",
+    "categoria": "Gingivitis y enfermedades periodontales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 2,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K05.5",
+    "descripcion": "Otras enfermedades periodontales",
+    "categoria": "Gingivitis y enfermedades periodontales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 2,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K05.6",
+    "descripcion": "Enfermedad del periodonto, no especificada",
+    "categoria": "Gingivitis y enfermedades periodontales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 2,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K06.0",
+    "descripcion": "Retracción gingival",
+    "categoria": "Otros trastornos de la encía y de la zona edéntula",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K06.1",
+    "descripcion": "Hiperplasia gingival",
+    "categoria": "Otros trastornos de la encía y de la zona edéntula",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K06.2",
+    "descripcion": "Lesiones de la encía y de la zona edéntula asociadas con traumatismo",
+    "categoria": "Otros trastornos de la encía y de la zona edéntula",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K06.8",
+    "descripcion": "Otros trastornos especificados de la encía y de la zona edéntula",
+    "categoria": "Otros trastornos de la encía y de la zona edéntula",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K06.9",
+    "descripcion": "Trastorno no especificado de la encía y de la zona edéntula",
+    "categoria": "Otros trastornos de la encía y de la zona edéntula",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K07.0",
+    "descripcion": "Anomalías evidentes del tamaño de los maxilares",
+    "categoria": "Anomalías dentofaciales (incluso la maloclusión)",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K07.1",
+    "descripcion": "Anomalías de la relación maxilobasilar",
+    "categoria": "Anomalías dentofaciales (incluso la maloclusión)",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K07.2",
+    "descripcion": "Anomalías de la relación entre los arcos dentarios",
+    "categoria": "Anomalías dentofaciales (incluso la maloclusión)",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K07.3",
+    "descripcion": "Anomalías de la posición del diente",
+    "categoria": "Anomalías dentofaciales (incluso la maloclusión)",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K07.4",
+    "descripcion": "Maloclusión de tipo no especificado",
+    "categoria": "Anomalías dentofaciales (incluso la maloclusión)",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 2,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K07.5",
+    "descripcion": "Anomalías dentofaciales funcionales",
+    "categoria": "Anomalías dentofaciales (incluso la maloclusión)",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K07.6",
+    "descripcion": "Trastornos de la articulación temporomaxilar",
+    "categoria": "Anomalías dentofaciales (incluso la maloclusión)",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K07.8",
+    "descripcion": "Otras anomalías dentofaciales",
+    "categoria": "Anomalías dentofaciales (incluso la maloclusión)",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K07.9",
+    "descripcion": "Anomalía dentofacial, no especificada",
+    "categoria": "Anomalías dentofaciales (incluso la maloclusión)",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K08.0",
+    "descripcion": "Exfoliación de los dientes debida a causas sistémicas",
+    "categoria": "Otros trastornos de los dientes y de sus estructuras de sostén",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K08.1",
+    "descripcion": "Perdida de dientes debida a accidente, extracción o enfermedad periodontal local",
+    "categoria": "Otros trastornos de los dientes y de sus estructuras de sostén",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K08.2",
+    "descripcion": "Atrofia del reborde alveolar desdentado",
+    "categoria": "Otros trastornos de los dientes y de sus estructuras de sostén",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K08.3",
+    "descripcion": "Raíz dental retenida",
+    "categoria": "Otros trastornos de los dientes y de sus estructuras de sostén",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K08.8",
+    "descripcion": "Otras afecciones especificadas de los dientes y de sus estructuras de sostén",
+    "categoria": "Otros trastornos de los dientes y de sus estructuras de sostén",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K08.9",
+    "descripcion": "Trastorno de los dientes y de sus estruturas de sostén, no especificado",
+    "categoria": "Otros trastornos de los dientes y de sus estructuras de sostén",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K09.0",
+    "descripcion": "Quistes originados por el desarrollo de los dientes",
+    "categoria": "Quites de la región bucal, no clasificados en otra parte",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K09.1",
+    "descripcion": "Quistes de las fisuras de la región oral (no odontogénicos)",
+    "categoria": "Quites de la región bucal, no clasificados en otra parte",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K09.2",
+    "descripcion": "Otros quistes de los maxilares",
+    "categoria": "Quites de la región bucal, no clasificados en otra parte",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K09.8",
+    "descripcion": "Otros quistes de la región bucal, no clasificados en otra parte",
+    "categoria": "Quites de la región bucal, no clasificados en otra parte",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K09.9",
+    "descripcion": "Quiste de la región bucal, sin otra especificación",
+    "categoria": "Quites de la región bucal, no clasificados en otra parte",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K10.0",
+    "descripcion": "Trastornos del desarrollo de los maxilares",
+    "categoria": "Otras enfermedades de los maxilares",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K10.1",
+    "descripcion": "Granuloma central de células gigantes",
+    "categoria": "Otras enfermedades de los maxilares",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K10.2",
+    "descripcion": "Afecciones inflamatorias de los maxilares",
+    "categoria": "Otras enfermedades de los maxilares",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K10.3",
+    "descripcion": "Alveolitis del maxilar",
+    "categoria": "Otras enfermedades de los maxilares",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K10.8",
+    "descripcion": "Otras enfermedades especificadas de los maxilares",
+    "categoria": "Otras enfermedades de los maxilares",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K10.9",
+    "descripcion": "Enfermedad de los maxilares, no especificada",
+    "categoria": "Otras enfermedades de los maxilares",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K11.0",
+    "descripcion": "Atrofia de glándula salival",
+    "categoria": "Enfermedades de las glándulas salivales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K11.1",
+    "descripcion": "Hipertrofia de glándula salival",
+    "categoria": "Enfermedades de las glándulas salivales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K11.2",
+    "descripcion": "Sialadenitis",
+    "categoria": "Enfermedades de las glándulas salivales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K11.3",
+    "descripcion": "Absceso de glándula salival",
+    "categoria": "Enfermedades de las glándulas salivales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K11.4",
+    "descripcion": "Fístula de glándula salival",
+    "categoria": "Enfermedades de las glándulas salivales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K11.5",
+    "descripcion": "Sialolitiasis",
+    "categoria": "Enfermedades de las glándulas salivales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K11.6",
+    "descripcion": "Mucocele de glándula salival",
+    "categoria": "Enfermedades de las glándulas salivales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K11.7",
+    "descripcion": "Alteraciones de la secreción salival",
+    "categoria": "Enfermedades de las glándulas salivales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K11.8",
+    "descripcion": "Otras enfermedades de las glándulas salivales",
+    "categoria": "Enfermedades de las glándulas salivales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K11.9",
+    "descripcion": "Enfermedad de glándula salival, no especificada",
+    "categoria": "Enfermedades de las glándulas salivales",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K12.0",
+    "descripcion": "Estomatitis aftosa recurrente",
+    "categoria": "Estomatitis y lesiones afines",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K12.1",
+    "descripcion": "Otras formas de estomatitis",
+    "categoria": "Estomatitis y lesiones afines",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K12.2",
+    "descripcion": "Celulitis y absceso de boca",
+    "categoria": "Estomatitis y lesiones afines",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K12.3",
+    "descripcion": "Mucositis oral (ulcerativa)",
+    "categoria": "Estomatitis y lesiones afines",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K13.0",
+    "descripcion": "Enfermedades de los labios",
+    "categoria": "Otras enfermedades de los labios y de la mucosa bucal",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K13.1",
+    "descripcion": "Mordedura del labio y de la mejilla",
+    "categoria": "Otras enfermedades de los labios y de la mucosa bucal",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 6,
+    "activo": 1
+  },
+  {
+    "codigo": "K13.2",
+    "descripcion": "Leucoplasia y otras alteraciones del epitelio bucal, incluyendo la lengua",
+    "categoria": "Otras enfermedades de los labios y de la mucosa bucal",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K13.3",
+    "descripcion": "Leucoplasia pilosa",
+    "categoria": "Otras enfermedades de los labios y de la mucosa bucal",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K13.4",
+    "descripcion": "Granuloma y lesiones semejantes de la mucosa bucal",
+    "categoria": "Otras enfermedades de los labios y de la mucosa bucal",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K13.5",
+    "descripcion": "Fibrosis de la submucosa bucal",
+    "categoria": "Otras enfermedades de los labios y de la mucosa bucal",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K13.6",
+    "descripcion": "Hiperplasia irritativa de la mucosa bucal",
+    "categoria": "Otras enfermedades de los labios y de la mucosa bucal",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K13.7",
+    "descripcion": "Otras lesiones y las no especificadas de la mucosa bucal",
+    "categoria": "Otras enfermedades de los labios y de la mucosa bucal",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K14.0",
+    "descripcion": "Glositis",
+    "categoria": "Enfermedades de la lengua",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K14.1",
+    "descripcion": "Lengua geográfica",
+    "categoria": "Enfermedades de la lengua",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K14.2",
+    "descripcion": "Glositis romboidea mediana",
+    "categoria": "Enfermedades de la lengua",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K14.3",
+    "descripcion": "Hipertrofia de las papilas linguales",
+    "categoria": "Enfermedades de la lengua",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K14.4",
+    "descripcion": "Atrofia de las papilas linguales",
+    "categoria": "Enfermedades de la lengua",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K14.5",
+    "descripcion": "Lengua plegada",
+    "categoria": "Enfermedades de la lengua",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K14.6",
+    "descripcion": "Glosodinia",
+    "categoria": "Enfermedades de la lengua",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K14.8",
+    "descripcion": "Otras enfermedades de la lengua",
+    "categoria": "Enfermedades de la lengua",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "K14.9",
+    "descripcion": "Enfermedad de la lengua, no especificada",
+    "categoria": "Enfermedades de la lengua",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "B00.2",
+    "descripcion": "Gingivoestomatitis y faringoamigdalitis herpética",
+    "categoria": "Infecciones herpéticas (Herpes simple)",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "B37.0",
+    "descripcion": "Estomatitis candidiásica",
+    "categoria": "Candidiasis",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "F45.8",
+    "descripcion": "Otros trastornos somatomorfos (Bruxismo)",
+    "categoria": "Trastornos somatomorfos (bruxismo / ATM psicógena)",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "S02.5",
+    "descripcion": "Fractura de los dientes",
+    "categoria": "Fractura de huesos del cráneo y de la cara",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  },
+  {
+    "codigo": "Z01.2",
+    "descripcion": "Examen odontológico",
+    "categoria": "Exámenes especiales e investigaciones en personas sin quejas",
+    "sexo_aplicable": "AMBOS",
+    "edad_minima": 0,
+    "edad_maxima": 120,
+    "edad_minima_meses": 0,
+    "activo": 1
+  }
+]

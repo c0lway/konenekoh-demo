@@ -42,6 +42,7 @@ import { createLocationsRouter } from './routes/locations.js';
 import { createTratamientosRouter } from './routes/tratamientos.js';
 import { createRecetasRouter } from './routes/recetas.js';
 import { createNotasRouter } from './routes/notas.js';
+import { createDiagnosticosRouter } from './routes/diagnosticos.js';
 import { createComplianceRouter } from './routes/compliance.js';
 import {
   generateCalendarFeedToken,
@@ -2164,9 +2165,10 @@ app.delete('/api/usuarios/:id', requireRoles('admin'), (req, res) => {
   });
 });
 
-// --- RECETAS MÉDICAS / ODONTOLÓGICAS & NOTAS DE EVOLUCIÓN NOM-004 ---
+// --- RECETAS MÉDICAS / ODONTOLÓGICAS, NOTAS DE EVOLUCIÓN & DIAGNÓSTICOS CIE-10 NOM-004/024 ---
 app.use('/api', createRecetasRouter({ db, requireRoles, logAudit }));
 app.use('/api', createNotasRouter({ db, requireRoles, requireActiveLicense, logAudit }));
+app.use('/api', createDiagnosticosRouter({ db, requireRoles, requireActiveLicense, logAudit }));
 
 // =========================================================================
 // --- ALMACENAMIENTO SEGURO DE ARCHIVOS E IMÁGENES CLÍNICAS ---

@@ -5,7 +5,7 @@ import {
   Location, DashboardData, ClinicaConfig, RecetaMedica,
   LicenciaStatus, SoftwareUpdateInfo, Doctor, DisponibilidadResult, UserAccount,
   NotaEvolucion, AuditLogEntry, AuditIntegrityStatus, BackupEntry,
-  SchemaMigrationEntry, ClinicalUploadResponse
+  SchemaMigrationEntry, ClinicalUploadResponse, CatalogoCie10, PacienteDiagnostico, TipoDiagnostico
 } from '../types';
 
 import { mockStorage } from './mockStorage';
@@ -940,6 +940,85 @@ export const api = {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'Error al anular la nota clínica');
+    return data;
+  },
+
+  // --- CATÁLOGO CIE-10 ODONTOLÓGICO & DIAGNÓSTICOS (NOM-004 / NOM-013 / NOM-024) ---
+  async searchCie10(q?: string, limit = 150): Promise<CatalogoCie10[]> {
+    if (isDemoHost) return mockStorage.searchCie10(q, limit);
+    const params = new URLSearchParams();
+    if (q && q.trim()) params.set('q', q.trim());
+    params.set('limit', String(limit));
+    const res = await authFetch(`${BASE_URL}/catalogo-cie10?${params.toString()}`);
+    const data = await res.json().catch(() => []);
+    if (!res.ok) throw new Error(data.error || 'Error al consultar catálogo CIE-10');
+    return data;
+  },
+
+  async getPatientDiagnosticos(patientId: number): Promise<PacienteDiagnostico[]> {
+    if (isDemoHost) return mockStorage.getPatientDiagnosticos(patientId);
+    const res = await authFetch(`${BASE_URL}/patients/${patientId}/diagnosticos`);
+    const data = await res.json().catch(() => []);
+    if (!res.ok) throw new Error(data.error || 'Error al cargar diagnósticos del paciente');
+    return data;
+  },
+
+  async createPatientDiagnostico(
+    patientId: number,
+    payload: {
+      catalogo_cie10_id?: number;
+      codigo?: string;
+      organo_dentario_fdi?: string | null;
+      notas_clinicas: string;
+      tipo_diagnostico: TipoDiagnostico | string;
+      fecha_registro?: string;
+      odontologo_id?: number | null;
+      odontologo_nombre?: string;
+    }
+  ): Promise<PacienteDiagnostico> {
+    if (isLocalDemo) return mockStorage.createPatientDiagnostico(patientId, payload);
+    if (isReadOnlyDemo) blockDemoMutation('Registrar diagnóstico CIE-10');
+    const res = await authFetch(`${BASE_URL}/patients/${patientId}/diagnosticos`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Error al registrar diagnóstico CIE-10');
+    return data;
+  },
+
+  async updateDiagnostico(
+    id: number,
+    payload: Partial<{
+      catalogo_cie10_id: number;
+      codigo: string;
+      organo_dentario_fdi: string | null;
+      notas_clinicas: string;
+      tipo_diagnostico: TipoDiagnostico | string;
+      fecha_registro: string;
+    }>
+  ): Promise<PacienteDiagnostico> {
+    if (isLocalDemo) return mockStorage.updateDiagnostico(id, payload);
+    if (isReadOnlyDemo) blockDemoMutation('Actualizar diagnóstico CIE-10');
+    const res = await authFetch(`${BASE_URL}/diagnosticos/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Error al actualizar diagnóstico CIE-10');
+    return data;
+  },
+
+  async deleteDiagnostico(id: number): Promise<{ success: boolean; id: number }> {
+    if (isLocalDemo) return mockStorage.deleteDiagnostico(id);
+    if (isReadOnlyDemo) blockDemoMutation('Eliminar diagnóstico CIE-10');
+    const res = await authFetch(`${BASE_URL}/diagnosticos/${id}`, {
+      method: 'DELETE'
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Error al eliminar diagnóstico CIE-10');
     return data;
   },
 

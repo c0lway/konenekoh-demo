@@ -26,6 +26,7 @@ const TratamientosModule = lazyNamed(() => import('./components/Tratamientos/Tra
 const ConsultasModule = lazyNamed(() => import('./components/Consultas/ConsultasModule'), 'ConsultasModule');
 const RecetasModule = lazyNamed(() => import('./components/Recetas/RecetasModule'), 'RecetasModule');
 const NotasModule = lazyNamed(() => import('./components/Notas/NotasModule'), 'NotasModule');
+const DiagnosticosModule = lazyNamed(() => import('./components/Diagnosticos/DiagnosticosModule'), 'DiagnosticosModule');
 const ConfiguracionClinicaModal = lazyNamed(() => import('./components/Administracion/ConfiguracionClinicaModal'), 'ConfiguracionClinicaModal');
 const DoctorMembreteModal = lazyNamed(() => import('./components/Administracion/DoctorMembreteModal'), 'DoctorMembreteModal');
 const SucursalesAdminModal = lazyNamed(() => import('./components/Administracion/SucursalesAdminModal'), 'SucursalesAdminModal');
@@ -119,7 +120,7 @@ export function App() {
 
   // Active navigation section (Restores 'consultas' if receptionist, 'dashboard' if admin)
   const [activeSection, setActiveSection] = useState<
-    'dashboard' | 'generales' | 'consultas' | 'antecedentes' | 'presupuestos' | 'recetas' | 'pagos' | 'notas' | 'compras'
+    'dashboard' | 'generales' | 'diagnosticos' | 'consultas' | 'antecedentes' | 'presupuestos' | 'recetas' | 'pagos' | 'notas' | 'compras'
   >(() => {
     try {
       const saved = localStorage.getItem('konenekoh_session_user');
@@ -1615,6 +1616,21 @@ export function App() {
                       <span>Datos Generales</span>
                     </button>
 
+                    {!isAssistant && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveSection('diagnosticos')}
+                        className={`flex items-center space-x-1.5 sm:space-x-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 shadow-2xs ${
+                          activeSection === 'diagnosticos'
+                            ? 'bg-[#00b4d8] text-white shadow-xs font-black'
+                            : 'text-slate-700 bg-white hover:bg-slate-100 hover:text-slate-900 border border-slate-200/80'
+                        }`}
+                      >
+                        <Stethoscope size={15} className={activeSection === 'diagnosticos' ? 'text-white' : 'text-[#0D9488]'} />
+                        <span>Diagnóstico</span>
+                      </button>
+                    )}
+
                     <button
                       type="button"
                       onClick={() => setActiveSection('presupuestos')}
@@ -1698,6 +1714,18 @@ export function App() {
                       setPatients(patients.map(p => p.id === upd.id ? upd : p));
                     }}
                   />
+                )}
+
+                {activeSection === 'diagnosticos' && (
+                  <Suspense fallback={<ModuleLoadingFallback />}>
+                    <DiagnosticosModule
+                      patient={selectedPatient}
+                      doctors={doctors}
+                      loggedDoctor={loggedDoctor}
+                      currentUser={currentUser}
+                      isAssistant={isAssistant}
+                    />
+                  </Suspense>
                 )}
 
                 {activeSection === 'antecedentes' && (
