@@ -18,6 +18,7 @@
     "crm": "node vendor-crm/server.js",
     "package:windows": "node scripts/package-windows.mjs",
     "package:update": "node scripts/crear-actualizacion.mjs",
+    "release": "node scripts/publicar-release.mjs",
     "restore:list": "node server/restoreBackup.js --list",
     "restore:latest": "node server/restoreBackup.js --latest",
     "deploy": "npm run build:pages && cd pages-dist && git init && git checkout -b gh-pages && git add -A && git commit -m 'deploy: website y demo interactiva' && git push -f https://github.com/c0lway/konenekoh-demo.git gh-pages && rm -rf .git && cd .."
